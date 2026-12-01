@@ -17,7 +17,15 @@ Color bandColor(int? percent) => switch (StatBand.of(percent)) {
 /// Last weeks as bars (0-100 %). Weeks with nothing to measure are shown as
 /// an empty slot, not as a zero.
 class WeeklyBars extends StatelessWidget {
-  const WeeklyBars({required this.values, required this.starts, super.key});
+  const WeeklyBars({
+    required this.values,
+    required this.starts,
+    this.semanticsName = 'Weekly trend',
+    super.key,
+  });
+
+  /// Spoken name of the chart (what one bar covers depends on the screen).
+  final String semanticsName;
 
   /// Percent per week, `null` = no data. Oldest first.
   final List<int?> values;
@@ -31,7 +39,7 @@ class WeeklyBars extends StatelessWidget {
             '${values[i] == null ? 'no data' : '${values[i]} percent'}',
     ].join(', ');
     return Semantics(
-      label: 'Weekly trend. $label',
+      label: '$semanticsName. $label',
       excludeSemantics: true,
       child: SizedBox(
         height: 150,
@@ -264,6 +272,106 @@ class LegendDot extends StatelessWidget {
           color: AppColors.textSecondary,
         ),
       ),
+    ],
+  );
+}
+
+/// One figure of the summary: icon, label, bar, percentage and trend.
+class ProgressSummaryRow extends StatelessWidget {
+  const ProgressSummaryRow({
+    required this.icon,
+    required this.label,
+    required this.trend,
+    required this.detail,
+    required this.emptyText,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final TrendStat trend;
+  final String Function(RatioStat) detail;
+  final String emptyText;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = trend.current.percent;
+    final color = bandColor(percent);
+    return Semantics(
+      label: percent == null
+          ? '$label: $emptyText'
+          : '$label $percent percent. ${detail(trend.current)}',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(icon, size: 20, color: color),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: AppTextStyles.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  percent == null ? emptyText : detail(trend.current),
+                  style: AppTextStyles.labelMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (percent != null) ...[
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: LinearProgressIndicator(
+                      value: percent / 100,
+                      minHeight: 6,
+                      backgroundColor: AppColors.surfaceMuted,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                percent == null ? '—' : '$percent%',
+                style: AppTextStyles.headingMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: percent == null ? AppColors.textTertiary : color,
+                ),
+              ),
+              TrendChip(delta: trend.delta),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Colour key for the percentage bands used by the bars.
+class BandLegend extends StatelessWidget {
+  const BandLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Wrap(
+    spacing: AppSpacing.md,
+    children: [
+      LegendDot(color: AppColors.success, label: '85%+'),
+      LegendDot(color: AppColors.warning, label: '70–84%'),
+      LegendDot(color: AppColors.danger, label: 'Below 70%'),
     ],
   );
 }

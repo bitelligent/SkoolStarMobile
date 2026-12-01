@@ -18,12 +18,16 @@ ChildAssignment _hw({
   bool done = false,
   int? marks,
   int max = 100,
+  int? completedInDays,
 }) => ChildAssignment(
   id: '${deadlineInDays}_$done$marks',
   childId: '1',
   title: 't',
   deadline: _now.add(Duration(days: deadlineInDays)),
   isCompleted: done,
+  completedAt: completedInDays == null
+      ? null
+      : _now.add(Duration(days: completedInDays)),
   marks: marks,
   maxMarks: max,
 );
@@ -125,6 +129,42 @@ void main() {
         _hw(deadlineInDays: 0, done: true),
       ], now: _now);
       expect(r, const RatioStat(1, 1));
+    });
+
+    test('finished tasks with deadlines still ahead are not lost', () {
+      // The reported bug: 4 tasks all done, all due later this week.
+      final done = [
+        for (final d in [1, 2, 3, 5])
+          _hw(deadlineInDays: d, done: true, completedInDays: -1),
+      ];
+      expect(ProgressStats.homework(done, now: _now), const RatioStat(4, 4));
+      // ...also when the server gives no hand-in time.
+      expect(
+        ProgressStats.homework([
+          for (final d in [1, 2]) _hw(deadlineInDays: d, done: true),
+        ], now: _now),
+        const RatioStat(2, 2),
+      );
+    });
+
+    test('an early hand-in counts once, in the period it was handed in', () {
+      final early = _hw(deadlineInDays: 10, done: true, completedInDays: -3);
+      final previous = _now.subtract(const Duration(days: 30));
+      expect(
+        ProgressStats.homework([early], now: _now),
+        const RatioStat(1, 1),
+      );
+      expect(
+        ProgressStats.homework([early], now: previous, includeToday: false),
+        RatioStat.empty,
+      );
+    });
+
+    test('unfinished work still ahead stays out', () {
+      expect(
+        ProgressStats.homework([_hw(deadlineInDays: 2)], now: _now),
+        RatioStat.empty,
+      );
     });
 
     test('old tasks fall outside the window', () {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D98B"/><stop offset="1" stop-color="#B98A2E"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3F85"/><stop offset="1" stop-color="#0E1A3F"/></linearGradient>
+<linearGradient id="navy2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B54A6"/><stop offset="1" stop-color="#1B2C66"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#F3D98B" stop-opacity=".55"/><stop offset="1" stop-color="#F3D98B" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="400" height="400" fill="#FDF8EC"/>
+<g transform="translate(110,50) scale(1.8)"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#navy)"/>
+<polygon points="50.0,16.0 56.5,33.1 74.7,34.0 60.5,45.4 65.3,63.0 50.0,53.0 34.7,63.0 39.5,45.4 25.3,34.0 43.5,33.1" fill="url(#gold)" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M24 76 Q37 68 50 76 Q63 68 76 76" stroke="#F3D98B" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/></g>
+<text x="200" y="300" text-anchor="middle" font-family="Georgia, 'Playfair Display', 'Times New Roman', serif" font-size="46" font-weight="500" letter-spacing="-0.5"><tspan fill="#14234F">Skoolz</tspan><tspan fill="#C9A24A">Star</tspan></text>
+<text x="200" y="335" text-anchor="middle" font-family="'Poppins', 'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#14234F" opacity=".65">ACADEMIC INTELLIGENCE</text></svg>

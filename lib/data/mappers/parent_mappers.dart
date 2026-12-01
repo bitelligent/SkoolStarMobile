@@ -1,11 +1,18 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:skoolstar_teacher_module/core/config/attendance_status_config.dart';
+import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
 import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
+import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/guardian_profile.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/leave_request.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/progress_report.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
 
 /// `GET Users/my-children` rows. Rows without a student id are skipped.
 List<Child> childrenFromJson(Object? json) => [
@@ -16,6 +23,7 @@ List<Child> childrenFromJson(Object? json) => [
         name: row.str('studentName', 'Student'),
         className: row.str('className'),
         sectionName: row.str('sectionName'),
+        classId: row.strOrNull('classId'),
         isPrimaryGuardian: row.boolean('isPrimaryGuardian'),
       ),
 ];
@@ -79,7 +87,10 @@ List<ChildAssignment> assignmentsFromJson(Object? json) {
         description: row.str('description'),
         maxMarks: row.integer('maxMarks', 100),
         isCompleted: row.boolean('isCompleted'),
-        completedAt: row.dateOrNull('completedAt'),
+        // UTC on the wire, like every server time.
+        completedAt: row.strOrNull('completedAt') == null
+            ? null
+            : parseServerTime(row['completedAt']),
         feedback: row.strOrNull('feedback'),
         marks: row.intOrNull('marks'),
         sessionDate: _dateOnly(row, ['sessionDate']),
@@ -192,4 +203,78 @@ List<ExamResult> resultsFromJson(Object? json, {required String childId}) {
         (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
   );
   return results;
+}
+
+/// `GET Students/{id}/subjects`: `{ subjects: [...] }`. Rows without an id or
+/// a name are skipped and a subject listed twice is kept once.
+List<StudentSubject> studentSubjectsFromJson(Object? json) {
+  final rows = json is Json ? json.objects('subjects') : asObjects(json);
+  final byId = <String, StudentSubject>{};
+  for (final row in rows) {
+    final id = row.strOrNull('subjectId');
+    final name = row.strOrNull('subjectName')?.trim();
+    if (id == null || name == null || name.isEmpty) continue;
+    byId.putIfAbsent(
+      id,
+      () => StudentSubject(
+        id: id,
+        name: name,
+        groupName: row.str('groupName').trim(),
+        isMandatory: row.boolean('isMandatory', fallback: true),
+      ),
+    );
+  }
+  return byId.values.toList();
+}
+
+/// `GET TeacherModule/children/progress-report/list`: the saved reports of
+/// every subject for one period. A row with no notes in it is not a report
+/// (nothing was shared yet) and is skipped.
+List<ProgressReport> progressReportsFromJson(Object? json) {
+  final rows = json is Json ? json.objects('items') : asObjects(json);
+  return [
+    for (final row in rows)
+      if (_progressReport(row) case final report?) report,
+  ];
+}
+
+ProgressReport? _progressReport(Json row) {
+  // The notes sit in `report`; tolerate them being on the row itself.
+  final body = row['report'] is Json ? row['report'] as Json : row;
+  final report = ProgressReport(
+    subjectId: row.str('subjectId'),
+    subjectName: row.str('subjectName').trim(),
+    title: row.str('reportTitle').trim(),
+    periodLabel: row.str('periodLabel').trim(),
+    feedbackCount: row.integer('feedbackCount'),
+    assignmentCount: row.integer('assignmentCount'),
+    whatWentWell: body.str('whatWentWell').trim(),
+    nextFocus: body.str('nextFocus').trim(),
+    parentSupport: _texts(body['parentSupport']),
+    priorities: _texts(body['nextWeekPlan']),
+  );
+  return report.hasNotes ? report : null;
+}
+
+/// A list of tips (or a lone string) → trimmed, non-empty strings.
+List<String> _texts(Object? value) => [
+  for (final t in value is List ? value : [value])
+    if (t != null && t.toString().trim().isNotEmpty) t.toString().trim(),
+];
+
+/// `GET TeacherModule/children/progress-report`. A reply without a readable
+/// PDF is a [ParseException]: there is nothing to download.
+ReportPdf reportPdfFromJson(Object? json) {
+  if (json is! Json) throw const ParseException();
+  final Uint8List bytes;
+  try {
+    bytes = base64Decode(json.str('pdfBase64').trim());
+  } on FormatException {
+    throw const ParseException();
+  }
+  if (bytes.isEmpty) throw const ParseException();
+  return ReportPdf(
+    bytes: bytes,
+    fileName: json.str('fileName', 'progress_report.pdf'),
+  );
 }

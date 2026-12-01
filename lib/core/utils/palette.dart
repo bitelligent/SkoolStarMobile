@@ -1,3 +1,5 @@
+import 'package:flutter/painting.dart';
+
 /// The API has no colours for classes/subjects, so assign one deterministically
 /// from the id: the same class/subject always gets the same colour.
 const _palette = <String>[
@@ -12,3 +14,10 @@ const _palette = <String>[
 ];
 
 String colorHexFor(int id) => _palette[id.abs() % _palette.length];
+
+/// `#RRGGBB` → [Color]; [fallback] when the text is not a valid colour.
+Color colorFromHex(String hex, {Color fallback = const Color(0xFF2563EB)}) {
+  final value = hex.replaceFirst('#', '');
+  final parsed = value.length == 6 ? int.tryParse('FF$value', radix: 16) : null;
+  return parsed == null ? fallback : Color(parsed);
+}

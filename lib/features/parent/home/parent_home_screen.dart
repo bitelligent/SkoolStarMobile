@@ -23,6 +23,7 @@ import 'package:skoolstar_teacher_module/features/dashboard/widgets/month_calend
 import 'package:skoolstar_teacher_module/features/dashboard/widgets/session_card.dart';
 import 'package:skoolstar_teacher_module/features/parent/home/parent_home_cubit.dart';
 import 'package:skoolstar_teacher_module/features/parent/home/parent_home_state.dart';
+import 'package:skoolstar_teacher_module/features/parent/home/subject_strip.dart';
 import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
 
 /// Parent "Dashboard": the selected child's schedule with Month / Agenda
@@ -114,6 +115,7 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
     final sessions = cubit.filteredSessions();
     final live = s.sessions.where((x) => x.isLive).firstOrNull;
     final upcoming = cubit.upcomingSessions();
+    final subjectCards = cubit.subjectCards();
 
     return RefreshIndicator(
       color: context.brand.primary,
@@ -199,6 +201,17 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
+          if (subjectCards.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            SubjectStrip(
+              subjects: subjectCards,
+              onOpen: (subject) => context.pushNamed(
+                AppRoutes.parentSubjectProgress,
+                pathParameters: {'id': subject.id},
+                extra: subject,
+              ),
+            ),
+          ],
           if (upcoming.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
             Padding(

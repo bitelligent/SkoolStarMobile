@@ -53,8 +53,8 @@ enum StatBand {
 ///
 /// * **Attendance**: classes attended (present or late) out of classes that
 ///   were marked. Unmarked sessions are ignored.
-/// * **Homework**: tasks handed in out of tasks whose deadline has passed.
-///   Work not yet due is a to-do, not a miss; work the teacher graded without
+/// * **Homework**: tasks handed in out of tasks whose deadline has passed
+///   (plus work handed in early). Work not yet due is a to-do, not a miss; work the teacher graded without
 ///   a hand-in is not a miss either.
 /// * **Average score**: marks earned out of marks available on graded work.
 class ProgressStats {
@@ -92,7 +92,14 @@ class ProgressStats {
     var done = 0;
     var due = 0;
     for (final a in assignments) {
-      if (!_inWindow(a.deadline, now, window, includeToday)) continue;
+      if (!_inWindow(
+        _homeworkDate(a, now, includeToday),
+        now,
+        window,
+        includeToday,
+      )) {
+        continue;
+      }
       if (a.isCompleted) {
         done++;
         due++;
@@ -101,6 +108,21 @@ class ProgressStats {
       }
     }
     return RatioStat(done, due);
+  }
+
+  /// Work handed in before its deadline counts when it was handed in, so a
+  /// child who finished this week's tasks early is not shown "no homework"
+  /// just because the deadlines are still ahead. Everything else counts at
+  /// its deadline.
+  static DateTime _homeworkDate(
+    ChildAssignment a,
+    DateTime now,
+    bool includeToday,
+  ) {
+    final end = includeToday ? now.add(const Duration(days: 1)) : now;
+    if (!a.isCompleted || a.deadline.isBefore(end)) return a.deadline;
+    // The server may not say when; "now" keeps it in the current period.
+    return a.completedAt ?? now;
   }
 
   /// Marks earned / available over graded work.

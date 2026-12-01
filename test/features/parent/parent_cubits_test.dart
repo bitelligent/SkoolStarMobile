@@ -9,11 +9,13 @@ import 'package:skoolstar_teacher_module/data/models/class_group.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
 import 'package:skoolstar_teacher_module/data/models/session_model.dart';
 import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_schedule_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/children_repository.dart';
 import 'package:skoolstar_teacher_module/features/parent/assignments/parent_assignments_cubit.dart';
 import 'package:skoolstar_teacher_module/features/parent/attendance/parent_attendance_cubit.dart';
@@ -63,15 +65,38 @@ class _Attendance implements ChildAttendanceRepository {
 
 class _Assignments implements ChildAssignmentsRepository {
   Object? error;
+
+  /// Replaces the fixture when set.
+  List<ChildAssignment>? items;
   @override
   Future<List<ChildAssignment>> getForChild(
     String childId, {
     bool refresh = false,
   }) async {
     if (error != null) throw error!;
+    if (items != null) return items!;
     return assignmentsFromJson(
       fx.childAssignments,
     ).map((a) => a.copyWith(childId: childId)).toList();
+  }
+}
+
+class _Subjects implements ChildSubjectsRepository {
+  Object? error;
+  List<StudentSubject> items = const [
+    StudentSubject(id: '7', name: 'Mathematics', groupName: 'Core'),
+    StudentSubject(id: '12', name: 'Intro to science', isMandatory: false),
+  ];
+  final List<({Child child, bool refresh})> calls = [];
+
+  @override
+  Future<List<StudentSubject>> getForChild(
+    Child child, {
+    bool refresh = false,
+  }) async {
+    calls.add((child: child, refresh: refresh));
+    if (error != null) throw error!;
+    return items;
   }
 }
 
@@ -352,13 +377,15 @@ void main() {
     late _Schedule schedule;
     late ChildrenCubit children;
 
-    ParentHomeCubit make() => ParentHomeCubit(
-      children: children,
-      schedule: schedule,
-      assignments: _Assignments(),
-      attendance: _Attendance(),
-      clock: () => now,
-    );
+    ParentHomeCubit make({ChildSubjectsRepository? subjects}) =>
+        ParentHomeCubit(
+          children: children,
+          schedule: schedule,
+          assignments: _Assignments(),
+          attendance: _Attendance(),
+          subjects: subjects,
+          clock: () => now,
+        );
 
     setUp(() async {
       schedule = _Schedule()
@@ -379,6 +406,71 @@ void main() {
 
     tearDown(() => children.close());
 
+    group('subject cards', () {
+      test('come from the subjects endpoint, in its order', () async {
+        final subjects = _Subjects();
+        final cubit = make(subjects: subjects);
+        await cubit.load();
+        expect(cubit.subjectCards().map((s) => s.name), [
+          'Mathematics',
+          'Intro to science',
+        ]);
+        expect(subjects.calls.single.child.id, '3');
+        await cubit.close();
+      });
+
+      test('fall back to the subjects on the schedule when it fails', () async {
+        final cubit = make(subjects: _Subjects()..error = Exception('404'));
+        await cubit.load();
+        expect(cubit.state, isA<ParentHomeLoaded>());
+        expect(cubit.subjectCards().map((s) => s.name), ['Computer']);
+        await cubit.close();
+      });
+
+      test('fall back when the endpoint lists nothing', () async {
+        final cubit = make(subjects: _Subjects()..items = const []);
+        await cubit.load();
+        expect(cubit.subjectCards().map((s) => s.id), ['18']);
+        await cubit.close();
+      });
+
+      test('use the schedule when there is no subjects repository', () async {
+        final cubit = make();
+        await cubit.load();
+        expect(cubit.subjectCards().map((s) => s.name), ['Computer']);
+        await cubit.close();
+      });
+
+      test('a failed refresh keeps the cards already shown', () async {
+        final subjects = _Subjects();
+        final cubit = make(subjects: subjects);
+        await cubit.load();
+        subjects.error = Exception('down');
+        await cubit.refresh();
+        expect(cubit.subjectCards().map((s) => s.name), [
+          'Mathematics',
+          'Intro to science',
+        ]);
+        await cubit.close();
+      });
+
+      test('are reloaded for the child that is selected', () async {
+        final subjects = _Subjects();
+        final cubit = make(subjects: subjects);
+        await cubit.load();
+        await children.select(_jannat);
+        await cubit.stream.firstWhere((s) => s is ParentHomeLoaded);
+        expect(subjects.calls.last.child.id, '2');
+        await cubit.close();
+      });
+
+      test('there are none before the home is loaded', () {
+        final cubit = make(subjects: _Subjects());
+        expect(cubit.subjectCards(), isEmpty);
+        cubit.close();
+      });
+    });
+
     group('upcoming sessions (Up Coming)', () {
       Session at(String id, DateTime d, String start, String end) =>
           _session(id, d).copyWith(startTime: start, endTime: end);
@@ -393,6 +485,59 @@ void main() {
           at('earlier', now, '08:00', '09:00'), // already over
         ];
       });
+
+      test(
+        'homework handed in elsewhere updates the homework figure quietly',
+        () async {
+          final repo = _Assignments()
+            ..items = [
+              ChildAssignment(
+                id: 'a',
+                childId: '3',
+                title: 'Fractions',
+                deadline: now.subtract(const Duration(days: 2)),
+              ),
+            ];
+          final handedIn = StreamController<String>.broadcast();
+          final cubit = ParentHomeCubit(
+            children: children,
+            schedule: schedule,
+            assignments: repo,
+            attendance: _Attendance(),
+            handedIn: handedIn.stream,
+            clock: () => now,
+          );
+          await cubit.load();
+          expect(
+            (cubit.state as ParentHomeLoaded).homeworkStat,
+            const RatioStat(0, 1),
+          );
+
+          final states = <ParentHomeState>[];
+          final sub = cubit.stream.listen(states.add);
+          repo.items = [repo.items!.single.copyWith(isCompleted: true)];
+
+          handedIn.add('2'); // another child: ignored
+          await Future<void>.delayed(Duration.zero);
+          expect(states, isEmpty);
+
+          handedIn.add('3');
+          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(Duration.zero);
+          expect(
+            (cubit.state as ParentHomeLoaded).homeworkStat,
+            const RatioStat(1, 1),
+          );
+          expect(
+            states.any((s) => s is ParentHomeLoading),
+            isFalse,
+          ); // no spinner
+
+          await sub.cancel();
+          await cubit.close();
+          await handedIn.close();
+        },
+      );
 
       test('is the next three classes, soonest first, across days', () async {
         final cubit = make();
