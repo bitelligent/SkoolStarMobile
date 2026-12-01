@@ -16,6 +16,8 @@ class ApiLogger {
     'accesstoken',
     'refreshtoken',
     'token',
+    // A whole PDF; far too big to log.
+    'pdfbase64',
     'authorization',
   };
 

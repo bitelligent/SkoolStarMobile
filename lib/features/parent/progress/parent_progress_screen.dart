@@ -16,7 +16,6 @@ import 'package:skoolstar_teacher_module/features/parent/progress/exam_results_s
 import 'package:skoolstar_teacher_module/features/parent/progress/parent_progress_cubit.dart';
 import 'package:skoolstar_teacher_module/features/parent/progress/progress_charts.dart';
 import 'package:skoolstar_teacher_module/features/parent/progress/progress_report.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
 
 /// How the selected child is doing: figures with trends, what needs
 /// attention, and a timeline of teacher feedback, grades and attendance, each
@@ -270,7 +269,7 @@ class _SummaryCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _SummaryRow(
+          ProgressSummaryRow(
             icon: Icons.how_to_reg_rounded,
             label: 'Attendance',
             trend: report.attendance,
@@ -278,7 +277,7 @@ class _SummaryCard extends StatelessWidget {
             emptyText: 'No classes marked in this period',
           ),
           const Divider(height: AppSpacing.xl),
-          _SummaryRow(
+          ProgressSummaryRow(
             icon: Icons.assignment_turned_in_rounded,
             label: 'Homework handed in',
             trend: report.homework,
@@ -287,7 +286,7 @@ class _SummaryCard extends StatelessWidget {
             emptyText: 'No homework was due',
           ),
           const Divider(height: AppSpacing.xl),
-          _SummaryRow(
+          ProgressSummaryRow(
             icon: Icons.grade_rounded,
             label: 'Average score',
             trend: report.score,
@@ -306,89 +305,6 @@ class _SummaryCard extends StatelessWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
-    required this.icon,
-    required this.label,
-    required this.trend,
-    required this.detail,
-    required this.emptyText,
-  });
-
-  final IconData icon;
-  final String label;
-  final TrendStat trend;
-  final String Function(RatioStat) detail;
-  final String emptyText;
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = trend.current.percent;
-    final color = bandColor(percent);
-    return Semantics(
-      label: percent == null
-          ? '$label: $emptyText'
-          : '$label $percent percent. ${detail(trend.current)}',
-      excludeSemantics: true,
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Icon(icon, size: 20, color: color),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: AppTextStyles.titleSmall),
-                const SizedBox(height: 2),
-                Text(
-                  percent == null ? emptyText : detail(trend.current),
-                  style: AppTextStyles.labelMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                if (percent != null) ...[
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    child: LinearProgressIndicator(
-                      value: percent / 100,
-                      minHeight: 6,
-                      backgroundColor: AppColors.surfaceMuted,
-                      color: color,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                percent == null ? '—' : '$percent%',
-                style: AppTextStyles.headingMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: percent == null ? AppColors.textTertiary : color,
-                ),
-              ),
-              TrendChip(delta: trend.delta),
-            ],
-          ),
         ],
       ),
     );
@@ -583,14 +499,7 @@ class _TrendSectionState extends State<_TrendSection> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.md,
-                children: const [
-                  LegendDot(color: AppColors.success, label: '85%+'),
-                  LegendDot(color: AppColors.warning, label: '70–84%'),
-                  LegendDot(color: AppColors.danger, label: 'Below 70%'),
-                ],
-              ),
+              const BandLegend(),
             ],
           ),
         ),

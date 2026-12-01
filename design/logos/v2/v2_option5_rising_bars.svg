@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#E0A93B"/></linearGradient>
+<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A56E2"/><stop offset="1" stop-color="#141F5C"/></linearGradient>
+<linearGradient id="warm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#E8A93A"/></linearGradient>
+<linearGradient id="ind" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C74F0"/><stop offset="1" stop-color="#2A2F9E"/></linearGradient>
+<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6C85F"/><stop offset="0.5" stop-color="#6C74F0"/><stop offset="1" stop-color="#1B2570"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient>
+</defs><rect x="2" y="2" width="96" height="96" rx="26" fill="url(#tile)"/><rect x="20" y="52" width="16" height="26" rx="8" fill="#fff" opacity=".55"/><rect x="42" y="40" width="16" height="38" rx="8" fill="#fff" opacity=".78"/><rect x="64" y="28" width="16" height="50" rx="8" fill="#fff"/><path d="M78 6 Q79.2 14.8 88 16 Q79.2 17.2 78 26 Q76.8 17.2 68 16 Q76.8 14.8 78 6 Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="1.5" stroke-linejoin="round"/></svg>

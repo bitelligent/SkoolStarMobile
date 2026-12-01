@@ -10,7 +10,10 @@ import 'package:skoolstar_teacher_module/data/models/auth/app_role.dart';
 import 'package:skoolstar_teacher_module/data/models/auth/auth_session.dart';
 import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/assignment_submission_repository.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolstar_teacher_module/features/parent/progress_report/progress_report_screen.dart';
+import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_progress_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_schedule_repository.dart';
@@ -127,6 +130,20 @@ GoRouter buildRouter({
         builder: (_, _) => parentChat(const NotificationsScreen()),
       ),
       GoRoute(
+        path: AppRoutes.parentSubjectProgressPath,
+        name: AppRoutes.parentSubjectProgress,
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) {
+          final extra = state.extra;
+          // Opened by link without the subject: start with none chosen.
+          return parentChat(
+            ProgressReportScreen(
+              subject: extra is StudentSubject ? extra : null,
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.parentProgressPath,
         name: AppRoutes.parentProgress,
         parentNavigatorKey: _rootKey,
@@ -210,6 +227,7 @@ GoRouter buildRouter({
                     schedule: ctx.read<ChildScheduleRepository>(),
                     assignments: ctx.read<ChildAssignmentsRepository>(),
                     attendance: ctx.read<ChildAttendanceRepository>(),
+                    subjects: ctx.read<ChildSubjectsRepository>(),
                     handedIn: ctx
                         .read<AssignmentSubmissionRepository>()
                         .submitted,

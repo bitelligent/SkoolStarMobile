@@ -23,6 +23,23 @@ class ApiEndpoints {
       '$_teacher/children/assignments/upload-file';
   static String submitAssignment(String taskId) =>
       '$_teacher/children/assignments/$taskId/submit';
+
+  /// Subjects a pupil studies. `GET`, optional `classId` query.
+  static String studentSubjects(String studentId) =>
+      '/api/Students/$studentId/subjects';
+
+  /// Subjects a child can get a progress report for. `GET ?studentId=`.
+  static const String progressReportSubjects =
+      '$_teacher/children/progress-report/subjects';
+
+  /// Saved reports of every subject for one period. `GET ?studentId=&period=
+  /// &startDate=&endDate=`.
+  static const String progressReportList =
+      '$_teacher/children/progress-report/list';
+
+  /// One saved report with its PDF. `GET ?studentId=&subjectId=&period=
+  /// &startDate=&endDate=`.
+  static const String progressReport = '$_teacher/children/progress-report';
   static const String childProgress = '$_teacher/children/progress';
   static const String childResults = '$_teacher/children/results';
 

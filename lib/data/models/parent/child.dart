@@ -13,6 +13,9 @@ abstract class Child with _$Child {
     required String name,
     @Default('') String className,
     @Default('') String sectionName,
+
+    /// The class' id when the server sends it; subjects are looked up by it.
+    String? classId,
     @Default(false) bool isPrimaryGuardian,
   }) = _Child;
 

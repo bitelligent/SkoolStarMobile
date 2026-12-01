@@ -47,7 +47,6 @@ abstract class FeedbackMessage with _$FeedbackMessage {
 /// is one of these.
 @freezed
 abstract class FeedbackTopic with _$FeedbackTopic {
-
   const factory FeedbackTopic({
     required String id,
     required String threadId,

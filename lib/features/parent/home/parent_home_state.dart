@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:skoolstar_teacher_module/core/utils/day_filter.dart';
 import 'package:skoolstar_teacher_module/data/models/class_group.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
 import 'package:skoolstar_teacher_module/data/models/session_model.dart';
 import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
 import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
@@ -29,6 +30,11 @@ sealed class ParentHomeState with _$ParentHomeState {
     RatioStat? attendanceStat,
     RatioStat? homeworkStat,
     RatioStat? scoreStat,
+
+    /// Subjects the child studies, from the subjects endpoint. `null` when
+    /// that could not be loaded; the cards then fall back to the subjects
+    /// seen on the schedule.
+    List<StudentSubject>? childSubjects,
     DateTime? selectedDate,
     @Default('') String query,
     @Default(defaultDayFilter) String dayFilter,

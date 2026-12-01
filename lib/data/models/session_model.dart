@@ -31,7 +31,6 @@ class SessionTeacher {
 /// One scheduled occurrence of a class slot (a single teaching session).
 @freezed
 abstract class Session with _$Session {
-
   const factory Session({
     /// The occurrence's public GUID. Used for routing and API lookups.
     required String id,

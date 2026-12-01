@@ -5,10 +5,12 @@ import 'package:skoolstar_teacher_module/core/utils/day_filter.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
 import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
 import 'package:skoolstar_teacher_module/data/models/session_model.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_schedule_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/features/parent/common/child_scoped_cubit.dart';
 import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
 import 'package:skoolstar_teacher_module/features/parent/home/parent_home_state.dart';
@@ -20,11 +22,13 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
     required ChildScheduleRepository schedule,
     required ChildAssignmentsRepository assignments,
     required ChildAttendanceRepository attendance,
+    ChildSubjectsRepository? subjects,
     Stream<String>? handedIn,
     DateTime Function()? clock,
   }) : _schedule = schedule,
        _assignments = assignments,
        _attendance = attendance,
+       _subjects = subjects,
        _now = clock ?? DateTime.now,
        super(const ParentHomeState.initial(), children) {
     _handedIn = handedIn?.listen(_onHandedIn);
@@ -33,6 +37,7 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
   final ChildScheduleRepository _schedule;
   final ChildAssignmentsRepository _assignments;
   final ChildAttendanceRepository _attendance;
+  final ChildSubjectsRepository? _subjects;
   final DateTime Function() _now;
 
   StreamSubscription<String>? _handedIn;
@@ -100,6 +105,8 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
           attendanceStat: fresh.attendanceStat,
           homeworkStat: fresh.homeworkStat,
           scoreStat: fresh.scoreStat,
+          // Keep what is shown when only this part failed to refresh.
+          childSubjects: fresh.childSubjects ?? current.childSubjects,
         ),
       );
       return null;
@@ -132,9 +139,14 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
         .then<List<ChildAttendanceRecord>?>((list) => list)
         .catchError((Object _) => null as List<ChildAttendanceRecord>?);
 
+    final subjectsFuture = (_subjects?.getForChild(c, refresh: refresh))
+        ?.then<List<StudentSubject>?>((list) => list)
+        .catchError((Object _) => null as List<StudentSubject>?);
+
     final schedule = (await scheduleFuture).withClass(c.className);
     final assignments = await assignmentsFuture;
     final attendance = await attendanceFuture;
+    final childSubjects = await subjectsFuture;
     final now = _now();
     _loadedFrom = from;
     _loadedTo = to;
@@ -145,6 +157,7 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
       subjects: schedule.subjects,
       classes: schedule.classes,
       focusDate: around,
+      childSubjects: childSubjects,
       attendanceStat: attendance == null
           ? null
           : ProgressStats.attendance(attendance, now: now),
@@ -155,6 +168,18 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
           ? null
           : ProgressStats.score(assignments, now: now),
     );
+  }
+
+  /// Cards for the subject strip: the child's subjects, or the ones seen on
+  /// the schedule while the subjects list is unavailable.
+  List<StudentSubject> subjectCards() {
+    final s = _loaded;
+    if (s == null) return const [];
+    final listed = s.childSubjects;
+    if (listed != null && listed.isNotEmpty) return listed;
+    return [
+      for (final x in s.subjects) StudentSubject(id: x.id, name: x.name),
+    ];
   }
 
   // ── Filters ────────────────────────────────────────────────────────────

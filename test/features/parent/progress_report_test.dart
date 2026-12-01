@@ -1,320 +1,505 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_report.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
+import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
+import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
+import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/progress_report.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/report_period.dart';
+import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
+import 'package:skoolstar_teacher_module/data/repositories/parent/progress_report_repository.dart';
+import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
+import 'package:skoolstar_teacher_module/features/parent/progress_report/progress_report_cubit.dart';
+import 'package:skoolstar_teacher_module/features/parent/progress_report/progress_report_screen.dart';
 
-final _now = DateTime(2026, 10, 20, 12);
+import '../../fixtures/fixtures.dart' as fx;
+import '../../helpers/fakes.dart';
+import 'progress_fakes.dart';
 
-ChildAttendanceRecord _att(
-  String status,
-  int daysAgo, {
-  String subject = 'Math',
-  String? remarks,
-}) => ChildAttendanceRecord(
-  childId: '1',
-  date: _now.subtract(Duration(days: daysAgo)),
-  status: status,
-  subjectName: subject,
-  remarks: remarks,
-);
+const _english = StudentSubject(id: '37', name: 'GCSE English Language');
+const _maths = StudentSubject(id: '38', name: 'GCSE Mathematics');
 
-ChildAssignment _hw(
-  String title,
-  int deadlineDaysAgo, {
-  bool done = false,
-  int? marks,
-  int max = 10,
-  String subject = 'Math',
-  String? feedback,
-}) => ChildAssignment(
-  id: title,
-  childId: '1',
+ProgressReport _report(
+  StudentSubject s, {
+  String title = 'Weekly Learning Report',
+  String well = 'Emma engaged well.',
+  List<String> support = const ['Read a paragraph aloud.'],
+  List<String> priorities = const [],
+}) => ProgressReport(
+  subjectId: s.id,
+  subjectName: s.name,
   title: title,
-  deadline: _now.subtract(Duration(days: deadlineDaysAgo)),
-  isCompleted: done,
-  completedAt: done ? _now.subtract(Duration(days: deadlineDaysAgo)) : null,
-  marks: marks,
-  maxMarks: max,
-  subjectName: subject,
-  feedback: feedback,
+  periodLabel: 'Weekly: 16 Nov 2026 – 22 Nov 2026',
+  feedbackCount: 2,
+  assignmentCount: 1,
+  whatWentWell: well,
+  nextFocus: 'Proofreading.',
+  parentSupport: support,
+  priorities: priorities,
 );
 
-FeedbackEntry _fb({
-  String id = '1',
-  bool teacherLast = true,
-  int unread = 0,
-  FeedbackTone tone = FeedbackTone.positive,
-  int daysAgo = 1,
-}) => FeedbackEntry(
-  'fb_1_T',
-  FeedbackTopic(
-    id: id,
-    threadId: 'fb_1_T',
-    subject: 'Math progress',
-    tone: tone,
-    createdAt: _now.subtract(Duration(days: daysAgo + 1)),
-    messages: [
-      FeedbackMessage(
-        id: 'm$id',
-        fromTeacher: teacherLast,
-        content: teacherLast ? 'Great work' : 'Thank you',
-        sentAt: _now.subtract(Duration(days: daysAgo)),
-        isRead: unread == 0,
-        senderName: 'Tahir Mughal',
-      ),
-    ],
-  ),
-);
+class _PdfCall {
+  const _PdfCall(this.subjectId, this.period, this.range);
+  final String subjectId;
+  final ReportPeriod period;
+  final ReportRange range;
+}
 
-ProgressReport _build({
-  ProgressPeriod period = ProgressPeriod.month,
-  List<ChildAttendanceRecord> att = const [],
-  List<ChildAssignment> hw = const [],
-  List<FeedbackEntry> fb = const [],
-}) => ProgressReport.build(
-  period: period,
-  now: _now,
-  attendance: att,
-  assignments: hw,
-  feedback: fb,
-);
+class _Repo implements ProgressReportRepository {
+  List<StudentSubject> subjects = const [_english, _maths];
+
+  /// What the server has saved, per period.
+  Map<ReportPeriod, List<ProgressReport>> saved = {};
+  Object? subjectsError;
+  Object? listError;
+  Object? pdfError;
+  Completer<void>? gate;
+  final List<(ReportPeriod, ReportRange)> listCalls = [];
+  final List<_PdfCall> pdfCalls = [];
+
+  @override
+  Future<List<StudentSubject>> getSubjects(
+    String childId, {
+    bool refresh = false,
+  }) async {
+    if (subjectsError != null) throw subjectsError!;
+    return subjects;
+  }
+
+  @override
+  Future<List<ProgressReport>> getReports({
+    required String childId,
+    required ReportPeriod period,
+    required ReportRange range,
+  }) async {
+    listCalls.add((period, range));
+    if (listError != null) throw listError!;
+    return saved[period] ?? const [];
+  }
+
+  @override
+  Future<ReportPdf> getPdf({
+    required String childId,
+    required String subjectId,
+    required ReportPeriod period,
+    required ReportRange range,
+  }) async {
+    pdfCalls.add(_PdfCall(subjectId, period, range));
+    await gate?.future;
+    if (pdfError != null) throw pdfError!;
+    return ReportPdf(
+      bytes: Uint8List.fromList([1, 2, 3]),
+      fileName: '${period.apiValue}_$subjectId.pdf',
+    );
+  }
+}
+
+// Tuesday 17 Nov 2026.
+final _today = DateTime(2026, 11, 17, 10);
 
 void main() {
-  group('trend vs previous period', () {
-    test('improvement shows a positive delta', () {
-      final r = _build(
-        att: [
-          // previous 30 days: 1 of 2 attended
-          _att('present', 40),
-          _att('absent', 41),
-          // current 30 days: 3 of 3
-          _att('present', 3),
-          _att('present', 4),
-          _att('present', 5),
-        ],
-      );
-      expect(r.attendance.current, const RatioStat(3, 3));
-      expect(r.attendance.previous, const RatioStat(1, 2));
-      expect(r.attendance.delta, 50);
-    });
+  group('ProgressReportCubit', () {
+    late _Repo repo;
 
-    test('a decline is negative', () {
-      final r = _build(
-        att: [
-          _att('present', 40),
-          _att('present', 41),
-          _att('present', 3),
-          _att('absent', 4),
-        ],
-      );
-      expect(r.attendance.delta, -50);
-    });
-
-    test('no data in either period means no delta', () {
-      final r = _build(att: [_att('present', 3)]);
-      expect(r.attendance.delta, isNull);
-      expect(r.homework.delta, isNull);
-    });
-
-    test('periods never overlap at the boundary', () {
-      // The day exactly 30 days ago starts the current period...
-      final edge = _build(att: [_att('absent', 30), _att('present', 2)]);
-      expect(edge.attendance.current, const RatioStat(1, 2));
-      expect(edge.attendance.previous, RatioStat.empty);
-      // ...and the day before it belongs to the previous one.
-      final before = _build(att: [_att('absent', 31), _att('present', 2)]);
-      expect(before.attendance.current, const RatioStat(1, 1));
-      expect(before.attendance.previous, const RatioStat(0, 1));
-    });
-
-    test('"All time" has nothing to compare with', () {
-      final r = _build(
-        period: ProgressPeriod.all,
-        att: [_att('present', 200), _att('absent', 3)],
-      );
-      expect(r.attendance.current, const RatioStat(1, 2));
-      expect(r.attendance.previous, isNull);
-    });
-
-    test('week period uses 7 days', () {
-      final r = _build(
-        period: ProgressPeriod.week,
-        att: [_att('present', 2), _att('absent', 10)],
-      );
-      expect(r.attendance.current, const RatioStat(1, 1));
-      expect(r.attendance.previous, const RatioStat(0, 1));
-    });
-  });
-
-  group('weekly buckets', () {
-    test('eight weeks, oldest first, newest includes today', () {
-      final r = _build(
-        att: [_att('present', 1), _att('absent', 9), _att('present', 10)],
-      );
-      expect(r.weeks.length, 8);
-      expect(r.weeks.first.start.isBefore(r.weeks.last.start), isTrue);
-      expect(r.weeks.last.attendance, const RatioStat(1, 1));
-      expect(r.weeks[6].attendance, const RatioStat(1, 2));
-    });
-
-    test('empty weeks have no data rather than 0 %', () {
-      final r = _build();
-      expect(r.weeks.every((w) => w.attendance.percent == null), isTrue);
-    });
-  });
-
-  group('subjects', () {
-    test('average per subject, best first, ungraded excluded', () {
-      final r = _build(
-        hw: [
-          _hw('a', 3, marks: 9, subject: 'Math'),
-          _hw('b', 4, marks: 5, subject: 'Math'),
-          _hw('c', 5, marks: 10, subject: 'English'),
-          _hw('d', 6, subject: 'Science'),
-          _hw('e', 7, marks: 4, subject: ''),
-        ],
-      );
-      expect(r.subjects.map((s) => s.subject), ['English', 'Math', 'Other']);
-      expect(r.subjects[1].score, const RatioStat(14, 20));
-    });
-
-    test('only the selected period counts', () {
-      final r = _build(
-        period: ProgressPeriod.week,
-        hw: [
-          _hw('new', 2, marks: 8),
-          _hw('old', 20, marks: 1),
-        ],
-      );
-      expect(r.subjects.single.score, const RatioStat(8, 10));
-    });
-  });
-
-  group('needs attention', () {
-    test('overdue homework, recent absences, low scores, unread feedback', () {
-      final r = _build(
-        att: [
-          _att('absent', 3),
-          _att('absent', 40), // too old to flag
-          _att('present', 1),
-        ],
-        hw: [
-          _hw('Fractions', 5),
-          _hw('Essay', 6, done: true, marks: 3),
-          _hw('Algebra', 2, done: true, marks: 9),
-        ],
-        fb: [_fb(unread: 1)],
-      );
-      final kinds = r.attention.map((i) => i.kind).toList();
-      expect(kinds.first, AttentionKind.newFeedback); // needs a reply first
-      expect(kinds, contains(AttentionKind.overdueHomework));
-      expect(kinds, contains(AttentionKind.absence));
-      expect(kinds, contains(AttentionKind.lowScore));
-      expect(
-        r.attention.where((i) => i.kind == AttentionKind.absence).length,
-        1,
-      );
-      final overdue = r.attention.firstWhere(
-        (i) => i.kind == AttentionKind.overdueHomework,
-      );
-      expect(overdue.title, 'Overdue: Fractions');
-      expect(overdue.link.target, LinkTarget.assignments);
-    });
-
-    test('feedback items link to their thread', () {
-      final r = _build(fb: [_fb(unread: 1)]);
-      final item = r.attention.single;
-      expect(item.subtitle, '1 unread message');
-      expect(item.link.target, LinkTarget.feedbackThread);
-      expect(item.link.threadId, 'fb_1_T');
-    });
-
-    test('everything fine means nothing to flag', () {
-      final r = _build(
-        att: [_att('present', 1)],
-        hw: [_hw('ok', 2, done: true, marks: 9)],
-        fb: [_fb()],
-      );
-      expect(r.attention, isEmpty);
-    });
-
-    test('each kind is capped so one problem does not drown the list', () {
-      final r = _build(hw: [for (var i = 1; i <= 8; i++) _hw('t$i', i)]);
-      expect(
-        r.attention
-            .where((i) => i.kind == AttentionKind.overdueHomework)
-            .length,
-        3,
-      );
-      expect(r.overdue, 8);
-    });
-  });
-
-  group('timeline', () {
-    test('merges feedback, grades and attendance newest first', () {
-      final r = _build(
-        att: [
-          _att('absent', 4, remarks: 'Sick'),
-          _att('present', 1),
-        ],
-        hw: [_hw('Algebra', 3, done: true, marks: 9, feedback: 'Well done')],
-        fb: [_fb(daysAgo: 2)],
-      );
-      expect(r.timeline.map((e) => e.kind), [
-        EventKind.feedback,
-        EventKind.graded,
-        EventKind.absent,
-      ]);
-      expect(r.timeline.first.title, 'Feedback from Tahir Mughal');
-      expect(r.timeline[1].subtitle, '9 / 10 (90%) · Well done');
-      expect(r.timeline[1].positive, isTrue);
-      expect(r.timeline.last.subtitle, 'Math · Sick');
-    });
-
-    test('shows when the parent replied last', () {
-      final r = _build(fb: [_fb(teacherLast: false)]);
-      expect(r.timeline.single.title, 'You replied');
-      expect(r.timeline.single.isUnread, isFalse);
-    });
-
-    test('unread feedback is flagged and the tone is carried', () {
-      final r = _build(
-        fb: [_fb(unread: 1, tone: FeedbackTone.needsAttention)],
-      );
-      expect(r.timeline.single.isUnread, isTrue);
-      expect(r.timeline.single.positive, isFalse);
-    });
-
-    test('present marks are not noise; future items are hidden', () {
-      final r = _build(
-        att: [_att('present', 1), _att('absent', -5)],
-        hw: [_hw('future', -3, marks: 5)],
-      );
-      expect(r.timeline, isEmpty);
-    });
-
-    test('limited to the most recent 25', () {
-      final r = _build(
-        att: [for (var i = 1; i <= 40; i++) _att('absent', i)],
-      );
-      expect(r.timeline.length, 25);
-      expect(r.timeline.first.at.isAfter(r.timeline.last.at), isTrue);
-    });
-  });
-
-  test('hasAnyData', () {
-    expect(_build().hasAnyData, isFalse);
-    expect(_build(att: [_att('present', 1)]).hasAnyData, isTrue);
-    expect(_build(fb: [_fb()]).hasAnyData, isTrue);
-  });
-
-  test('pending and overdue counts', () {
-    final r = _build(
-      hw: [_hw('late', 2), _hw('open', -3), _hw('done', 2, done: true)],
+    ProgressReportCubit make({StudentSubject? initial}) => ProgressReportCubit(
+      childId: '10',
+      repository: repo,
+      initialSubject: initial,
+      clock: () => _today,
     );
-    expect(r.overdue, 1);
-    expect(r.pending, 1);
+
+    Future<ProgressReportCubit> loaded({StudentSubject? initial}) async {
+      final c = make(initial: initial);
+      addTearDown(c.close);
+      await c.load();
+      return c;
+    }
+
+    ProgressReportReady ready(ProgressReportCubit c) =>
+        c.state as ProgressReportReady;
+
+    setUp(() {
+      repo = _Repo()
+        ..saved = {
+          ReportPeriod.weekly: [_report(_english)],
+          ReportPeriod.monthly: [_report(_english), _report(_maths)],
+          ReportPeriod.yearly: [_report(_maths)],
+        };
+    });
+
+    test('asks once per period, over each period\'s dates', () async {
+      await loaded();
+      expect(
+        {for (final (p, r) in repo.listCalls) p: '${r.apiStart}..${r.apiEnd}'},
+        {
+          ReportPeriod.weekly: '2026-11-16..2026-11-22',
+          ReportPeriod.monthly: '2026-11-01..2026-11-30',
+          ReportPeriod.sixMonths: '2026-05-18..2026-11-17',
+          ReportPeriod.yearly: '2025-11-18..2026-11-17',
+        },
+      );
+      expect(repo.listCalls, hasLength(4));
+    });
+
+    test(
+      'offers only the periods that have a report for the subject',
+      () async {
+        final c = await loaded(initial: _english);
+        expect(ready(c).periods, [ReportPeriod.weekly, ReportPeriod.monthly]);
+        c.selectSubject(_maths);
+        expect(ready(c).periods, [ReportPeriod.monthly, ReportPeriod.yearly]);
+      },
+    );
+
+    test('shows the first period that has a report', () async {
+      final c = await loaded(initial: _maths);
+      expect(ready(c).activePeriod, ReportPeriod.monthly);
+      expect(ready(c).report?.subjectId, '38');
+    });
+
+    test('a tapped period is used, a stale one falls back', () async {
+      final c = await loaded(initial: _english);
+      c.selectPeriod(ReportPeriod.monthly);
+      expect(ready(c).activePeriod, ReportPeriod.monthly);
+      // Maths has no weekly report: fall back instead of showing nothing.
+      c.selectSubject(_maths);
+      c.selectPeriod(ReportPeriod.weekly);
+      expect(ready(c).activePeriod, ReportPeriod.monthly);
+      expect(ready(c).report?.subjectId, '38');
+    });
+
+    test('a subject with nothing saved has no periods and no report', () async {
+      repo.saved = {};
+      final c = await loaded(initial: _english);
+      expect(ready(c).periods, isEmpty);
+      expect(ready(c).activePeriod, isNull);
+      expect(ready(c).report, isNull);
+      expect(ready(c).range, isNull);
+      expect(ready(c).canDownload, isFalse);
+    });
+
+    test('opens on the subject the parent came from, by id or name', () async {
+      expect(
+        ready(
+          await loaded(
+            initial: const StudentSubject(id: '38', name: 'x'),
+          ),
+        ).subject,
+        _maths,
+      );
+      expect(
+        ready(
+          await loaded(
+            initial: const StudentSubject(
+              id: '7',
+              name: ' gcse english language ',
+            ),
+          ),
+        ).subject,
+        _english,
+      );
+    });
+
+    test('otherwise opens on the first subject that has a report', () async {
+      repo.saved = {
+        ReportPeriod.monthly: [_report(_maths)],
+      };
+      expect(ready(await loaded()).subject, _maths);
+      // An unknown subject does not block that.
+      expect(
+        ready(
+          await loaded(
+            initial: const StudentSubject(id: '99', name: 'Dance'),
+          ),
+        ).subject,
+        _maths,
+      );
+    });
+
+    test('nothing saved: a lone subject is chosen, several are not', () async {
+      repo.saved = {};
+      expect(ready(await loaded()).subject, isNull);
+      repo.subjects = const [_maths];
+      expect(ready(await loaded()).subject, _maths);
+      repo.subjects = const [];
+      expect(ready(await loaded()).subject, isNull);
+    });
+
+    test(
+      'a failed load (subjects or any list) is an error; retry recovers',
+      () async {
+        repo.subjectsError = const NetworkException();
+        final c = await loaded();
+        expect(c.state, isA<ProgressReportError>());
+        repo.subjectsError = null;
+        repo.listError = const NotFoundException();
+        await c.load();
+        // The server's own message, not a generic one.
+        expect(
+          (c.state as ProgressReportError).message,
+          const NotFoundException().message,
+        );
+        repo.listError = null;
+        await c.load();
+        expect(c.state, isA<ProgressReportReady>());
+      },
+    );
+
+    test('download fetches the shown report\'s PDF', () async {
+      final c = await loaded(initial: _english);
+      c.selectPeriod(ReportPeriod.monthly);
+      final pdf = await c.download();
+      expect(pdf?.fileName, 'Monthly_37.pdf');
+      final call = repo.pdfCalls.single;
+      expect(call.subjectId, '37');
+      expect(call.period, ReportPeriod.monthly);
+      expect(call.range.apiStart, '2026-11-01');
+      expect(ready(c).downloading, isFalse);
+      expect(ready(c).failure, isNull);
+    });
+
+    test(
+      'download is ignored with nothing to download or while busy',
+      () async {
+        repo.saved = {};
+        final empty = await loaded(initial: _english);
+        expect(await empty.download(), isNull);
+        expect(repo.pdfCalls, isEmpty);
+
+        repo.saved = {
+          ReportPeriod.weekly: [_report(_english)],
+        };
+        repo.gate = Completer<void>();
+        final c = await loaded(initial: _english);
+        final first = c.download();
+        expect(ready(c).downloading, isTrue);
+        expect(await c.download(), isNull);
+        repo.gate!.complete();
+        expect(await first, isNotNull);
+        expect(repo.pdfCalls, hasLength(1));
+      },
+    );
+
+    test('a failed download reports why and can be retried', () async {
+      final c = await loaded(initial: _english);
+      repo.pdfError = const NetworkException();
+      expect(await c.download(), isNull);
+      expect(ready(c).failure, isNotNull);
+      expect(ready(c).downloading, isFalse);
+      repo.pdfError = null;
+      expect(await c.download(), isNotNull);
+      expect(ready(c).failure, isNull);
+    });
+
+    test('closing mid-download does not throw', () async {
+      repo.gate = Completer<void>();
+      final c = await loaded(initial: _english);
+      final pending = c.download();
+      await c.close();
+      repo.gate!.complete();
+      expect(await pending, isNotNull);
+    });
+  });
+
+  group('ProgressReportScreen', () {
+    late _Repo repo;
+    late ChildrenCubit children;
+    late List<(Uint8List, String)> saved;
+    var saveResult = true;
+
+    setUp(() async {
+      repo = _Repo()
+        ..saved = {
+          ReportPeriod.weekly: [_report(_english)],
+          ReportPeriod.monthly: [
+            _report(
+              _english,
+              title: 'Monthly Learning Report',
+              support: const ['Tip one.', 'Tip two.'],
+              priorities: const ['Essay plan'],
+            ),
+          ],
+        };
+      saved = [];
+      saveResult = true;
+      children = ChildrenCubit(
+        repository: FakeKids(),
+        store: InMemoryKeyValueStore(),
+        auth: FakeAuthRepository(
+          context: AuthContext.fromJson(fx.parentContext),
+        ),
+      );
+      await children.stream.firstWhere((s) => s is ChildrenLoaded);
+    });
+
+    Future<void> pump(WidgetTester tester, {StudentSubject? subject}) async {
+      tester.view
+        ..physicalSize = const Size(390, 1200)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        RepositoryProvider<ProgressReportRepository>.value(
+          value: repo,
+          child: BlocProvider<ChildrenCubit>.value(
+            value: children,
+            child: MaterialApp(
+              home: ProgressReportScreen(
+                subject: subject,
+                save: (bytes, name) async {
+                  saved.add((bytes, name));
+                  return saveResult;
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(children.close);
+      });
+    }
+
+    testWidgets('shows only the periods with a report, and its notes', (
+      tester,
+    ) async {
+      await pump(tester, subject: _english);
+      expect(find.text('Weekly'), findsOneWidget);
+      expect(find.text('Monthly'), findsOneWidget);
+      expect(find.text('6 Months'), findsNothing);
+      expect(find.text('Yearly'), findsNothing);
+      expect(find.text('Weekly Learning Report'), findsOneWidget);
+      expect(find.text('Weekly: 16 Nov 2026 – 22 Nov 2026'), findsOneWidget);
+      expect(find.text('2 feedback notes'), findsOneWidget);
+      expect(find.text('1 assignment submitted'), findsOneWidget);
+      expect(find.text('What went well'), findsOneWidget);
+      expect(find.text('Emma engaged well.'), findsOneWidget);
+      expect(find.text('Focus next'), findsOneWidget);
+      expect(find.text('How you can help at home'), findsOneWidget);
+      expect(find.text('Read a paragraph aloud.'), findsOneWidget);
+      // Empty priorities are not shown (short periods), nor is anything
+      // about generating.
+      expect(find.text('Priorities ahead'), findsNothing);
+      expect(find.textContaining('Generate'), findsNothing);
+      expect(find.text('Download PDF'), findsOneWidget);
+    });
+
+    testWidgets('switching period swaps the report, with tips and priorities', (
+      tester,
+    ) async {
+      await pump(tester, subject: _english);
+      await tester.tap(find.text('Monthly'));
+      await tester.pumpAndSettle();
+      expect(find.text('Monthly Learning Report'), findsOneWidget);
+      expect(find.text('•  Tip one.'), findsOneWidget);
+      expect(find.text('•  Tip two.'), findsOneWidget);
+      expect(find.text('Priorities ahead'), findsOneWidget);
+      expect(find.text('Essay plan'), findsOneWidget);
+      expect(find.text('Weekly Learning Report'), findsNothing);
+    });
+
+    testWidgets('a subject with no saved report waits for tutor notes', (
+      tester,
+    ) async {
+      await pump(tester, subject: _maths);
+      expect(find.text('Waiting for the first tutor notes'), findsOneWidget);
+      expect(find.textContaining('GCSE Mathematics'), findsWidgets);
+      expect(find.text('Weekly'), findsNothing);
+      expect(find.text('Download PDF'), findsNothing);
+    });
+
+    testWidgets('no reports at all: pick a subject first', (tester) async {
+      repo.saved = {};
+      await pump(tester);
+      expect(find.text('Choose a subject'), findsOneWidget);
+      expect(find.text('Download PDF'), findsNothing);
+    });
+
+    testWidgets('no subjects: says so', (tester) async {
+      repo.subjects = const [];
+      await pump(tester);
+      expect(find.text('No subjects yet'), findsOneWidget);
+    });
+
+    testWidgets('download fetches the PDF and hands it over', (tester) async {
+      await pump(tester, subject: _english);
+      await tester.tap(find.text('Monthly'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Download PDF'));
+      await tester.pumpAndSettle();
+      expect(repo.pdfCalls.single.period, ReportPeriod.monthly);
+      expect(saved.single.$2, 'Monthly_37.pdf');
+      expect(saved.single.$1, [1, 2, 3]);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a PDF that cannot be fetched or shared says so', (
+      tester,
+    ) async {
+      await pump(tester, subject: _english);
+      repo.pdfError = const NetworkException();
+      await tester.tap(find.text('Download PDF'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(saved, isEmpty);
+      // Let the first snackbar go; it would cover the button.
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+
+      repo.pdfError = null;
+      saveResult = false;
+      await tester.tap(find.text('Download PDF'));
+      await tester.pumpAndSettle();
+      expect(find.text('The report could not be saved.'), findsOneWidget);
+    });
+
+    testWidgets('a failed load shows an error with retry', (tester) async {
+      repo.listError = const NetworkException();
+      await pump(tester, subject: _english);
+      expect(find.text('Retry'), findsOneWidget);
+      repo.listError = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Weekly Learning Report'), findsOneWidget);
+    });
+
+    testWidgets('back leaves the screen straight away', (tester) async {
+      await tester.pumpWidget(
+        RepositoryProvider<ProgressReportRepository>.value(
+          value: repo,
+          child: BlocProvider<ChildrenCubit>.value(
+            value: children,
+            child: MaterialApp(
+              home: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          const ProgressReportScreen(subject: _english),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(children.close);
+      });
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Progress report'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Progress report'), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
   });
 }

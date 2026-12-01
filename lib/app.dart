@@ -36,12 +36,14 @@ import 'package:skoolstar_teacher_module/data/repositories/subject_repository.da
 import 'package:skoolstar_teacher_module/data/repositories/teacher_catalog.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/assignment_submission_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_progress_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/child_schedule_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/children_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/guardian_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/parent/leave_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/parent/progress_report_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/user_repository.dart';
 import 'package:skoolstar_teacher_module/features/branding/cubit/brand_cubit.dart';
 import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
@@ -265,6 +267,18 @@ class _SkoolStarAppState extends State<SkoolStarApp>
         ),
         RepositoryProvider<ChildAssignmentsRepository>(
           create: (_) => ChildAssignmentsRepositoryImpl(
+            apiClient: _apiClient,
+            authRepository: _authRepository,
+          ),
+        ),
+        RepositoryProvider<ChildSubjectsRepository>(
+          create: (_) => ChildSubjectsRepositoryImpl(
+            apiClient: _apiClient,
+            authRepository: _authRepository,
+          ),
+        ),
+        RepositoryProvider<ProgressReportRepository>(
+          create: (_) => ProgressReportRepositoryImpl(
             apiClient: _apiClient,
             authRepository: _authRepository,
           ),

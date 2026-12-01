@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D98B"/><stop offset="1" stop-color="#B98A2E"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3F85"/><stop offset="1" stop-color="#0E1A3F"/></linearGradient>
+<linearGradient id="navy2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B54A6"/><stop offset="1" stop-color="#1B2C66"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#F3D98B" stop-opacity=".55"/><stop offset="1" stop-color="#F3D98B" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="400" height="400" fill="#FDF8EC"/>
+<g transform="translate(110,50) scale(1.8)"><polygon points="50.0,10.0 61.2,36.6 89.9,39.0 68.1,57.9 74.7,86.0 50.0,71.0 25.3,86.0 31.9,57.9 10.1,39.0 38.8,36.6" fill="#FBF3DC"  stroke-width="0" stroke-linejoin="round"/>
+<polygon points="50.0,10.0 61.2,36.6 89.9,39.0 68.1,57.9 74.7,86.0 50.0,71.0 25.3,86.0 31.9,57.9 10.1,39.0 38.8,36.6" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="50,40 72,50 50,60 28,50" fill="#14234F" stroke="#14234F" stroke-width="3" stroke-linejoin="round"/>
+<path d="M37 56 V65 Q50 72 63 65 V56 L50 62 Z" fill="#14234F"/>
+<path d="M72 50 V62" stroke="#C9A24A" stroke-width="2.5" stroke-linecap="round"/><circle cx="72" cy="64" r="2.5" fill="#C9A24A"/></g>
+<text x="200" y="300" text-anchor="middle" font-family="Georgia, 'Playfair Display', 'Times New Roman', serif" font-size="46" font-weight="500" letter-spacing="-0.5"><tspan fill="#14234F">Skoolz</tspan><tspan fill="#C9A24A">Star</tspan></text>
+<text x="200" y="335" text-anchor="middle" font-family="'Poppins', 'Helvetica Neue', Arial, sans-serif" font-size="13" letter-spacing="4" fill="#14234F" opacity=".65">ACADEMIC INTELLIGENCE</text></svg>

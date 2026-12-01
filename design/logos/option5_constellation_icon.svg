@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D98B"/><stop offset="1" stop-color="#B98A2E"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3F85"/><stop offset="1" stop-color="#0E1A3F"/></linearGradient>
+<linearGradient id="navy2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B54A6"/><stop offset="1" stop-color="#1B2C66"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#F3D98B" stop-opacity=".55"/><stop offset="1" stop-color="#F3D98B" stop-opacity="0"/></radialGradient>
+</defs><circle cx="50.0" cy="16.0" r="16" fill="url(#glow)"/>
+<polyline points="50.0,16.0 72.3,84.7 13.9,42.3 86.1,42.3 27.7,84.7 50.0,16.0" fill="none" stroke="url(#navy)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+<circle cx="50.0" cy="16.0" r="6" fill="#C9A24A"/><circle cx="86.1" cy="42.3" r="3.8" fill="#14234F"/><circle cx="72.3" cy="84.7" r="3.8" fill="#14234F"/><circle cx="27.7" cy="84.7" r="3.8" fill="#14234F"/><circle cx="13.9" cy="42.3" r="3.8" fill="#14234F"/>
+<circle cx="50" cy="54" r="3" fill="#C9A24A" opacity=".7"/></svg>
