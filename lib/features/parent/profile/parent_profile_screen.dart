@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_action_row.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_gradient_hero.dart';
-import 'package:skoolstar_teacher_module/core/widgets/avatar_circle.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/features/branding/brand_context.dart';
-import 'package:skoolstar_teacher_module/features/parent/profile/parent_profile_cubit.dart';
-import 'package:skoolstar_teacher_module/features/profile/view/profile_screen.dart'
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_action_row.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
+import 'package:skoolzstar/core/widgets/avatar_circle.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/features/branding/brand_context.dart';
+import 'package:skoolzstar/features/parent/profile/parent_profile_cubit.dart';
+import 'package:skoolzstar/features/profile/view/profile_screen.dart'
     show confirmLogout;
 
 class ParentProfileScreen extends StatelessWidget {

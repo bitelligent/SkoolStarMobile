@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/realtime/signalr_connection.dart';
-import 'package:skoolstar_teacher_module/data/realtime/chat_realtime.dart';
+import 'package:skoolzstar/core/realtime/signalr_connection.dart';
+import 'package:skoolzstar/data/realtime/chat_realtime.dart';
 
 import '../../helpers/fake_hub_server.dart';
 

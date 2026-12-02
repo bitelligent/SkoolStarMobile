@@ -1,11 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/core/utils/day_filter.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
+import 'package:skoolzstar/core/utils/day_filter.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/features/parent/progress/progress_stats.dart';
 
 part 'parent_home_state.freezed.dart';
 

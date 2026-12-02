@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_gradient_hero.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
 
 /// Hero banner for an in-progress session with an animated LIVE NOW
 /// indicator (sonar-style expanding ripples around a glowing dot, plus a

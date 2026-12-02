@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/teacher_catalog.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/data/repositories/teacher_catalog.dart';
 
 abstract interface class SubjectRepository {
   Future<List<Subject>> getAll();

@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/network/token_store.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_session.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/login_request.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/login_response.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/network/token_store.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/auth/auth_session.dart';
+import 'package:skoolzstar/data/models/auth/login_request.dart';
+import 'package:skoolzstar/data/models/auth/login_response.dart';
 
 abstract interface class AuthRepository {
   bool get isSignedIn;

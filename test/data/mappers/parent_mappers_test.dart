@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/mappers/parent_mappers.dart';
-import 'package:skoolstar_teacher_module/data/mappers/session_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/app_role.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/mappers/parent_mappers.dart';
+import 'package:skoolzstar/data/mappers/session_mapper.dart';
+import 'package:skoolzstar/data/models/auth/app_role.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 

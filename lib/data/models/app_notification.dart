@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
 
 enum NotificationType {
   chat,

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/direct_message.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/direct_message.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
 
 /// Scriptable [ChatRepository]: each call can be held open or failed so
 /// tests can place server events at precise points of a send.

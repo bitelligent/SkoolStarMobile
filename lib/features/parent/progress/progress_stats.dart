@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
 
 /// A part-of-whole figure such as "11 of 12 classes attended".
 @immutable

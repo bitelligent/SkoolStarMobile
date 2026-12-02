@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/app.dart';
-import 'package:skoolstar_teacher_module/core/network/token_store.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/app.dart';
+import 'package:skoolzstar/core/network/token_store.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
 
 /// Cold start with a saved session the server no longer accepts. Regression
 /// for an ANR: the first 401 signed the user out and left the dashboard while
@@ -55,7 +55,7 @@ void main() {
     await runZonedGuarded(
       () async {
         await tester.pumpWidget(
-          SkoolStarApp(tokenStore: tokens, httpClient: client),
+          SkoolzStarApp(tokenStore: tokens, httpClient: client),
         );
         for (var i = 0; i < 120; i++) {
           await tester.pump(const Duration(milliseconds: 100));

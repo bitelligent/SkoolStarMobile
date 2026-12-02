@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/features/parent/home/parent_home_screen.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/features/parent/home/parent_home_screen.dart';
+import 'package:skoolzstar/features/parent/progress/progress_stats.dart';
 
 final _now = DateTime(2026, 10, 20, 12);
 

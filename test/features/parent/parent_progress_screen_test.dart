@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/exam_results_section.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/parent_progress_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/parent_progress_screen.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/parent/child_progress.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/exam_results_section.dart';
+import 'package:skoolzstar/features/parent/progress/parent_progress_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/parent_progress_screen.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 import '../../helpers/fakes.dart';
@@ -178,7 +178,7 @@ void main() {
           ),
       ];
 
-    testWidgets('shows the school\'s totals and the latest results', (
+    testWidgets("shows the school's totals and the latest results", (
       tester,
     ) async {
       await _pump(tester, progress: progress, size: const Size(390, 3200));

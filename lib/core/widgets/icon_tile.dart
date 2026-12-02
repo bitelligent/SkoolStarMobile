@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
 
 /// Rounded coloured square that holds an icon. Used in Quick Actions and
 /// as the trailing visual on class cards.

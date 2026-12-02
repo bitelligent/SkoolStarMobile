@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_stat_tile.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_stat_tile.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),

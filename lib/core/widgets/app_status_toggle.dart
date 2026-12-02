@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
 
 /// Three-way attendance pill — Present / Absent / Late. The selected
 /// segment fills with its matching colour; the rest stay muted.

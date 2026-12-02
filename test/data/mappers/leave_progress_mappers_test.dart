@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/mappers/feedback_mapper.dart';
-import 'package:skoolstar_teacher_module/data/mappers/parent_mappers.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/leave_request.dart';
+import 'package:skoolzstar/data/mappers/feedback_mapper.dart';
+import 'package:skoolzstar/data/mappers/parent_mappers.dart';
+import 'package:skoolzstar/data/models/parent/leave_request.dart';
 
 Map<String, Object?> _leave({
   Object? id = 18,

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_chip.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/feedback_guidelines_cubit.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_chip.dart';
+import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/feedback_guidelines_cubit.dart';
 
 /// Whether [message] already has a line for the guideline [title].
 bool guidelineCovered(String message, String title) =>

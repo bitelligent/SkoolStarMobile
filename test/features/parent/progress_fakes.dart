@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_progress_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/children_repository.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/data/models/parent/child_progress.dart';
+import 'package:skoolzstar/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_progress_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/children_repository.dart';
 
 import '../chat/chat_fakes.dart';
 

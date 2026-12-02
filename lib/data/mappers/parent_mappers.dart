@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:skoolstar_teacher_module/core/config/attendance_status_config.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/guardian_profile.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/leave_request.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/progress_report.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/core/config/attendance_status_config.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/data/models/parent/child_progress.dart';
+import 'package:skoolzstar/data/models/parent/guardian_profile.dart';
+import 'package:skoolzstar/data/models/parent/leave_request.dart';
+import 'package:skoolzstar/data/models/parent/progress_report.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
 
 /// `GET Users/my-children` rows. Rows without a student id are skipped.
 List<Child> childrenFromJson(Object? json) => [

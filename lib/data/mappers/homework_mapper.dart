@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
 
 /// Tolerant mapping for `TeacherModule/homework/class/{id}` rows. The live
 /// server returned no rows when this was written, so every field except an

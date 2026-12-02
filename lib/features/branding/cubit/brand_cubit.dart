@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/data/models/branding.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/branding_repository.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/data/models/branding.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/repositories/branding_repository.dart';
 
 /// What the UI needs to look like the institute: name, logo and colours.
 class BrandState extends Equatable {

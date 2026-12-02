@@ -1,9 +1,9 @@
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/data/mappers/parent_mappers.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_scoped_cache.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/data/mappers/parent_mappers.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/repositories/auth_scoped_cache.dart';
 
 abstract interface class ChildAttendanceRepository {
   /// Attendance of one child, newest first.

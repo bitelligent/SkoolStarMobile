@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
 
 /// Centralised typography. We use Inter (Google Fonts) as a clean,
 /// generic sans-serif so the look is consistent on Android and iOS.

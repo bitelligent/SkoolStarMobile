@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_stat_tile.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_stat_tile.dart';
+import 'package:skoolzstar/data/models/parent/child_progress.dart';
 
 /// "82" for whole scores, "78.5" otherwise.
 String formatScore(num score) => score == score.roundToDouble()

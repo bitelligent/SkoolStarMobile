@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
 
 /// Horizontal row of coloured subject cards. Tapping one opens that
 /// subject's progress report.

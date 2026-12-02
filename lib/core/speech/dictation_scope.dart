@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_engine.dart';
+import 'package:skoolzstar/core/speech/dictation_engine.dart';
 
 /// Makes the app's [DictationEngine] available to text inputs. Inputs show
 /// no microphone when no scope is present (tests, unsupported platforms).

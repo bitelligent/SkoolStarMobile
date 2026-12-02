@@ -1,11 +1,11 @@
-import 'package:skoolstar_teacher_module/core/config/attendance_status_config.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/mappers/people_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/student_model.dart';
+import 'package:skoolzstar/core/config/attendance_status_config.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/mappers/people_mapper.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/student_model.dart';
 
 /// Roster of a session with the attendance already recorded for it.
 class AttendanceSheet {

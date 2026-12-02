@@ -1,5 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:skoolstar_teacher_module/core/network/token_store.dart';
+import 'package:skoolzstar/core/network/token_store.dart';
 
 /// Persists tokens in the iOS Keychain / Android Keystore-backed storage.
 ///

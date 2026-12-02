@@ -53,7 +53,7 @@ abstract interface class DictationEngine {
 
 /// [DictationEngine] on the `speech_to_text` plugin (Apple Speech /
 /// Android SpeechRecognizer): the device does the recognition, nothing is
-/// sent to the SkoolStar backend.
+/// sent to the SkoolzStar backend.
 class SpeechToTextEngine implements DictationEngine {
   SpeechToTextEngine({SpeechToText? speech})
     : _speech = speech ?? SpeechToText();

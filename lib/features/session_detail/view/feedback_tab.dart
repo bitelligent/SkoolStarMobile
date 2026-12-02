@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/utils/keyboard.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_dropdown.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_selectable_tile.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_sheet.dart';
-import 'package:skoolstar_teacher_module/core/widgets/primary_button.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_model.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_guidelines.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_subject_picker.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_cubit.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/session_header_card.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/utils/keyboard.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
+import 'package:skoolzstar/core/widgets/app_sheet.dart';
+import 'package:skoolzstar/core/widgets/primary_button.dart';
+import 'package:skoolzstar/data/models/feedback_model.dart';
+import 'package:skoolzstar/features/chat/widgets/feedback_guidelines.dart';
+import 'package:skoolzstar/features/chat/widgets/feedback_subject_picker.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
+import 'package:skoolzstar/features/session_detail/widgets/session_header_card.dart';
 
 /// Fourth tab — two cards: "General Feedback" (parent message with
 /// positive-tone toggle) and "Assignment Review and Marks" (grade a

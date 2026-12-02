@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/utils/time_ago.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_top_bar.dart';
-import 'package:skoolstar_teacher_module/core/widgets/icon_tile.dart';
-import 'package:skoolstar_teacher_module/core/widgets/loading_view.dart';
-import 'package:skoolstar_teacher_module/data/models/app_notification.dart';
-import 'package:skoolstar_teacher_module/features/notifications/cubit/notifications_cubit.dart';
-import 'package:skoolstar_teacher_module/features/notifications/notification_navigation.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/utils/time_ago.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_top_bar.dart';
+import 'package:skoolzstar/core/widgets/icon_tile.dart';
+import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
+import 'package:skoolzstar/features/notifications/notification_navigation.dart';
 
 /// All notifications for the signed-in role. Tapping one marks it read and
 /// opens what it is about.

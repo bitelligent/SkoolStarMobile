@@ -1,12 +1,12 @@
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/session_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/subject_repository.dart';
-import 'package:skoolstar_teacher_module/features/schedule/cubit/schedule_state.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/data/repositories/subject_repository.dart';
+import 'package:skoolzstar/features/schedule/cubit/schedule_state.dart';
 
 class ScheduleCubit extends SafeCubit<ScheduleState> {
   ScheduleCubit({

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
 
 /// Base for cubits whose data belongs to the currently selected child.
 ///

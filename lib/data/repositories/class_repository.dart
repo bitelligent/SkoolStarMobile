@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/repositories/teacher_catalog.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/repositories/teacher_catalog.dart';
 
 abstract interface class ClassRepository {
   Future<List<ClassGroup>> getAll();

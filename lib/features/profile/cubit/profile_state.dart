@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/data/models/user_model.dart';
+import 'package:skoolzstar/data/models/user_model.dart';
 
 part 'profile_state.freezed.dart';
 

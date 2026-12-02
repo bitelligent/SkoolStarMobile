@@ -1,24 +1,24 @@
-import 'package:skoolstar_teacher_module/data/mappers/feedback_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_model.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/data/models/institute_model.dart';
-import 'package:skoolstar_teacher_module/data/models/app_notification.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/student_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/data/models/user_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/institute_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/notifications_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/session_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/subject_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/user_repository.dart';
+import 'package:skoolzstar/data/mappers/feedback_mapper.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/feedback_model.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/data/models/institute_model.dart';
+import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/student_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/data/models/user_model.dart';
+import 'package:skoolzstar/data/repositories/attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
+import 'package:skoolzstar/data/repositories/homework_repository.dart';
+import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/notifications_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/data/repositories/subject_repository.dart';
+import 'package:skoolzstar/data/repositories/user_repository.dart';
 
 /// Deliberately awkward data (long names, many items) so layout tests catch
 /// text that doesn't fit.

@@ -19,7 +19,7 @@ class BrandColors extends ThemeExtension<BrandColors> {
   });
 
   /// Derives the whole palette from the institute's colours. A `null` or
-  /// unusable colour falls back to the SkoolStar default for that slot.
+  /// unusable colour falls back to the SkoolzStar default for that slot.
   factory BrandColors.fromSeeds({Color? primary, Color? secondary}) {
     if (primary == null && secondary == null) return fallback;
 
@@ -38,7 +38,7 @@ class BrandColors extends ThemeExtension<BrandColors> {
     );
   }
 
-  /// The SkoolStar look, used before / without institute branding.
+  /// The SkoolzStar look, used before / without institute branding.
   static const BrandColors fallback = BrandColors(
     primary: Color(0xFF2563EB),
     primaryDark: Color(0xFF1D4ED8),
@@ -150,7 +150,7 @@ class BrandColors extends ThemeExtension<BrandColors> {
 }
 
 extension BrandContext on BuildContext {
-  /// Institute colours; the SkoolStar defaults when no brand is applied (e.g.
+  /// Institute colours; the SkoolzStar defaults when no brand is applied (e.g.
   /// in isolated widget tests).
   BrandColors get brand =>
       Theme.of(this).extension<BrandColors>() ?? BrandColors.fallback;

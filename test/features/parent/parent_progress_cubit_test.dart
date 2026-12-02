@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/parent_progress_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_report.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/child_progress.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/parent_progress_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/progress_report.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 import '../../helpers/fakes.dart';
@@ -129,7 +129,7 @@ void main() {
     expect(chat.topicRequests.last, 'fb_2_Tahir');
   });
 
-  test('loads exam results and the school\'s totals', () async {
+  test("loads exam results and the school's totals", () async {
     progress
       ..summary = const ChildProgress(
         childId: '3',

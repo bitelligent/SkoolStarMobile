@@ -1,7 +1,7 @@
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/direct_message.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/direct_message.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
 
 /// Thread ids are prefixed so the feedback and 1-to-1 id spaces never clash
 /// (both are used in routes).

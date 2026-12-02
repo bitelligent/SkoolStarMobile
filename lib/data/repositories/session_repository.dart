@@ -1,11 +1,11 @@
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/mappers/session_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_scoped_cache.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/mappers/session_mapper.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/repositories/auth_scoped_cache.dart';
 
 abstract interface class SessionRepository {
   /// Sessions whose date is within `[from, to]` (inclusive, date-only),

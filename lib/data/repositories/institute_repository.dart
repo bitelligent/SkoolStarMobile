@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/data/models/institute_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/models/institute_model.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
 
 abstract interface class InstituteRepository {
   Future<InstituteInfo> getCurrent();

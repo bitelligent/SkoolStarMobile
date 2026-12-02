@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
 
 // Shapes captured from the live API.
 const _threadJson = {

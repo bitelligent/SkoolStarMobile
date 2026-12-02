@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:skoolstar_teacher_module/data/datasources/local_json_data_source.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/mock_chat_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/chat_perspective.dart';
-import 'package:skoolstar_teacher_module/features/chat/view/direct_chat_screen.dart';
-import 'package:skoolstar_teacher_module/features/chat/view/feedback_chat_screen.dart';
+import 'package:skoolzstar/data/datasources/local_json_data_source.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/data/repositories/mock_chat_repository.dart';
+import 'package:skoolzstar/features/chat/chat_perspective.dart';
+import 'package:skoolzstar/features/chat/view/direct_chat_screen.dart';
+import 'package:skoolzstar/features/chat/view/feedback_chat_screen.dart';
 
 import '../../helpers/test_fonts.dart';
 

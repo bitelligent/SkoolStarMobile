@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
 
 part 'chat_state.freezed.dart';
 

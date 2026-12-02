@@ -4,53 +4,52 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:http/http.dart' as http;
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/config/app_config.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/token_store.dart';
-import 'package:skoolstar_teacher_module/core/router/app_router.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_engine.dart';
-import 'package:skoolstar_teacher_module/core/utils/attachment_picker.dart';
-import 'package:skoolstar_teacher_module/core/utils/stream_merge.dart';
-import 'package:skoolstar_teacher_module/features/notifications/cubit/notifications_cubit.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_scope.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_theme.dart';
-import 'package:skoolstar_teacher_module/data/datasources/local_json_data_source.dart';
-import 'package:skoolstar_teacher_module/data/models/branding.dart';
-import 'package:skoolstar_teacher_module/data/repositories/attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/branding_repository.dart';
-import 'package:skoolstar_teacher_module/data/realtime/chat_realtime.dart';
-import 'package:skoolstar_teacher_module/data/repositories/api_chat_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/institute_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/notifications_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/session_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/subject_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/teacher_catalog.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/assignment_submission_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_progress_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_schedule_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/children_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/guardian_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/leave_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/progress_report_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/user_repository.dart';
-import 'package:skoolstar_teacher_module/features/branding/cubit/brand_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
+import 'package:http/http.dart' as http;
+import 'package:skoolzstar/core/config/app_config.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/token_store.dart';
+import 'package:skoolzstar/core/router/app_router.dart';
+import 'package:skoolzstar/core/speech/dictation_engine.dart';
+import 'package:skoolzstar/core/speech/dictation_scope.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/core/theme/app_theme.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
+import 'package:skoolzstar/core/utils/stream_merge.dart';
+import 'package:skoolzstar/data/models/branding.dart';
+import 'package:skoolzstar/data/realtime/chat_realtime.dart';
+import 'package:skoolzstar/data/repositories/api_chat_repository.dart';
+import 'package:skoolzstar/data/repositories/attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/repositories/branding_repository.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
+import 'package:skoolzstar/data/repositories/homework_repository.dart';
+import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/notifications_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/assignment_submission_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_progress_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_schedule_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_subjects_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/children_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/guardian_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/leave_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/progress_report_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/data/repositories/subject_repository.dart';
+import 'package:skoolzstar/data/repositories/teacher_catalog.dart';
+import 'package:skoolzstar/data/repositories/user_repository.dart';
+import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
+import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
 
-class SkoolStarApp extends StatefulWidget {
-  const SkoolStarApp({
+class SkoolzStarApp extends StatefulWidget {
+  const SkoolzStarApp({
     required this.tokenStore,
     this.keyValueStore,
     this.initialBranding,
@@ -71,12 +70,11 @@ class SkoolStarApp extends StatefulWidget {
   final http.Client? httpClient;
 
   @override
-  State<SkoolStarApp> createState() => _SkoolStarAppState();
+  State<SkoolzStarApp> createState() => _SkoolzStarAppState();
 }
 
-class _SkoolStarAppState extends State<SkoolStarApp>
+class _SkoolzStarAppState extends State<SkoolzStarApp>
     with WidgetsBindingObserver {
-  final LocalJsonDataSource _dataSource = const LocalJsonDataSource();
   late final ApiClient _apiClient = ApiClient(
     httpClient: widget.httpClient,
     accessToken: () => widget.tokenStore.accessToken,
@@ -98,11 +96,13 @@ class _SkoolStarAppState extends State<SkoolStarApp>
     apiClient: _apiClient,
     authRepository: _authRepository,
   );
+
   // Parent module data.
   late final ChildrenRepository _childrenRepository = ChildrenRepositoryImpl(
     apiClient: _apiClient,
     authRepository: _authRepository,
   );
+
   // Chat: REST + SignalR. One realtime link shared by both perspectives.
   late final ChatRealtime _realtime = ChatRealtime.forServer(
     baseUrl: AppConfig.apiBaseUrl,
@@ -120,6 +120,7 @@ class _SkoolStarAppState extends State<SkoolStarApp>
   );
   late final KeyValueStore _keyValueStore =
       widget.keyValueStore ?? SecureKeyValueStore();
+
   // White-label branding: refreshed on every login / institute switch.
   late final BrandCubit _brandCubit = BrandCubit(
     repository: BrandingRepositoryImpl(
@@ -129,12 +130,14 @@ class _SkoolStarAppState extends State<SkoolStarApp>
     auth: _authRepository,
     initial: widget.initialBranding,
   );
+
   // Voice dictation is only offered where the OS has a recogniser.
   late final DictationEngine? _dictation =
       defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS
       ? SpeechToTextEngine()
       : null;
+
   // In-app notifications (bell badge + list), fed by the API and nudged by
   // chat events so a new message shows on the badge quickly.
   late final NotificationsRepository _notificationsRepository =

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
 
 @immutable
 class FeedbackGuidelinesState {

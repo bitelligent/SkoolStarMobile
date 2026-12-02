@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
 
 /// Asks the user to confirm an action. Resolves `true` only on the confirm
 /// button; dismissing or "Keep" resolves `false`.

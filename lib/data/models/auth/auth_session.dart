@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/data/models/auth/app_role.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/auth/app_role.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
 
 /// Everything the router needs to decide where a user belongs.
 class AuthSession {

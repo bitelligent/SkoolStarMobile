@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/app_notification.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:skoolstar_teacher_module/features/chat/chat_perspective.dart';
+import 'package:skoolzstar/features/chat/chat_perspective.dart';
 
 /// Opens what a notification is about: the 1-to-1 chat or the feedback thread,
 /// in the module of the signed-in role. Unknown kinds do nothing.

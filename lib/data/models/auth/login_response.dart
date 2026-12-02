@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
 
 part 'login_response.freezed.dart';
 part 'login_response.g.dart';

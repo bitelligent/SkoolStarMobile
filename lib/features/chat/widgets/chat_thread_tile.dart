@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/avatar_circle.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/avatar_circle.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
 
 /// Single row inside a chat list — avatar + online dot, name + role,
 /// last-message preview with an outgoing arrow when applicable, relative

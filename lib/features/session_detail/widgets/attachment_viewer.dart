@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/data/repositories/homework_repository.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
 
 /// Opens a homework attachment: images in an in-app zoomable viewer, PDFs and
 /// every other type in the device's own viewer/browser.

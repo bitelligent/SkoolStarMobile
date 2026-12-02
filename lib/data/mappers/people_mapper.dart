@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/models/student_model.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/models/student_model.dart';
 
 /// Splits "Irha Shahzadi" into first / last name. The API only has a full
 /// name; everything after the first word is treated as the surname.

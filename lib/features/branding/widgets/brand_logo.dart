@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/features/branding/brand_context.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/features/branding/brand_context.dart';
 
 /// The institute logo on a white tile, or the default school mark when the
 /// institute has no logo / it cannot be loaded (offline, unsupported format).

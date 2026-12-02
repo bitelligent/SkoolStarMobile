@@ -1,11 +1,11 @@
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/data/mappers/parent_mappers.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/progress_report.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/report_period.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_scoped_cache.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/data/mappers/parent_mappers.dart';
+import 'package:skoolzstar/data/models/parent/progress_report.dart';
+import 'package:skoolzstar/data/models/parent/report_period.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/repositories/auth_scoped_cache.dart';
 
 /// Subject progress reports the school has already saved. The app only reads
 /// them; nothing here creates a report.

@@ -1,6 +1,6 @@
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/models/feedback_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
 
 /// Tolerant mapping for `TeacherModule/feedback/conversations` rows (the live
 /// server had none when this was written).

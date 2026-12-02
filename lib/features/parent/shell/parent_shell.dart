@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_bottom_nav.dart';
-import 'package:skoolstar_teacher_module/core/widgets/back_to_home_scope.dart';
-import 'package:skoolstar_teacher_module/features/notifications/widgets/notification_bell.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_gate.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_switcher_header.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/widgets/app_bottom_nav.dart';
+import 'package:skoolzstar/core/widgets/back_to_home_scope.dart';
+import 'package:skoolzstar/features/notifications/widgets/notification_bell.dart';
+import 'package:skoolzstar/features/parent/common/child_gate.dart';
+import 'package:skoolzstar/features/parent/common/child_switcher_header.dart';
 
 /// Frame of the parent module: the always-visible child switcher on top, the
 /// current tab in the middle and the bottom navigation.

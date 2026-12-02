@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_top_bar.dart';
-import 'package:skoolstar_teacher_module/core/widgets/loading_view.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_gate.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/exam_results_section.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/parent_progress_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_charts.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_report.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_top_bar.dart';
+import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/features/parent/common/child_gate.dart';
+import 'package:skoolzstar/features/parent/progress/exam_results_section.dart';
+import 'package:skoolzstar/features/parent/progress/parent_progress_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/progress_charts.dart';
+import 'package:skoolzstar/features/parent/progress/progress_report.dart';
 
 /// How the selected child is doing: figures with trends, what needs
 /// attention, and a timeline of teacher feedback, grades and attendance, each

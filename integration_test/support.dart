@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/secure_token_store.dart';
-import 'package:skoolstar_teacher_module/main.dart' as app;
+import 'package:skoolzstar/core/network/secure_token_store.dart';
+import 'package:skoolzstar/main.dart' as app;
 
 /// Credentials come from `--dart-define` so nothing is stored in the repo.
 const parentEmail = String.fromEnvironment('E2E_PARENT_EMAIL');

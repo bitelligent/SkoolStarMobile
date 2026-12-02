@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
 
 /// Backend `ScheduleOccurrence` status for a normal, open session.
 const _scheduledStatus = 0;

@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/core/utils/day_filter.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_schedule_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_scoped_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/home/parent_home_state.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/core/utils/day_filter.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_schedule_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_subjects_repository.dart';
+import 'package:skoolzstar/features/parent/common/child_scoped_cubit.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/features/parent/home/parent_home_state.dart';
+import 'package:skoolzstar/features/parent/progress/progress_stats.dart';
 
 class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
   ParentHomeCubit({

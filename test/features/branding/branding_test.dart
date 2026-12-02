@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/branding.dart';
-import 'package:skoolstar_teacher_module/data/repositories/branding_repository.dart';
-import 'package:skoolstar_teacher_module/features/branding/cubit/brand_cubit.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/branding.dart';
+import 'package:skoolzstar/data/repositories/branding_repository.dart';
+import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -64,7 +64,7 @@ void main() {
       expect(parseHexColor(''), isNull);
     });
 
-    test('no seeds gives the SkoolStar defaults', () {
+    test('no seeds gives the SkoolzStar defaults', () {
       expect(BrandColors.fromSeeds(), BrandColors.fallback);
     });
 
@@ -180,7 +180,7 @@ void main() {
       repo = _FakeBrandingRepo();
     });
 
-    test('starts with the SkoolStar defaults when nothing is cached', () {
+    test('starts with the SkoolzStar defaults when nothing is cached', () {
       final cubit = build();
       expect(cubit.state.appName, BrandState.defaultAppName);
       expect(cubit.state.colors, BrandColors.fallback);

@@ -1,17 +1,17 @@
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/config/attendance_status_config.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_model.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/data/models/student_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/session_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/subject_repository.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/config/attendance_status_config.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/models/feedback_model.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/data/models/student_model.dart';
+import 'package:skoolzstar/data/repositories/attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_repository.dart';
+import 'package:skoolzstar/data/repositories/homework_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/data/repositories/subject_repository.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
 
 /// What happened to an edit / delete request.
 enum HomeworkActionResult {

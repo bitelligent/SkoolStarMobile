@@ -1,7 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/assignment_submission.dart';
+import 'package:skoolzstar/data/models/parent/assignment_submission.dart';
 
 /// A file the user chose but has not uploaded yet. The bytes are only read
 /// when needed, so several large files are never held in memory together.

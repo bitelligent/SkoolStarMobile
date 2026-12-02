@@ -1,18 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/institute_model.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/data/models/user_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/institute_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/session_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/subject_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/user_repository.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/cubit/dashboard_cubit.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/cubit/dashboard_state.dart';
-import 'package:skoolstar_teacher_module/features/schedule/cubit/schedule_cubit.dart';
-import 'package:skoolstar_teacher_module/features/schedule/cubit/schedule_state.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/institute_model.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/data/models/user_model.dart';
+import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/data/repositories/subject_repository.dart';
+import 'package:skoolzstar/data/repositories/user_repository.dart';
+import 'package:skoolzstar/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:skoolzstar/features/dashboard/cubit/dashboard_state.dart';
+import 'package:skoolzstar/features/schedule/cubit/schedule_cubit.dart';
+import 'package:skoolzstar/features/schedule/cubit/schedule_state.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 

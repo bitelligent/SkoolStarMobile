@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:skoolstar_teacher_module/app.dart';
-import 'package:skoolstar_teacher_module/core/network/jwt.dart';
-import 'package:skoolstar_teacher_module/core/network/secure_token_store.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/data/repositories/branding_repository.dart';
+import 'package:skoolzstar/app.dart';
+import 'package:skoolzstar/core/network/jwt.dart';
+import 'package:skoolzstar/core/network/secure_token_store.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/data/repositories/branding_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,12 +25,12 @@ Future<void> main() async {
   if (isJwtExpired(tokenStore.accessToken)) await tokenStore.clear();
 
   // Last known institute branding, so the splash / login of a returning user
-  // are already themed. Falls back to the SkoolStar defaults.
+  // are already themed. Falls back to the SkoolzStar defaults.
   final keyValueStore = SecureKeyValueStore();
   final branding = await readCachedBranding(keyValueStore);
 
   runApp(
-    SkoolStarApp(
+    SkoolzStarApp(
       tokenStore: tokenStore,
       keyValueStore: keyValueStore,
       initialBranding: branding,
