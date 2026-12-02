@@ -26,6 +26,7 @@ import 'package:skoolstar_teacher_module/data/realtime/chat_realtime.dart';
 import 'package:skoolstar_teacher_module/data/repositories/api_chat_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
@@ -239,6 +240,12 @@ class _SkoolStarAppState extends State<SkoolStarApp>
         ),
         RepositoryProvider<FeedbackSubjectsRepository>(
           create: (_) => FeedbackSubjectsRepositoryImpl(_apiClient),
+        ),
+        RepositoryProvider<FeedbackGuidelinesRepository>(
+          create: (_) => FeedbackGuidelinesRepositoryImpl(
+            apiClient: _apiClient,
+            authRepository: _authRepository,
+          ),
         ),
         // Parent routes override this with the parent-perspective instance
         // (see `buildRouter`).

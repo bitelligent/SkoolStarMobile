@@ -11,6 +11,7 @@ import 'package:skoolstar_teacher_module/data/models/user_model.dart';
 import 'package:skoolstar_teacher_module/data/repositories/attendance_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/institute_repository.dart';
@@ -110,6 +111,22 @@ class FakeClassesRepo implements ClassRepository {
 class FakeSubjectsRepo implements SubjectRepository {
   @override
   Future<List<Subject>> getAll() async => stressSubjects;
+}
+
+/// The institute's feedback guidelines.
+class FakeFeedbackGuidelines implements FeedbackGuidelinesRepository {
+  FakeFeedbackGuidelines([this.titles = const []]);
+
+  List<String> titles;
+  Object? error;
+  int calls = 0;
+
+  @override
+  Future<List<String>> getTitles({bool refresh = false}) async {
+    calls++;
+    if (error != null) throw error!;
+    return titles;
+  }
 }
 
 /// Subjects per student id; students not listed have none.

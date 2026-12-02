@@ -3,8 +3,7 @@
     <!-- Voice dictation in chat (speech to text). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="skoolstar_teacher_module"
-        android:usesCleartextTraffic="true"
+        android:label="SkoolzStar"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

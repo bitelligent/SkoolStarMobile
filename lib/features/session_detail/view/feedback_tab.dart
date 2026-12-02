@@ -14,6 +14,7 @@ import 'package:skoolstar_teacher_module/core/widgets/app_selectable_tile.dart';
 import 'package:skoolstar_teacher_module/core/widgets/app_sheet.dart';
 import 'package:skoolstar_teacher_module/core/widgets/primary_button.dart';
 import 'package:skoolstar_teacher_module/data/models/feedback_model.dart';
+import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_guidelines.dart';
 import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_subject_picker.dart';
 import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_cubit.dart';
 import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
@@ -46,7 +47,11 @@ class _FeedbackTabState extends State<FeedbackTab> {
   void initState() {
     super.initState();
     _taskId = widget.state.homeworks.firstOrNull?.id;
+    // A guideline added from the chips changes the text without typing.
+    _message.addListener(_refresh);
   }
+
+  void _refresh() => setState(() {});
 
   @override
   void didUpdateWidget(covariant FeedbackTab old) {
@@ -60,6 +65,7 @@ class _FeedbackTabState extends State<FeedbackTab> {
 
   @override
   void dispose() {
+    _message.removeListener(_refresh);
     _message.dispose();
     _review.dispose();
     _marks.dispose();
@@ -213,6 +219,8 @@ class _FeedbackTabState extends State<FeedbackTab> {
                 onChanged: (v) => setState(() => _subject = v),
               ),
               const SizedBox(height: AppSpacing.md),
+              FeedbackGuidelines(controller: _message),
+              const SizedBox(height: AppSpacing.sm),
               AppFormField(
                 label: 'Message',
                 required: true,

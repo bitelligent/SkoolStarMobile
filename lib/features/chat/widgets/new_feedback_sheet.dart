@@ -12,6 +12,7 @@ import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
 import 'package:skoolstar_teacher_module/core/widgets/app_sheet.dart';
 import 'package:skoolstar_teacher_module/core/widgets/primary_button.dart';
 import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
+import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_guidelines.dart';
 import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_subject_picker.dart';
 
 /// Draft returned to the caller — the sheet pops this value when the
@@ -120,6 +121,8 @@ class _NewFeedbackBodyState extends State<_NewFeedbackBody> {
             onChanged: (v) => setState(() => _subject = v),
           ),
           const SizedBox(height: AppSpacing.md),
+          FeedbackGuidelines(controller: _message, maxLength: _max),
+          const SizedBox(height: AppSpacing.sm),
           AppFormField(
             label: 'Message',
             required: true,

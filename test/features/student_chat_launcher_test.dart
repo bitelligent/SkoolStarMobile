@@ -8,6 +8,7 @@ import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
 import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
 import 'package:skoolstar_teacher_module/data/models/student_model.dart';
 import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/features/session_detail/widgets/student_chat_launcher.dart';
 
@@ -90,6 +91,9 @@ void main() {
           RepositoryProvider<ChatRepository>.value(value: repo),
           RepositoryProvider<FeedbackSubjectsRepository>.value(
             value: FakeFeedbackSubjects(),
+          ),
+          RepositoryProvider<FeedbackGuidelinesRepository>.value(
+            value: FakeFeedbackGuidelines(),
           ),
         ],
         child: MaterialApp.router(routerConfig: router),

@@ -64,3 +64,36 @@ List<Subject> commonSubjects(List<List<Subject>> perStudent) {
       if (shared.contains(s.id) && seen.add(s.id)) s,
   ]..sort((a, b) => a.name.compareTo(b.name));
 }
+
+/// `GET Schools/{id}/subject-feedback-guidelines`: the guideline titles, in the
+/// order the school set them. Accepts a plain list of titles or of objects
+/// (`title` / `name`), optionally inside a wrapper object. Blank, switched-off
+/// and repeated titles are dropped.
+List<String> feedbackGuidelinesFromJson(Object? json) {
+  final rows = json is Json
+      ? (const [
+              'guidelines',
+              'items',
+              'titles',
+              'data',
+            ].map((k) => json[k]).whereType<List<Object?>>().firstOrNull ??
+            const <Object?>[])
+      : json is List
+      ? json
+      : const <Object?>[];
+  final seen = <String>{};
+  final titles = <String>[];
+  for (final row in rows) {
+    final title = switch (row) {
+      final String s => s,
+      final Json j when j.boolean('isActive', fallback: true) =>
+        j.strOrNull('title') ??
+            j.strOrNull('name') ??
+            j.strOrNull('guidelineTitle') ??
+            '',
+      _ => '',
+    }.trim();
+    if (title.isNotEmpty && seen.add(title.toLowerCase())) titles.add(title);
+  }
+  return titles;
+}

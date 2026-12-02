@@ -15,6 +15,6 @@ extension BrandStateContext on BuildContext {
     }
   }
 
-  /// The name the app calls itself (institute brand name or "SkoolStar").
+  /// The name the app calls itself (institute brand name or "SkoolzStar").
   String get appName => brandState.appName;
 }

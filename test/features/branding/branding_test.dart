@@ -182,7 +182,7 @@ void main() {
 
     test('starts with the SkoolStar defaults when nothing is cached', () {
       final cubit = build();
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(cubit.state.colors, BrandColors.fallback);
       expect(cubit.state.logoUri, isNull);
       addTearDown(cubit.close);
@@ -229,7 +229,7 @@ void main() {
         ),
       );
       await _settle();
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(cubit.state.colors, BrandColors.fallback);
     });
 
@@ -262,7 +262,7 @@ void main() {
       addTearDown(cubit.close);
       repo.pending[8]!.completeError(const ForbiddenException());
       await _settle();
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(repo.cleared, isTrue);
     });
 
@@ -277,7 +277,7 @@ void main() {
 
       await auth.selectContext(other.contextKey);
       // Institute 9's brand has not arrived (or the device is offline).
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(repo.fetched, [8, 9]);
 
       repo.pending[9]!.complete(

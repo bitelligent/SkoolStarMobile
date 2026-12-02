@@ -5,10 +5,11 @@
 class AppConfig {
   AppConfig._();
 
-  /// Origin of the SkoolStar API (no trailing slash, no `/api` suffix).
+  /// Origin of the SkoolzStar API (no trailing slash, no `/api` suffix: every
+  /// path in `ApiEndpoints` already starts with `/api/`).
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://194.164.89.239:86',
+    defaultValue: 'https://app.skoolzstar.com',
   );
 
   /// Where accounts with a role the mobile app does not cover (client admin,
@@ -16,7 +17,7 @@ class AppConfig {
   /// `--dart-define=WEB_APP_URL=...`.
   static const String webAppUrl = String.fromEnvironment(
     'WEB_APP_URL',
-    defaultValue: 'http://194.164.89.239:85',
+    defaultValue: 'https://app.skoolzstar.com',
   );
 
   static const Duration requestTimeout = Duration(seconds: 30);

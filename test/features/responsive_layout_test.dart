@@ -5,6 +5,7 @@ import 'package:skoolstar_teacher_module/data/repositories/attendance_repository
 import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_repository.dart';
+import 'package:skoolstar_teacher_module/data/repositories/feedback_guidelines_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
 import 'package:skoolstar_teacher_module/data/repositories/institute_repository.dart';
@@ -68,6 +69,9 @@ Future<void> _pump(WidgetTester tester, Size size, Widget screen) async {
         RepositoryProvider<FeedbackRepository>.value(value: FakeFeedbackRepo()),
         RepositoryProvider<FeedbackSubjectsRepository>.value(
           value: FakeFeedbackSubjects(),
+        ),
+        RepositoryProvider<FeedbackGuidelinesRepository>.value(
+          value: FakeFeedbackGuidelines(),
         ),
       ],
       child: MaterialApp(

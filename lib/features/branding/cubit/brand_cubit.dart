@@ -16,7 +16,7 @@ class BrandState extends Equatable {
     this.branding,
   });
 
-  static const String defaultAppName = 'SkoolStar';
+  static const String defaultAppName = 'SkoolzStar';
 
   static const BrandState defaults = BrandState(
     colors: BrandColors.fallback,
