@@ -4,7 +4,6 @@ import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
-import 'package:skoolzstar/core/widgets/app_chip.dart';
 import 'package:skoolzstar/core/widgets/app_sheet.dart';
 import 'package:skoolzstar/core/widgets/avatar_circle.dart';
 import 'package:skoolzstar/data/models/parent/child.dart';
@@ -44,7 +43,8 @@ class ChildSwitcherHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      // Same ivory as the page: the pill floats, no header band.
+      color: AppColors.background,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -119,35 +119,42 @@ class _Pill extends StatelessWidget {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(color: AppColors.border),
-            boxShadow: AppShadows.cardSoft,
           ),
           child: Row(
             children: [
-              AvatarCircle(name: child.name, size: 32),
-              const SizedBox(width: AppSpacing.sm),
-              // The name takes all the free width, so the chip and chevron
-              // sit at the right edge on any screen size.
+              AvatarCircle(
+                name: child.name,
+                size: 34,
+                background: context.brand.primary,
+                foreground: context.brand.onPrimaryAccent,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              // The name takes all the free width, so the chevron sits at the
+              // right edge on any screen size.
               Expanded(
-                child: Text(
-                  child.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      child.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleMedium,
+                    ),
+                    if (child.classShort.isNotEmpty)
+                      Text(
+                        child.classShort,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (child.classShort.isNotEmpty) ...[
-                const SizedBox(width: AppSpacing.sm),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 120),
-                  child: AppChip(
-                    label: child.classShort,
-                    color: context.brand.primary,
-                    dense: true,
-                  ),
-                ),
-              ],
               if (onTap != null) ...[
                 const SizedBox(width: 2),
                 const Icon(

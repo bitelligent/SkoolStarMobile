@@ -311,7 +311,7 @@ class _ParentHeader extends StatelessWidget {
         AppSpacing.md,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.background,
         border: Border(bottom: BorderSide(color: AppColors.divider)),
       ),
       child: Row(
@@ -336,7 +336,7 @@ class _ParentHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.success,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.surface, width: 2),
+                      border: Border.all(color: AppColors.background, width: 2),
                     ),
                   ),
                 ),

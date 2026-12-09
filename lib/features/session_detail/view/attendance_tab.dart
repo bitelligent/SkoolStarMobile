@@ -13,7 +13,6 @@ import 'package:skoolzstar/core/widgets/avatar_circle.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolzstar/features/session_detail/widgets/session_header_card.dart';
 
 /// Second tab — full-width attendance with 3-way pill controls per student
 /// and summary tiles at the top.
@@ -55,99 +54,84 @@ class AttendanceTab extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              SessionHeaderCard(
-                session: state.session,
-                classes: state.classes,
-                subjects: state.subjects,
-              ),
-              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
                     child: AppStatTile(
-                      icon: Icons.check_circle_rounded,
                       value: '$present',
                       label: 'Present',
-                      color: AppColors.success,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: AppStatTile(
-                      icon: Icons.cancel_rounded,
                       value: '$absent',
                       label: 'Absent',
-                      color: AppColors.danger,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: AppStatTile(
-                      icon: Icons.schedule_rounded,
                       value: '$late',
                       label: 'Late',
-                      color: AppColors.warning,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              AppCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppSearchField(
-                      hint: 'Search students',
-                      onChanged: cubit.setStudentSearch,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppChipRow(
-                      options: filterChips,
-                      selectedId: state.activeClassFilter.isEmpty
-                          ? ''
-                          : state.activeClassFilter,
-                      onSelect: (id) => cubit.setClassFilter(id ?? ''),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (students.isEmpty)
-                      const AppEmptyState(
-                        icon: Icons.people_outline_rounded,
-                        title: 'No students match',
-                        compact: true,
-                      )
-                    else
-                      ...students.map(
-                        (s) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _AttendanceRow(
-                            name: '${s.firstName} ${s.lastName}',
-                            classGroupName: state.classes
-                                .where((c) => c.id == s.classGroupId)
-                                .map((c) => c.name)
-                                .firstOrNull,
-                            rollNo: s.rollNo,
-                            status: state.attendance[s.id] ?? 'unmarked',
-                            onStatus: (status) => cubit.setStatus(s.id, status),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+              AppSearchField(
+                hint: 'Search students',
+                onChanged: cubit.setStudentSearch,
               ),
+              const SizedBox(height: AppSpacing.sm),
+              AppChipRow(
+                options: filterChips,
+                selectedId: state.activeClassFilter.isEmpty
+                    ? ''
+                    : state.activeClassFilter,
+                onSelect: (id) => cubit.setClassFilter(id ?? ''),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (students.isEmpty)
+                const AppCard(
+                  child: AppEmptyState(
+                    icon: Icons.people_outline_rounded,
+                    title: 'No students match',
+                    compact: true,
+                  ),
+                )
+              else
+                ...students.map(
+                  (s) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _AttendanceRow(
+                      name: '${s.firstName} ${s.lastName}',
+                      classGroupName: state.classes
+                          .where((c) => c.id == s.classGroupId)
+                          .map((c) => c.name)
+                          .firstOrNull,
+                      rollNo: s.rollNo,
+                      status: state.attendance[s.id] ?? 'unmarked',
+                      onStatus: (status) => cubit.setStatus(s.id, status),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
+        // Fixed action bar on the ivory page, split off by a hairline.
+        Container(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
-            0,
             AppSpacing.lg,
             AppSpacing.lg,
+            AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+          ),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.divider)),
           ),
           child: PrimaryButton(
             label: 'Submit Attendance',
-            icon: Icons.send_rounded,
             isLoading: state.attendanceSubmitting,
             onPressed: () async {
               final ok = await cubit.submitAttendance();
@@ -185,31 +169,31 @@ class _AttendanceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              AvatarCircle(name: name, size: 34),
-              const SizedBox(width: AppSpacing.sm),
+              AvatarCircle(name: name, size: 44),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: AppTextStyles.titleSmall),
-                    const SizedBox(height: 1),
+                    Text(name, style: AppTextStyles.titleMedium),
+                    const SizedBox(height: 2),
                     Text(
                       [
                         if (rollNo.isNotEmpty) 'Roll $rollNo',
                         if (classGroupName != null) classGroupName!,
                       ].join(' · '),
-                      style: AppTextStyles.labelSmall.copyWith(
+                      style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -218,7 +202,7 @@ class _AttendanceRow extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.md),
           AppAttendanceToggle(value: status, onChanged: onStatus),
         ],
       ),

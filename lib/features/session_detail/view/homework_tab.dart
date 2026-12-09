@@ -25,7 +25,6 @@ import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.da
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
 import 'package:skoolzstar/features/session_detail/widgets/homework_actions.dart';
 import 'package:skoolzstar/features/session_detail/widgets/homework_detail_sheet.dart';
-import 'package:skoolzstar/features/session_detail/widgets/session_header_card.dart';
 
 /// Third tab — Create Homework form plus a list of previously assigned
 /// homework. Uses the shared [AppFormField], [AppTextField], [AppDropdown]
@@ -226,20 +225,12 @@ class _HomeworkTabState extends State<HomeworkTab> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        SessionHeaderCard(
-          session: state.session,
-          classes: state.classes,
-          subjects: state.subjects,
-        ),
-        const SizedBox(height: AppSpacing.md),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppSectionTitle(
                 title: 'Create Homework',
-                icon: Icons.assignment_rounded,
-                iconColor: AppColors.accentPurple,
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
@@ -385,7 +376,9 @@ class _HomeworkTabState extends State<HomeworkTab> {
                         ? 'Clear all'
                         : 'Select all',
                     style: AppTextStyles.labelSmall.copyWith(
-                      color: context.brand.primary,
+                      color: _studentsForClass.isEmpty
+                          ? AppColors.textTertiary
+                          : context.brand.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -437,8 +430,6 @@ class _HomeworkTabState extends State<HomeworkTab> {
             children: [
               AppSectionTitle(
                 title: 'Assigned homework',
-                icon: Icons.assignment_turned_in_rounded,
-                iconColor: AppColors.success,
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,

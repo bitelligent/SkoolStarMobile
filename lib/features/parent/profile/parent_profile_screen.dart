@@ -9,7 +9,7 @@ import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/core/widgets/app_action_row.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
-import 'package:skoolzstar/core/widgets/avatar_circle.dart';
+import 'package:skoolzstar/core/widgets/accent_title.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/features/branding/brand_context.dart';
 import 'package:skoolzstar/features/parent/profile/parent_profile_cubit.dart';
@@ -35,19 +35,14 @@ class ParentProfileScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text('My Profile', style: AppTextStyles.displayMedium),
+            const AccentTitle('My ', 'Profile'),
             const SizedBox(height: AppSpacing.md),
             AppGradientHero(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Row(
                 children: [
-                  AvatarCircle(
-                    name: name,
-                    size: 60,
-                    background: Colors.white,
-                    foreground: context.brand.primary,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
+                  HeroAvatar(name: name),
+                  const SizedBox(width: AppSpacing.lg),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,33 +51,30 @@ class ParentProfileScreen extends StatelessWidget {
                           name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.titleLarge.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
+                          style: AppTextStyles.headingLarge.copyWith(
+                            color: context.brand.onPrimary,
                           ),
                         ),
-                        if (profile != null && profile.email.isNotEmpty)
+                        if (profile != null && profile.email.isNotEmpty) ...[
+                          const SizedBox(height: 2),
                           Text(
                             profile.email,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
+                              color: Colors.white.withValues(alpha: 0.85),
                             ),
                           ),
-                        const SizedBox(height: 6),
-                        Text(
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+                        HeroTag(
                           [
                             if (profile?.relationship.isNotEmpty ?? false)
-                              profile!.relationship,
-                            'Parent',
+                              profile!.relationship
+                            else
+                              'Parent',
                             if (institute.isNotEmpty) institute,
                           ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.labelMedium.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
                         ),
                       ],
                     ),

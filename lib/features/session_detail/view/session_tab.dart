@@ -82,23 +82,34 @@ class SessionTab extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: cubit.markAllPresent,
-                    icon: const Icon(Icons.done_all_rounded, size: 16),
-                    label: const Text('All present'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.success,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: cubit.clearAttendance,
-                    icon: const Icon(Icons.restart_alt_rounded, size: 16),
-                    label: const Text('Clear'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textSecondary,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                  const SizedBox(width: AppSpacing.sm),
+                  // Wraps under itself on narrow screens / large text
+                  // instead of overflowing.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      children: [
+                        TextButton.icon(
+                          onPressed: cubit.markAllPresent,
+                          icon: const Icon(Icons.done_all_rounded, size: 16),
+                          label: const Text('All present'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.success,
+                            textStyle: AppTextStyles.labelLarge,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: cubit.clearAttendance,
+                          icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                          label: const Text('Clear'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.textSecondary,
+                            textStyle: AppTextStyles.labelLarge,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

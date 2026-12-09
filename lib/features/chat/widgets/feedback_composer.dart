@@ -129,6 +129,12 @@ class _FeedbackComposerState extends State<FeedbackComposer> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                // Bare field inside its own container: opt out of the themed
+                // fill and outline.
+                filled: false,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 4,
                   vertical: 10,

@@ -4,33 +4,39 @@ import 'package:flutter/services.dart';
 
 /// Widget tests render text in a placeholder font whose glyphs are far wider
 /// than real text, which makes layout tests report overflows that never
-/// happen on a device. The app uses Inter via `google_fonts`, which can't be
-/// downloaded in tests, so register the SDK's Roboto under Inter's family
-/// names instead. Roboto is a little narrower than Inter, so layout tests
-/// also add a small text-scale margin.
+/// happen on a device. Load the app's own bundled fonts instead, so layout
+/// tests measure exactly what users see.
 Future<void> loadTestFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root == null) return;
-  final dir = '$root/bin/cache/artifacts/material_fonts';
-
-  Future<void> register(String family, String file) async {
-    final f = File('$dir/$file');
-    if (!f.existsSync()) return;
-    final bytes = f.readAsBytesSync();
-    final loader = FontLoader(family)
-      ..addFont(Future.value(ByteData.sublistView(Uint8List.fromList(bytes))));
+  Future<void> register(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final path in files) {
+      final f = File(path);
+      if (!f.existsSync()) continue;
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
     await loader.load();
   }
 
-  await register('Inter_regular', 'Roboto-Regular.ttf');
-  await register('Inter_500', 'Roboto-Medium.ttf');
-  // Roboto has no semibold; Bold is wider, so this errs on the safe side.
-  await register('Inter_600', 'Roboto-Bold.ttf');
-  await register('Inter_700', 'Roboto-Bold.ttf');
-  await register('Inter_800', 'Roboto-Black.ttf');
-  await register('Roboto', 'Roboto-Regular.ttf');
-  await register(
-    'MaterialIcons',
-    '../material_fonts/MaterialIcons-Regular.otf',
-  );
+  const fonts = 'assets/fonts';
+  await register('Inter', [
+    '$fonts/Inter-Regular.ttf',
+    '$fonts/Inter-Medium.ttf',
+    '$fonts/Inter-SemiBold.ttf',
+  ]);
+  await register('Fraunces', [
+    '$fonts/Fraunces-Light.ttf',
+    '$fonts/Fraunces-Regular.ttf',
+    '$fonts/Fraunces-LightItalic.ttf',
+  ]);
+  await register('Outfit', [
+    '$fonts/Outfit-Light.ttf',
+    '$fonts/Outfit-Regular.ttf',
+    '$fonts/Outfit-Medium.ttf',
+  ]);
+
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return;
+  await register('MaterialIcons', [
+    '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ]);
 }

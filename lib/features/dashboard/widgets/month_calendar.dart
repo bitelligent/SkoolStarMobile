@@ -6,8 +6,9 @@ import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/data/models/session_model.dart';
 
-/// Compact month calendar used by the Dashboard's Month view. Each day cell
-/// shows a coloured dot when it has sessions and highlights today.
+/// Compact month calendar used by the Dashboard's Month view. A day with
+/// sessions is tinted and carries a primary dot; today is ringed; the
+/// selected day is a solid primary tile.
 class MonthCalendar extends StatelessWidget {
   const MonthCalendar({
     required this.focus,
@@ -63,9 +64,7 @@ class MonthCalendar extends StatelessWidget {
                 child: Text(
                   DateFormat('MMMM y').format(focus),
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTextStyles.headingMedium,
                 ),
               ),
             ),
@@ -80,9 +79,9 @@ class MonthCalendar extends StatelessWidget {
                   child: Center(
                     child: Text(
                       d,
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: AppColors.textTertiary,
-                        fontWeight: FontWeight.w700,
+                      style: AppTextStyles.labelMedium.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -135,14 +134,15 @@ class _NavCircle extends StatelessWidget {
       onTap: onTap,
       radius: 20,
       child: Container(
-        width: 36,
-        height: 36,
+        width: 40,
+        height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
+          color: AppColors.surface,
           shape: BoxShape.circle,
+          border: Border.all(color: AppColors.border),
         ),
-        child: Icon(icon, color: AppColors.textSecondary, size: 20),
+        child: Icon(icon, color: AppColors.textPrimary, size: 20),
       ),
     );
   }
@@ -167,62 +167,64 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.brand;
     final hasSchedule = count > 0 && inMonth;
 
-    // Precedence: selected > today > hasSchedule > off-month > default.
-    // The coloured background is now the only "has sessions" indicator —
-    // no dot — so each state uses a distinct fill/border combo:
-    //
-    //   • Selected       → solid primary, white text
-    //   • Today + busy   → primaryLight (slightly stronger tint) + ring
-    //   • Today          → ring only, no fill
-    //   • Busy day       → primarySoft fill
-    //   • Off-month      → faded text
-    //   • Default        → transparent
-
+    // Selected → solid primary tile; a day with sessions → primary tint
+    // (stronger when it is also today); today → accent ring; off-month →
+    // faded. Busy days also carry a dot in the same colour.
     final Color bg;
     final Color textColor;
-    final Color? borderColor;
-    final FontWeight weight;
-
     if (isSelected) {
-      bg = context.brand.primary;
-      textColor = Colors.white;
-      borderColor = null;
-      weight = FontWeight.w800;
-    } else if (isToday) {
-      bg = hasSchedule ? context.brand.primaryLight : Colors.transparent;
-      textColor = context.brand.primary;
-      borderColor = context.brand.primary;
-      weight = FontWeight.w800;
+      bg = brand.primary;
+      textColor = brand.onPrimary;
     } else if (hasSchedule) {
-      bg = context.brand.primarySoft;
-      textColor = context.brand.primary;
-      borderColor = null;
-      weight = FontWeight.w700;
+      bg = isToday ? brand.primaryLight : brand.primarySoft;
+      textColor = brand.primary;
     } else {
       bg = Colors.transparent;
       textColor = inMonth ? AppColors.textPrimary : AppColors.textTertiary;
-      borderColor = null;
-      weight = FontWeight.w500;
     }
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: borderColor ?? Colors.transparent),
-        ),
-        child: Text(
-          '$day',
-          style: AppTextStyles.labelMedium.copyWith(
-            color: textColor,
-            fontWeight: weight,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(
+            color: isToday && !isSelected
+                ? brand.secondary
+                : Colors.transparent,
           ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$day',
+              style: AppTextStyles.bodyLarge.copyWith(
+                color: textColor,
+                fontWeight: hasSchedule || isSelected
+                    ? FontWeight.w600
+                    : FontWeight.w400,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: hasSchedule
+                    ? (isSelected ? brand.onPrimary : brand.primary)
+                    : Colors.transparent,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -143,7 +143,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
               borderRadius: BorderRadius.circular(AppRadius.sm),
               child: AppSectionTitle(
                 title: 'Progress',
-                icon: Icons.trending_up_rounded,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -173,7 +172,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                 children: [
                   Expanded(
                     child: _ProgressTile(
-                      icon: Icons.how_to_reg_rounded,
                       label: 'Attendance',
                       stat: s.attendanceStat,
                       onTap: () => context.goNamed(AppRoutes.parentAttendance),
@@ -182,7 +180,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _ProgressTile(
-                      icon: Icons.assignment_turned_in_rounded,
                       label: 'Homework',
                       stat: s.homeworkStat,
                       onTap: () => context.goNamed(AppRoutes.parentAssignments),
@@ -191,7 +188,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _ProgressTile(
-                      icon: Icons.grade_rounded,
                       label: 'Avg. score',
                       stat: s.scoreStat,
                       onTap: () => context.pushNamed(AppRoutes.parentProgress),
@@ -228,7 +224,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: AppSectionTitle(
               title: 'Schedule Overview',
-              icon: Icons.event_rounded,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -540,13 +535,11 @@ class _DateBanner extends StatelessWidget {
 /// the Progress screen; the home card stays glanceable.
 class _ProgressTile extends StatelessWidget {
   const _ProgressTile({
-    required this.icon,
     required this.label,
     required this.stat,
     required this.onTap,
   });
 
-  final IconData icon;
   final String label;
 
   /// `null` = could not be loaded; empty = nothing to measure yet.
@@ -556,12 +549,6 @@ class _ProgressTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = stat?.percent;
-    final color = switch (StatBand.of(percent)) {
-      StatBand.good => AppColors.success,
-      StatBand.fair => AppColors.warning,
-      StatBand.poor => AppColors.danger,
-      StatBand.none => AppColors.textTertiary,
-    };
     final spoken = percent != null
         ? '$label $percent percent'
         : stat == null
@@ -572,10 +559,8 @@ class _ProgressTile extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       child: AppStatTile(
-        icon: icon,
         value: percent == null ? '—' : '$percent%',
         label: label,
-        color: color,
         onTap: onTap,
       ),
     );
@@ -602,7 +587,6 @@ class _UpNext extends StatelessWidget {
       children: [
         AppSectionTitle(
           title: 'Up Coming',
-          icon: Icons.upcoming_rounded,
           trailing: Text(
             sessions.length == 1
                 ? 'Next class'

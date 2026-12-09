@@ -6,12 +6,16 @@ import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/system_ui.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/brand_marks.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
+import 'package:skoolzstar/core/widgets/accent_title.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/features/auth/cubit/login_cubit.dart';
 import 'package:skoolzstar/features/auth/cubit/login_state.dart';
 import 'package:skoolzstar/features/branding/brand_context.dart';
+import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
 import 'package:skoolzstar/features/branding/widgets/brand_logo.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -39,6 +43,10 @@ class _LoginViewState extends State<_LoginView> {
   final _password = TextEditingController();
   bool _obscure = true;
 
+  /// Navy area below the status bar, and how far the card rides up into it.
+  static const _heroBodyHeight = 266.0;
+  static const _cardOverlap = 36.0;
+
   @override
   void dispose() {
     _email.dispose();
@@ -58,7 +66,10 @@ class _LoginViewState extends State<_LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height;
+    final insets = MediaQuery.viewPaddingOf(context);
+    final topInset = insets.top;
+    final bottomInset = insets.bottom;
+    final heroHeight = topInset + _heroBodyHeight;
 
     return BlocListener<LoginCubit, LoginState>(
       listener: (context, state) {
@@ -77,51 +88,69 @@ class _LoginViewState extends State<_LoginView> {
         }
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
+        value: AppSystemUi.onDark,
         child: Scaffold(
           backgroundColor: AppColors.background,
-          body: Stack(
-            children: [
-              _HeroBackground(height: height * 0.46),
-              SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      AppSpacing.xxl,
-                      AppSpacing.xl,
-                      AppSpacing.xxl,
+          // The hero scrolls with the form, so the card always overlaps its
+          // lower edge, whatever the screen height or keyboard state.
+          body: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: heroHeight,
+                  child: _HeroBackground(
+                    padding: EdgeInsets.only(
+                      top: topInset,
+                      bottom: _cardOverlap,
                     ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 440),
+                  ),
+                ),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.xl,
+                        heroHeight - _cardOverlap,
+                        AppSpacing.xl,
+                        bottomInset + AppSpacing.xxl,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const _Brand(),
-                          const SizedBox(height: AppSpacing.xxxl),
                           _buildCard(),
                           const SizedBox(height: AppSpacing.xl),
                           Text(
                             'Trouble signing in? Contact your school '
                             'administrator.',
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.labelMedium.copyWith(
-                              color: AppColors.textTertiary,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.textSecondary,
                             ),
                           ),
+                          // A white-labelled app still credits the platform.
+                          if (context.appName != BrandState.defaultAppName) ...[
+                            const SizedBox(height: AppSpacing.xxxl),
+                            Text(
+                              'POWERED BY SKOOLZSTAR',
+                              style: AppTextStyles.eyebrow.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -133,14 +162,10 @@ class _LoginViewState extends State<_LoginView> {
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xxl),
-        boxShadow: [
-          BoxShadow(
-            color: context.brand.primary.withValues(alpha: 0.14),
-            blurRadius: 32,
-            offset: const Offset(0, 14),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: AppColors.border),
+        // The only shadow in the design system.
+        boxShadow: AppShadows.elevated,
       ),
       child: Form(
         key: _formKey,
@@ -148,7 +173,11 @@ class _LoginViewState extends State<_LoginView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Welcome back', style: AppTextStyles.headingLarge),
+              AccentTitle(
+                'Welcome ',
+                'back.',
+                style: AppTextStyles.displayLarge,
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 'Sign in to your ${context.appName} account.',
@@ -162,7 +191,6 @@ class _LoginViewState extends State<_LoginView> {
                 child: _field(
                   controller: _email,
                   hint: 'you@school.com',
-                  icon: Icons.mail_outline_rounded,
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
                   textInputAction: TextInputAction.next,
@@ -179,8 +207,7 @@ class _LoginViewState extends State<_LoginView> {
                 label: 'Password',
                 child: _field(
                   controller: _password,
-                  hint: 'Enter your password',
-                  icon: Icons.lock_outline_rounded,
+                  hint: 'Your password',
                   obscure: _obscure,
                   autofillHints: const [AutofillHints.password],
                   textInputAction: TextInputAction.done,
@@ -191,8 +218,8 @@ class _LoginViewState extends State<_LoginView> {
                     tooltip: _obscure ? 'Show password' : 'Hide password',
                     icon: Icon(
                       _obscure
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                       color: AppColors.iconSubtle,
                     ),
                     onPressed: () => setState(() => _obscure = !_obscure),
@@ -203,7 +230,6 @@ class _LoginViewState extends State<_LoginView> {
               BlocBuilder<LoginCubit, LoginState>(
                 builder: (context, state) => PrimaryButton(
                   label: 'Sign in',
-                  icon: Icons.arrow_forward_rounded,
                   isLoading: state is LoginLoading,
                   onPressed: _submit,
                 ),
@@ -216,11 +242,10 @@ class _LoginViewState extends State<_LoginView> {
   }
 
   /// `AppTextField` has no validator/autofill support, so the login form uses
-  /// a `TextFormField` styled with the same theme tokens.
+  /// a `TextFormField`, styled by the app's input theme.
   Widget _field({
     required TextEditingController controller,
     required String hint,
-    required IconData icon,
     required FormFieldValidator<String> validator,
     TextInputType? keyboardType,
     Iterable<String>? autofillHints,
@@ -229,10 +254,6 @@ class _LoginViewState extends State<_LoginView> {
     bool obscure = false,
     Widget? suffix,
   }) {
-    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      borderSide: BorderSide(color: c, width: w),
-    );
     return TextFormField(
       controller: controller,
       obscureText: obscure,
@@ -242,74 +263,59 @@ class _LoginViewState extends State<_LoginView> {
       onFieldSubmitted: onSubmitted,
       validator: validator,
       style: AppTextStyles.bodyLarge,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppTextStyles.bodyMedium.copyWith(
-          color: AppColors.textTertiary,
-        ),
-        filled: true,
-        fillColor: AppColors.surfaceSubtle,
-        prefixIcon: Icon(icon, size: 20, color: AppColors.iconSubtle),
-        suffixIcon: suffix,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.lg,
-        ),
-        enabledBorder: border(AppColors.border),
-        focusedBorder: border(context.brand.primary, 1.6),
-        errorBorder: border(AppColors.danger),
-        focusedErrorBorder: border(AppColors.danger, 1.6),
-      ),
+      // Fill, borders and hint style come from the app's input theme.
+      decoration: InputDecoration(hintText: hint, suffixIcon: suffix),
     );
   }
 }
 
-/// Gradient header with soft decorative circles, clipped into a curved edge.
+/// Navy header with two faint gold rings and the brand block, centred in
+/// the area the card leaves uncovered ([padding]).
 class _HeroBackground extends StatelessWidget {
-  const _HeroBackground({required this.height});
+  const _HeroBackground({required this.padding});
 
-  final double height;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ClipPath(
-        clipper: const _CurvedBottomClipper(),
-        child: Container(
-          height: height,
-          width: double.infinity,
+    final ring = context.brand.onPrimaryAccent.withValues(alpha: 0.22);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final h = box.maxHeight;
+        return DecoratedBox(
           decoration: BoxDecoration(gradient: context.brand.gradient),
-          child: Stack(
-            children: [
-              const Positioned(
-                top: -60,
-                right: -50,
-                child: _Bubble(size: 200, alpha: 0.10),
-              ),
-              Positioned(
-                top: height * 0.45,
-                left: -70,
-                child: const _Bubble(size: 180, alpha: 0.08),
-              ),
-              const Positioned(
-                top: 70,
-                left: 40,
-                child: _Bubble(size: 36, alpha: 0.14),
-              ),
-            ],
+          child: ClipRect(
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -h * 0.35,
+                  left: -h * 0.15,
+                  right: -h * 0.15,
+                  child: _Ring(size: h * 1.3, color: ring),
+                ),
+                Positioned(
+                  top: h * 0.05,
+                  left: -h * 0.6,
+                  child: _Ring(size: h * 1.6, color: ring),
+                ),
+                Padding(
+                  padding: padding,
+                  child: const Center(child: _Brand()),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.size, required this.alpha});
+class _Ring extends StatelessWidget {
+  const _Ring({required this.size, required this.color});
 
   final double size;
-  final double alpha;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -317,31 +323,9 @@ class _Bubble extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: Colors.white.withValues(alpha: alpha),
+      border: Border.all(color: color),
     ),
   );
-}
-
-class _CurvedBottomClipper extends CustomClipper<Path> {
-  const _CurvedBottomClipper();
-
-  @override
-  Path getClip(Size size) {
-    const curve = 36.0;
-    return Path()
-      ..lineTo(0, size.height - curve)
-      ..quadraticBezierTo(
-        size.width / 2,
-        size.height + curve,
-        size.width,
-        size.height - curve,
-      )
-      ..lineTo(size.width, 0)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _Brand extends StatelessWidget {
@@ -349,25 +333,32 @@ class _Brand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final gold = context.brand.onPrimaryAccent;
     return Column(
       children: [
-        const BrandLogo(),
-        const SizedBox(height: AppSpacing.lg),
+        const BrandLogo(size: 76),
+        const SizedBox(height: AppSpacing.xl),
         Text(
           context.appName,
+          textAlign: TextAlign.center,
           style: AppTextStyles.displayLarge.copyWith(
             color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 30,
+            fontSize: 36,
           ),
         ),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(
-          'Teachers & Parents',
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: Colors.white.withValues(alpha: 0.85),
-            letterSpacing: 0.4,
-          ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BrandStar(size: 10, color: gold),
+            const SizedBox(width: AppSpacing.md),
+            Text(
+              'TEACHERS & PARENTS',
+              style: AppTextStyles.eyebrow.copyWith(color: gold, fontSize: 12),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            BrandStar(size: 10, color: gold),
+          ],
         ),
       ],
     );

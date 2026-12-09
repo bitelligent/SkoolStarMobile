@@ -23,6 +23,12 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Centred in the available width even when the parent lays its children
+    // out from the start (form fields, start-aligned columns).
+    return Center(child: _content(context));
+  }
+
+  Widget _content(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
         vertical: compact ? AppSpacing.lg : AppSpacing.xxl,

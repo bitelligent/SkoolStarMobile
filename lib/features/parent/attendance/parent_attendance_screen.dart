@@ -9,10 +9,9 @@ import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
-import 'package:skoolzstar/core/widgets/app_chip.dart';
 import 'package:skoolzstar/core/widgets/app_empty_state.dart';
-import 'package:skoolzstar/core/widgets/app_stat_tile.dart';
 import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/core/widgets/status_pill.dart';
 import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
 import 'package:skoolzstar/features/parent/attendance/parent_attendance_cubit.dart';
 
@@ -97,71 +96,35 @@ class _Loaded extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Text('Attendance', style: AppTextStyles.headingMedium),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Attendance', style: AppTextStyles.displayMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Session attendance for ${state.child.name}',
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              TextButton.icon(
+              const SizedBox(width: AppSpacing.md),
+              OutlinedButton(
                 onPressed: () => context.pushNamed(AppRoutes.parentLeave),
-                icon: const Icon(Icons.event_busy_rounded, size: 18),
-                label: const Text('Request leave'),
+                child: const Text('Request leave'),
               ),
             ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Session attendance for ${state.child.name}',
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: AppStatTile(
-                  icon: Icons.list_alt_rounded,
-                  value: '${counts.total}',
-                  label: 'Total',
-                  color: context.brand.primary,
-                  selected: state.filter.isEmpty,
-                  onTap: () => cubit.setFilter(''),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppStatTile(
-                  icon: Icons.check_circle_rounded,
-                  value: '${counts.present}',
-                  label: 'Present',
-                  color: AppColors.success,
-                  selected: state.filter == AttendanceStatusConfig.present,
-                  onTap: () => cubit.setFilter(AttendanceStatusConfig.present),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppStatTile(
-                  icon: Icons.schedule_rounded,
-                  value: '${counts.late}',
-                  label: 'Late',
-                  color: AppColors.warning,
-                  selected: state.filter == AttendanceStatusConfig.late,
-                  onTap: () => cubit.setFilter(AttendanceStatusConfig.late),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppStatTile(
-                  icon: Icons.cancel_rounded,
-                  value: '${counts.absent}',
-                  label: 'Absent',
-                  color: AppColors.danger,
-                  selected: state.filter == AttendanceStatusConfig.absent,
-                  onTap: () => cubit.setFilter(AttendanceStatusConfig.absent),
-                ),
-              ),
-            ],
+          _Summary(
+            counts: counts,
+            filter: state.filter,
+            onFilter: cubit.setFilter,
           ),
           const SizedBox(height: AppSpacing.md),
           if (records.isEmpty)
@@ -179,19 +142,195 @@ class _Loaded extends StatelessWidget {
               ),
             )
           else
-            for (final r in records)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: _RecordCard(record: r),
-              ),
+            for (final r in records) _RecordRow(record: r),
         ],
       ),
     );
   }
 }
 
-class _RecordCard extends StatelessWidget {
-  const _RecordCard({required this.record});
+/// Dark summary card: attendance ring plus the four counts. Each count is
+/// also the list filter (tap again to clear), as the stat tiles were.
+class _Summary extends StatelessWidget {
+  const _Summary({
+    required this.counts,
+    required this.filter,
+    required this.onFilter,
+  });
+
+  final AttendanceCounts counts;
+  final String filter;
+  final ValueChanged<String> onFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    final rate = counts.attendance;
+
+    Widget cell(String value, String label, String status) => Expanded(
+      child: _SummaryCell(
+        value: value,
+        label: label,
+        selected: filter == status,
+        onTap: () => onFilter(status),
+      ),
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: brand.primary,
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
+      ),
+      child: Row(
+        children: [
+          _Ring(percent: rate.percent),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    cell('${counts.total}', 'Sessions', ''),
+                    cell(
+                      '${counts.present}',
+                      'Present',
+                      AttendanceStatusConfig.present,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    cell(
+                      '${counts.late}',
+                      'Late',
+                      AttendanceStatusConfig.late,
+                    ),
+                    cell(
+                      '${counts.absent}',
+                      'Absent',
+                      AttendanceStatusConfig.absent,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring({required this.percent});
+
+  /// `null` when nothing is marked yet.
+  final int? percent;
+
+  static const double _size = 84;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    return Semantics(
+      label: percent == null
+          ? 'Attendance: no marked sessions yet'
+          : 'Attendance $percent percent',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: _size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: (percent ?? 0) / 100,
+              strokeWidth: 6,
+              strokeCap: StrokeCap.round,
+              color: brand.onPrimaryAccent,
+              backgroundColor: brand.primaryRaised,
+            ),
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Text(
+                    percent == null ? '—' : '$percent%',
+                    style: AppTextStyles.headingLarge.copyWith(
+                      color: brand.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryCell extends StatelessWidget {
+  const _SummaryCell({
+    required this.value,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String value;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: AppTextStyles.statNumber.copyWith(
+                    color: selected ? brand.onPrimaryAccent : brand.onPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelMedium.copyWith(
+                  color: selected
+                      ? brand.onPrimaryAccent
+                      : brand.onPrimaryMuted,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One session: date column, class + time, outlined status pill.
+class _RecordRow extends StatelessWidget {
+  const _RecordRow({required this.record});
 
   final ChildAttendanceRecord record;
 
@@ -201,72 +340,85 @@ class _RecordCard extends StatelessWidget {
     final time = record.startTime.isEmpty
         ? ''
         : '${record.startTime} – ${record.endTime}';
+    final title = record.className.isNotEmpty
+        ? record.className
+        : record.subjectName;
+    final details = [
+      time,
+      if (record.className.isNotEmpty) record.subjectName,
+    ].where((e) => e.isNotEmpty).join(' · ');
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: style.soft.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: style.color.withValues(alpha: 0.35)),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.divider)),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              AppChip(
-                label: style.label,
-                icon: style.icon,
-                color: style.color,
-                dense: true,
-              ),
-              const Spacer(),
-              Text(
-                DateFormat('d MMM y').format(record.date),
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          if (record.className.isNotEmpty || record.subjectName.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              [
-                record.className,
-                record.subjectName,
-              ].where((e) => e.isNotEmpty).join(' · '),
-              style: AppTextStyles.titleSmall,
-            ),
-          ],
-          if (time.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Row(
+          _DateColumn(date: record.date),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.schedule_rounded,
-                  size: 14,
-                  color: AppColors.iconSubtle,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  time,
-                  style: AppTextStyles.labelMedium.copyWith(
-                    color: AppColors.textSecondary,
+                if (title.isNotEmpty)
+                  Text(title, style: AppTextStyles.titleMedium),
+                if (details.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    details,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
+                ],
+                if (record.remarks != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    record.remarks!,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
-          ],
-          if (record.remarks != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              record.remarks!,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          StatusPill(label: style.label, color: style.color),
+        ],
+      ),
+    );
+  }
+}
+
+/// "30 / NOV" stacked; the year is added when it is not the current one.
+class _DateColumn extends StatelessWidget {
+  const _DateColumn({required this.date});
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    final sameYear = date.year == DateTime.now().year;
+    final month = DateFormat(sameYear ? 'MMM' : "MMM ''yy").format(date);
+    return SizedBox(
+      width: 48,
+      child: Column(
+        children: [
+          Text('${date.day}', style: AppTextStyles.statNumber),
+          const SizedBox(height: 2),
+          Text(
+            month.toUpperCase(),
+            maxLines: 1,
+            style: AppTextStyles.eyebrow.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+              fontSize: 10,
+              letterSpacing: 1.2,
             ),
-          ],
+          ),
         ],
       ),
     );

@@ -29,7 +29,6 @@ class SubjectStrip extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: AppSectionTitle(
             title: 'Subjects',
-            icon: Icons.menu_book_rounded,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

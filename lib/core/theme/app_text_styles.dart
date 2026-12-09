@@ -1,45 +1,111 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:skoolzstar/core/theme/app_colors.dart';
 
-/// Centralised typography. We use Inter (Google Fonts) as a clean,
-/// generic sans-serif so the look is consistent on Android and iOS.
+/// Font families bundled in `assets/fonts` (see pubspec).
+abstract final class AppFonts {
+  /// Serif for headings and names: the premium, editorial voice.
+  static const serif = 'Fraunces';
+
+  /// Geometric sans for numbers: stats, dates, scores.
+  static const numeric = 'Outfit';
+
+  /// Workhorse sans for body text, labels and buttons.
+  static const sans = 'Inter';
+}
+
+/// Centralised typography.
+///
+/// Headings use Fraunces Light, numbers Outfit Light, everything else Inter.
+/// Screens never pick a family themselves: they use these styles (or the
+/// matching `TextTheme` slot) so a change here re-types the whole app.
 class AppTextStyles {
   AppTextStyles._();
 
-  static TextStyle _base(double size, FontWeight weight, {Color? color}) {
-    return GoogleFonts.inter(
-      fontSize: size,
-      fontWeight: weight,
-      color: color ?? AppColors.textPrimary,
-      height: 1.3,
-    );
-  }
+  static TextStyle _sans(double size, FontWeight weight, {Color? color}) =>
+      TextStyle(
+        fontFamily: AppFonts.sans,
+        fontSize: size,
+        fontWeight: weight,
+        color: color ?? AppColors.textPrimary,
+        height: 1.35,
+      );
 
-  // Display / heading
-  static TextStyle displayLarge = _base(26, FontWeight.w700);
-  static TextStyle displayMedium = _base(22, FontWeight.w700);
-  static TextStyle headingLarge = _base(20, FontWeight.w700);
-  static TextStyle headingMedium = _base(18, FontWeight.w700);
-  static TextStyle headingSmall = _base(16, FontWeight.w700);
+  static TextStyle _serif(double size, FontWeight weight) => TextStyle(
+    fontFamily: AppFonts.serif,
+    fontSize: size,
+    fontWeight: weight,
+    color: AppColors.textPrimary,
+    height: 1.12,
+    letterSpacing: -0.2,
+  );
 
-  // Title
-  static TextStyle titleLarge = _base(16, FontWeight.w700);
-  static TextStyle titleMedium = _base(15, FontWeight.w600);
-  static TextStyle titleSmall = _base(14, FontWeight.w600);
+  static TextStyle _numeric(double size) => TextStyle(
+    fontFamily: AppFonts.numeric,
+    fontSize: size,
+    fontWeight: FontWeight.w300,
+    color: AppColors.textPrimary,
+    height: 1.05,
+  );
 
-  // Body
-  static TextStyle bodyLarge = _base(15, FontWeight.w400);
-  static TextStyle bodyMedium = _base(13, FontWeight.w400);
-  static TextStyle bodySmall = _base(12, FontWeight.w400);
+  // Display / heading (Fraunces)
+  /// Screen titles: "Attendance", "My schedule".
+  static TextStyle displayLarge = _serif(30, FontWeight.w300);
+  static TextStyle displayMedium = _serif(28, FontWeight.w300);
+  static TextStyle headingLarge = _serif(22, FontWeight.w300);
 
-  // Label / caption
-  static TextStyle labelLarge = _base(13, FontWeight.w600);
-  static TextStyle labelMedium = _base(12, FontWeight.w500);
-  static TextStyle labelSmall = _base(11, FontWeight.w500);
-  static TextStyle caption = _base(
-    10.5,
+  /// Section titles, session title in a header.
+  static TextStyle headingMedium = _serif(20, FontWeight.w400);
+
+  /// Card titles: sessions, assignments.
+  static TextStyle headingSmall = _serif(17, FontWeight.w400);
+
+  // Title (Inter)
+  static TextStyle titleLarge = _sans(16, FontWeight.w600);
+
+  /// Names, row titles.
+  static TextStyle titleMedium = _sans(15, FontWeight.w600);
+  static TextStyle titleSmall = _sans(14, FontWeight.w600);
+
+  // Body (Inter)
+  static TextStyle bodyLarge = _sans(15, FontWeight.w400);
+
+  /// Messages, descriptions.
+  static TextStyle bodyMedium = _sans(14, FontWeight.w400);
+
+  /// Under titles.
+  static TextStyle bodySmall = _sans(13, FontWeight.w400);
+
+  // Label / caption (Inter)
+  static TextStyle labelLarge = _sans(13, FontWeight.w600);
+  static TextStyle labelMedium = _sans(12, FontWeight.w500);
+  static TextStyle labelSmall = _sans(11, FontWeight.w500);
+  static TextStyle caption = _sans(
+    11,
     FontWeight.w400,
     color: AppColors.textSecondary,
+  );
+
+  /// Small caps-style overline: "MY CHILDREN", "TUITION CENTRE".
+  static TextStyle eyebrow = _sans(
+    11,
+    FontWeight.w600,
+  ).copyWith(letterSpacing: 2.2);
+
+  // Numbers (Outfit)
+  /// Stat tiles, big counts.
+  static TextStyle statNumber = _numeric(26);
+
+  /// Dates and figures inside lists.
+  static TextStyle statSmall = _numeric(20);
+}
+
+extension AppTextStyleX on TextStyle {
+  /// The design's one-word highlight: the same serif in light italic,
+  /// coloured by the caller (gold text on ivory, gold on navy).
+  TextStyle accent(Color color) => copyWith(
+    fontFamily: AppFonts.serif,
+    fontStyle: FontStyle.italic,
+    fontWeight: FontWeight.w300,
+    color: color,
   );
 }

@@ -134,7 +134,6 @@ class _Loaded extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 const AppSectionTitle(
                   title: 'Homework score by subject',
-                  icon: Icons.menu_book_rounded,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppCard(child: SubjectBars(subjects: report.subjects)),
@@ -327,8 +326,6 @@ class _AttentionSection extends StatelessWidget {
       children: [
         AppSectionTitle(
           title: 'Needs attention',
-          icon: Icons.flag_rounded,
-          iconColor: items.isEmpty ? AppColors.success : AppColors.warning,
         ),
         const SizedBox(height: AppSpacing.sm),
         if (items.isEmpty)
@@ -473,7 +470,6 @@ class _TrendSectionState extends State<_TrendSection> {
       children: [
         const AppSectionTitle(
           title: 'Weekly trend',
-          icon: Icons.bar_chart_rounded,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppCard(
@@ -523,7 +519,6 @@ class _TimelineSection extends StatelessWidget {
       children: [
         const AppSectionTitle(
           title: 'Recent activity',
-          icon: Icons.history_rounded,
         ),
         const SizedBox(height: AppSpacing.sm),
         if (events.isEmpty)

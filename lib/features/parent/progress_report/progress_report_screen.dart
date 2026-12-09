@@ -434,7 +434,7 @@ class _DownloadBar extends StatelessWidget {
         AppSpacing.md + MediaQuery.paddingOf(context).bottom,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.background,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: PrimaryButton(

@@ -26,7 +26,6 @@ class OverallStrip extends StatelessWidget {
       children: [
         const AppSectionTitle(
           title: 'Overall (all time)',
-          icon: Icons.emoji_events_rounded,
         ),
         const SizedBox(height: AppSpacing.sm),
         IntrinsicHeight(
@@ -35,31 +34,25 @@ class OverallStrip extends StatelessWidget {
             children: [
               Expanded(
                 child: AppStatTile(
-                  icon: Icons.assignment_turned_in_rounded,
                   value:
                       '${summary.completedAssignments}/${summary.totalAssignments}',
                   label: 'Homework done',
-                  color: AppColors.accentTeal,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppStatTile(
-                  icon: Icons.quiz_rounded,
                   value: '${summary.totalResults}',
                   label: summary.totalResults == 1 ? 'Exam' : 'Exams',
-                  color: context.brand.primary,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppStatTile(
-                  icon: Icons.grade_rounded,
                   value: summary.hasResults
                       ? formatScore(summary.averageScore)
                       : '—',
                   label: 'Avg. exam score',
-                  color: AppColors.warning,
                 ),
               ),
             ],
@@ -97,7 +90,6 @@ class _ExamResultsListState extends State<ExamResultsList> {
       children: [
         const AppSectionTitle(
           title: 'Exam results',
-          icon: Icons.school_rounded,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppCard(
@@ -166,8 +158,7 @@ class _ResultRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Text(
             formatScore(result.score),
-            style: AppTextStyles.headingMedium.copyWith(
-              fontWeight: FontWeight.w800,
+            style: AppTextStyles.statSmall.copyWith(
               color: context.brand.primary,
             ),
           ),

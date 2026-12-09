@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
 import 'package:skoolzstar/features/notifications/notifications_context.dart';
 
 /// The notifications bell with an unread-count badge ("99+" above 99).
 class NotificationBell extends StatelessWidget {
-  const NotificationBell({required this.onTap, this.size = 36, super.key});
+  const NotificationBell({required this.onTap, this.size = 44, super.key});
 
   final VoidCallback onTap;
   final double size;
@@ -52,16 +53,15 @@ class _Bell extends StatelessWidget {
                 width: size,
                 height: size,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.surfaceMuted,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Icon(
-                  count == 0
-                      ? Icons.notifications_none_rounded
-                      : Icons.notifications_rounded,
+                  Icons.notifications_none_rounded,
                   color: AppColors.textPrimary,
-                  size: size * 0.55,
+                  size: size * 0.5,
                 ),
               ),
               if (count > 0)
@@ -76,7 +76,7 @@ class _Bell extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.danger,
+                      color: context.brand.secondary,
                       borderRadius: BorderRadius.circular(9),
                       border: Border.all(
                         color: AppColors.background,
@@ -86,9 +86,9 @@ class _Bell extends StatelessWidget {
                     child: Text(
                       label,
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: Colors.white,
+                        color: context.brand.onSecondary,
                         fontSize: 10,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         height: 1.1,
                       ),
                     ),

@@ -347,8 +347,7 @@ class ProgressSummaryRow extends StatelessWidget {
             children: [
               Text(
                 percent == null ? '—' : '$percent%',
-                style: AppTextStyles.headingMedium.copyWith(
-                  fontWeight: FontWeight.w800,
+                style: AppTextStyles.statSmall.copyWith(
                   color: percent == null ? AppColors.textTertiary : color,
                 ),
               ),

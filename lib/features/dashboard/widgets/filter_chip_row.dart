@@ -107,17 +107,6 @@ class FilterChipRow extends StatelessWidget {
     return '${teacherFilterIds.length} teachers';
   }
 
-  Color _subjectAccent() {
-    if (subjectFilterIds.length == 1) {
-      final s = subjects.firstWhere(
-        (x) => x.id == subjectFilterIds.first,
-        orElse: () => subjects.first,
-      );
-      return _parseHex(s.colorHex);
-    }
-    return AppColors.accentPurple;
-  }
-
   @override
   Widget build(BuildContext context) {
     final dayLabel = selectedDate != null
@@ -138,10 +127,8 @@ class FilterChipRow extends StatelessWidget {
           if (showDay) ...[
             _Chip(
               label: dayLabel,
-              icon: Icons.calendar_today_rounded,
               active: _dayActive,
               count: 0,
-              color: context.brand.primary,
               onTap: () => _pickDay(context),
             ),
             const SizedBox(width: 8),
@@ -149,30 +136,24 @@ class FilterChipRow extends StatelessWidget {
           if (showClasses) ...[
             _Chip(
               label: _classesLabel(),
-              icon: Icons.groups_rounded,
               active: classFilterIds.isNotEmpty,
               count: classFilterIds.length,
-              color: AppColors.accentIndigo,
               onTap: () => _pickClasses(context),
             ),
             const SizedBox(width: 8),
           ],
           _Chip(
             label: _subjectsLabel(),
-            icon: Icons.menu_book_rounded,
             active: subjectFilterIds.isNotEmpty,
             count: subjectFilterIds.length,
-            color: _subjectAccent(),
             onTap: () => _pickSubjects(context),
           ),
           if (teachers != null) ...[
             const SizedBox(width: 8),
             _Chip(
               label: _teachersLabel(),
-              icon: Icons.person_outline_rounded,
               active: teacherFilterIds.isNotEmpty,
               count: teacherFilterIds.length,
-              color: AppColors.accentTeal,
               onTap: () => _pickTeachers(context),
             ),
           ],
@@ -273,81 +254,73 @@ class FilterChipRow extends StatelessWidget {
   }
 }
 
+/// Outlined filter pill; the active one turns solid primary.
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.label,
-    required this.icon,
     required this.active,
     required this.count,
-    required this.color,
     required this.onTap,
   });
 
   final String label;
-  final IconData icon;
   final bool active;
   final int count;
-  final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bg = active ? color : AppColors.surface;
-    final fg = active ? Colors.white : AppColors.textPrimary;
+    final brand = context.brand;
+    final fg = active ? brand.onPrimary : AppColors.textPrimary;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 8,
+          horizontal: AppSpacing.lg,
+          vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: bg,
+          color: active ? brand.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: active ? color : AppColors.border),
-          boxShadow: active ? null : AppShadows.cardSoft,
+          border: Border.all(
+            color: active ? brand.primary : AppColors.border,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: fg),
-            const SizedBox(width: 6),
             Text(
               label,
-              style: AppTextStyles.labelMedium.copyWith(
+              style: AppTextStyles.bodyMedium.copyWith(
                 color: fg,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
             if (active && count > 1) ...[
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 6,
                   vertical: 1,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: brand.onPrimaryAccent,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   '$count',
                   style: AppTextStyles.labelSmall.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    color: brand.primary,
+                    fontWeight: FontWeight.w600,
                     fontSize: 10,
                   ),
                 ),
               ),
             ],
-            const SizedBox(width: 4),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 16,
-              color: fg.withOpacity(active ? 1 : 0.6),
-            ),
+            const SizedBox(width: 6),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
           ],
         ),
       ),
@@ -355,6 +328,7 @@ class _Chip extends StatelessWidget {
   }
 }
 
+/// Outlined "Clear" pill in the danger colour.
 class _ResetChip extends StatelessWidget {
   const _ResetChip({required this.onTap});
 
@@ -367,31 +341,19 @@ class _ResetChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 8,
+          horizontal: AppSpacing.lg,
+          vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: AppColors.dangerSoft,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: AppColors.danger.withOpacity(0.3)),
+          border: Border.all(color: AppColors.danger),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.filter_alt_off_rounded,
-              size: 14,
-              color: AppColors.danger,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'Clear',
-              style: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.danger,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+        child: Text(
+          'Clear',
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.danger,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );

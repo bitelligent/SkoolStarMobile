@@ -11,9 +11,9 @@ import 'package:skoolzstar/core/widgets/app_action_row.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
 import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
-import 'package:skoolzstar/core/widgets/avatar_circle.dart';
 import 'package:skoolzstar/core/widgets/loading_view.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
+import 'package:skoolzstar/core/widgets/accent_title.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/data/repositories/user_repository.dart';
 import 'package:skoolzstar/features/branding/brand_context.dart';
@@ -168,7 +168,7 @@ class _LoadedState extends State<_Loaded> {
             AppSpacing.lg,
             AppSpacing.sm,
           ),
-          child: Text('My Profile', style: AppTextStyles.displayMedium),
+          child: const AccentTitle('My ', 'Profile'),
         ),
 
         // ── Hero + edit toggle ──────────────────────────────────────────
@@ -180,21 +180,11 @@ class _LoadedState extends State<_Loaded> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: AvatarCircle(
-                        imageUrl: s.user.avatarUrl,
-                        name: '${s.user.firstName} ${s.user.lastName}',
-                        size: 60,
-                        background: Colors.white,
-                        foreground: context.brand.primary,
-                      ),
+                    HeroAvatar(
+                      imageUrl: s.user.avatarUrl,
+                      name: '${s.user.firstName} ${s.user.lastName}',
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.lg),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,9 +193,8 @@ class _LoadedState extends State<_Loaded> {
                             padding: const EdgeInsets.only(right: 40),
                             child: Text(
                               '${s.user.firstName} ${s.user.lastName}',
-                              style: AppTextStyles.titleLarge.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
+                              style: AppTextStyles.headingLarge.copyWith(
+                                color: context.brand.onPrimary,
                               ),
                             ),
                           ),
@@ -213,40 +202,11 @@ class _LoadedState extends State<_Loaded> {
                           Text(
                             s.user.email,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.85),
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.22),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.pill,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.verified_rounded,
-                                  size: 12,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Teacher',
-                                  style: AppTextStyles.labelSmall.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          const HeroTag('Teacher'),
                         ],
                       ),
                     ),
@@ -465,7 +425,6 @@ class _EditSection extends StatelessWidget {
               children: [
                 AppSectionTitle(
                   title: 'Personal information',
-                  icon: Icons.person_rounded,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Row(
@@ -558,7 +517,6 @@ class _EditSection extends StatelessWidget {
                     Switch(
                       value: state.changePasswordEnabled,
                       onChanged: cubit.toggleChangePassword,
-                      activeColor: AppColors.accentPurple,
                     ),
                   ],
                 ),

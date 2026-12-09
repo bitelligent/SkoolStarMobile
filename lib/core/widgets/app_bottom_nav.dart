@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/brand_marks.dart';
 
-/// Edge-to-edge bottom navigation. Every tab shows its label under its icon
-/// (4 or 5 tabs alike) — the only difference between active and inactive is
-/// colour + a soft pill highlight behind the active icon (Material 3
-/// NavigationBar style, tuned for our palette). Labels scale down rather than
-/// collide on narrow screens.
+/// Edge-to-edge navy bottom navigation. Every tab shows its label under its
+/// icon (4 or 5 tabs alike); the active tab turns gold with a small star
+/// beneath. Labels scale down rather than collide on narrow screens.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     required this.currentIndex,
@@ -26,22 +24,22 @@ class AppBottomNav extends StatelessWidget {
     AppNavItem(
       label: 'Home',
       icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
+      activeIcon: Icons.home_outlined,
     ),
     AppNavItem(
       label: 'Schedule',
       icon: Icons.event_outlined,
-      activeIcon: Icons.event_rounded,
+      activeIcon: Icons.event_outlined,
     ),
     AppNavItem(
       label: 'Chat',
       icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_rounded,
+      activeIcon: Icons.chat_bubble_outline_rounded,
     ),
     AppNavItem(
       label: 'Profile',
       icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
+      activeIcon: Icons.person_outline_rounded,
     ),
   ];
 
@@ -49,44 +47,42 @@ class AppBottomNav extends StatelessWidget {
     AppNavItem(
       label: 'Home',
       icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
+      activeIcon: Icons.home_outlined,
     ),
     AppNavItem(
       label: 'Attendance',
       icon: Icons.fact_check_outlined,
-      activeIcon: Icons.fact_check_rounded,
+      activeIcon: Icons.fact_check_outlined,
     ),
     AppNavItem(
       label: 'Assignments',
       icon: Icons.assignment_outlined,
-      activeIcon: Icons.assignment_rounded,
+      activeIcon: Icons.assignment_outlined,
     ),
     AppNavItem(
       label: 'Chat',
       icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_rounded,
+      activeIcon: Icons.chat_bubble_outline_rounded,
     ),
     AppNavItem(
       label: 'Profile',
       icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
+      activeIcon: Icons.person_outline_rounded,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: const Border(top: BorderSide(color: AppColors.divider)),
-        boxShadow: AppShadows.cardSoft,
-      ),
+    return ColoredBox(
+      color: context.brand.primary,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 6,
-            horizontal: AppSpacing.xs,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xs,
+            10,
+            AppSpacing.xs,
+            4,
           ),
           child: Row(
             children: List.generate(items.length, (i) {
@@ -134,6 +130,8 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.brand;
+    final color = active ? brand.onPrimaryAccent : brand.onPrimaryMuted;
     return InkResponse(
       onTap: onTap,
       radius: 44,
@@ -143,51 +141,37 @@ class _NavButton extends StatelessWidget {
         selected: active,
         label: item.label,
         excludeSemantics: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(
-                  horizontal: active ? 16 : 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: active
-                      ? context.brand.primarySoft
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: Icon(
-                    active ? item.activeIcon : item.icon,
-                    key: ValueKey(active),
-                    size: 22,
-                    color: active
-                        ? context.brand.primary
-                        : AppColors.textSecondary,
-                  ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 150),
+                child: Icon(
+                  active ? item.activeIcon : item.icon,
+                  key: ValueKey(active),
+                  size: 22,
+                  color: color,
                 ),
               ),
               const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 220),
+                  duration: const Duration(milliseconds: 150),
                   style: AppTextStyles.labelSmall.copyWith(
-                    color: active
-                        ? context.brand.primary
-                        : AppColors.textSecondary,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 10.5,
+                    color: color,
                   ),
                   child: Text(item.label, maxLines: 1),
                 ),
+              ),
+              const SizedBox(height: 3),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 150),
+                opacity: active ? 1 : 0,
+                child: const BrandStar(size: 6),
               ),
             ],
           ),

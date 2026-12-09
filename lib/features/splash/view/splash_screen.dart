@@ -69,8 +69,7 @@ class _SplashScreenState extends State<SplashScreen>
                     context.appName,
                     style: AppTextStyles.displayLarge.copyWith(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 32,
+                      fontSize: 36,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),

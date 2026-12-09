@@ -9,8 +9,7 @@ import 'package:skoolzstar/data/mappers/chat_mapper.dart';
 import 'package:skoolzstar/data/models/chat_thread.dart';
 import 'package:skoolzstar/data/models/direct_message.dart';
 import 'package:skoolzstar/data/models/feedback_topic.dart';
-import 'package:skoolzstar/data/realtime/chat_realtime.dart'
-    as rt;
+import 'package:skoolzstar/data/realtime/chat_realtime.dart' as rt;
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
 
 /// Chat backed by the live API + SignalR hubs.

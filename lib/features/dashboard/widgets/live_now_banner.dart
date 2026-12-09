@@ -57,7 +57,6 @@ class LiveNowBanner extends StatelessWidget {
             subjectNames,
             style: AppTextStyles.headingLarge.copyWith(
               color: Colors.white,
-              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 2),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Institute brand colours, resolved at runtime (white-label).
@@ -15,6 +17,11 @@ class BrandColors extends ThemeExtension<BrandColors> {
     required this.primarySoft,
     required this.secondary,
     required this.onSecondary,
+    required this.secondaryText,
+    required this.secondarySoft,
+    required this.primaryRaised,
+    required this.onPrimaryMuted,
+    required this.onPrimaryAccent,
     required this.gradientStart,
   });
 
@@ -26,6 +33,7 @@ class BrandColors extends ThemeExtension<BrandColors> {
     final p = primary == null ? fallback.primary : _legibleOnWhite(primary);
     final s = secondary ?? fallback.secondary;
     final hsl = HSLColor.fromColor(p);
+    final sHsl = HSLColor.fromColor(s);
 
     return BrandColors(
       primary: p,
@@ -34,19 +42,35 @@ class BrandColors extends ThemeExtension<BrandColors> {
       primarySoft: _withLightness(hsl, 0.96, saturation: hsl.saturation),
       secondary: s,
       onSecondary: _onColor(s),
-      gradientStart: _withLightness(hsl, hsl.lightness + 0.10),
+      secondaryText: _readableOnLight(s),
+      secondarySoft: _withLightness(
+        sHsl,
+        0.91,
+        saturation: sHsl.saturation * 0.6,
+      ),
+      primaryRaised: _withLightness(hsl, hsl.lightness + 0.08),
+      onPrimaryMuted: _mutedOn(p),
+      onPrimaryAccent: _accentOn(p, s),
+      // A whisper of gradient: bright brands would otherwise glare.
+      gradientStart: _withLightness(hsl, hsl.lightness + 0.04),
     );
   }
 
-  /// The SkoolzStar look, used before / without institute branding.
+  /// The SkoolzStar look (midnight navy + gold), used before / without
+  /// institute branding.
   static const BrandColors fallback = BrandColors(
-    primary: Color(0xFF2563EB),
-    primaryDark: Color(0xFF1D4ED8),
-    primaryLight: Color(0xFFDBEAFE),
-    primarySoft: Color(0xFFEEF4FF),
-    secondary: Color(0xFF8B5CF6),
-    onSecondary: Colors.white,
-    gradientStart: Color(0xFF4F7FFF),
+    primary: Color(0xFF0B1433),
+    primaryDark: Color(0xFF060B1F),
+    primaryLight: Color(0xFFDCE0EC),
+    primarySoft: Color(0xFFECEEF4),
+    secondary: Color(0xFFC9A24B),
+    onSecondary: Color(0xFF0B1433),
+    secondaryText: Color(0xFF7A5F1F),
+    secondarySoft: Color(0xFFF3EAD3),
+    primaryRaised: Color(0xFF16214A),
+    onPrimaryMuted: Color(0xFF9AA3C7),
+    onPrimaryAccent: Color(0xFFC9A24B),
+    gradientStart: Color(0xFF16214A),
   );
 
   final Color primary;
@@ -57,6 +81,25 @@ class BrandColors extends ThemeExtension<BrandColors> {
 
   /// Readable foreground on [secondary].
   final Color onSecondary;
+
+  /// [secondary] dark enough to be read as text on ivory / white.
+  final Color secondaryText;
+
+  /// Pale [secondary] tint: selected chips and highlighted fills.
+  final Color secondarySoft;
+
+  /// A step lighter than [primary]: tracks and segments on primary surfaces.
+  final Color primaryRaised;
+
+  /// Secondary text and inactive icons on [primary].
+  final Color onPrimaryMuted;
+
+  /// The accent drawn on [primary] surfaces (active tab, selected tile label,
+  /// crest, stars): [secondary] when it is a highlight — lighter than
+  /// [primary] and standing out from it (3:1), like gold on navy — otherwise
+  /// white. A darker secondary (navy on green) reads as a heavy outline, and
+  /// a clashing one vanishes; white works on any primary.
+  final Color onPrimaryAccent;
 
   final Color gradientStart;
 
@@ -90,6 +133,49 @@ class BrandColors extends ThemeExtension<BrandColors> {
     return hsl.toColor();
   }
 
+  /// Darkens [c] until it reaches a 4.5:1 contrast on the ivory background,
+  /// the bar for small text.
+  static Color _readableOnLight(Color c) {
+    var hsl = HSLColor.fromColor(c);
+    for (var i = 0; i < 40 && hsl.toColor().computeLuminance() > 0.16; i++) {
+      hsl = hsl.withLightness((hsl.lightness - 0.03).clamp(0.0, 1.0));
+    }
+    return hsl.toColor();
+  }
+
+  /// UI-component contrast bar (WCAG 1.4.11) for the accent on [primary].
+  static const _minAccentContrast = 3.0;
+
+  /// Secondary text / inactive icons on [primary]: a white tint that still
+  /// reads clearly. Starts at the design's 62% blend and lightens until it
+  /// reaches 85% of white's own contrast (capped at 4.5:1), so a mid-bright
+  /// primary like green doesn't wash inactive tabs out while navy keeps its
+  /// softer tone.
+  static Color _mutedOn(Color primary) {
+    final target = math.min(4.5, _contrast(Colors.white, primary) * 0.85);
+    var t = 0.62;
+    var c = Color.lerp(primary, Colors.white, t)!;
+    while (t < 1 && _contrast(c, primary) < target) {
+      t = math.min(1, t + 0.01);
+      c = Color.lerp(primary, Colors.white, t)!;
+    }
+    return c;
+  }
+
+  static Color _accentOn(Color primary, Color secondary) {
+    final lighter = secondary.computeLuminance() > primary.computeLuminance();
+    return lighter && _contrast(secondary, primary) >= _minAccentContrast
+        ? secondary
+        : Colors.white;
+  }
+
+  /// WCAG contrast ratio between two opaque colours (1 to 21).
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+  }
+
   static Color _onColor(Color c) =>
       c.computeLuminance() > 0.5 ? const Color(0xFF0F172A) : Colors.white;
 
@@ -101,6 +187,11 @@ class BrandColors extends ThemeExtension<BrandColors> {
     Color? primarySoft,
     Color? secondary,
     Color? onSecondary,
+    Color? secondaryText,
+    Color? secondarySoft,
+    Color? primaryRaised,
+    Color? onPrimaryMuted,
+    Color? onPrimaryAccent,
     Color? gradientStart,
   }) => BrandColors(
     primary: primary ?? this.primary,
@@ -109,6 +200,11 @@ class BrandColors extends ThemeExtension<BrandColors> {
     primarySoft: primarySoft ?? this.primarySoft,
     secondary: secondary ?? this.secondary,
     onSecondary: onSecondary ?? this.onSecondary,
+    secondaryText: secondaryText ?? this.secondaryText,
+    secondarySoft: secondarySoft ?? this.secondarySoft,
+    primaryRaised: primaryRaised ?? this.primaryRaised,
+    onPrimaryMuted: onPrimaryMuted ?? this.onPrimaryMuted,
+    onPrimaryAccent: onPrimaryAccent ?? this.onPrimaryAccent,
     gradientStart: gradientStart ?? this.gradientStart,
   );
 
@@ -122,6 +218,11 @@ class BrandColors extends ThemeExtension<BrandColors> {
       primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       onSecondary: Color.lerp(onSecondary, other.onSecondary, t)!,
+      secondaryText: Color.lerp(secondaryText, other.secondaryText, t)!,
+      secondarySoft: Color.lerp(secondarySoft, other.secondarySoft, t)!,
+      primaryRaised: Color.lerp(primaryRaised, other.primaryRaised, t)!,
+      onPrimaryMuted: Color.lerp(onPrimaryMuted, other.onPrimaryMuted, t)!,
+      onPrimaryAccent: Color.lerp(onPrimaryAccent, other.onPrimaryAccent, t)!,
       gradientStart: Color.lerp(gradientStart, other.gradientStart, t)!,
     );
   }
@@ -135,6 +236,11 @@ class BrandColors extends ThemeExtension<BrandColors> {
       other.primarySoft == primarySoft &&
       other.secondary == secondary &&
       other.onSecondary == onSecondary &&
+      other.secondaryText == secondaryText &&
+      other.secondarySoft == secondarySoft &&
+      other.primaryRaised == primaryRaised &&
+      other.onPrimaryMuted == onPrimaryMuted &&
+      other.onPrimaryAccent == onPrimaryAccent &&
       other.gradientStart == gradientStart;
 
   @override
@@ -145,6 +251,11 @@ class BrandColors extends ThemeExtension<BrandColors> {
     primarySoft,
     secondary,
     onSecondary,
+    secondaryText,
+    secondarySoft,
+    primaryRaised,
+    onPrimaryMuted,
+    onPrimaryAccent,
     gradientStart,
   );
 }

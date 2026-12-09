@@ -197,8 +197,8 @@ class _Loaded extends StatelessWidget {
                       AppSpacing.xxl,
                     ),
                     itemCount: threads.length,
-                    separatorBuilder: (_, __) =>
-                        const SizedBox(height: AppSpacing.sm),
+                    // Flat rows split by hairlines, as in the design.
+                    separatorBuilder: (_, __) => const Divider(),
                     itemBuilder: (context, i) {
                       final t = threads[i];
                       return ChatThreadTile(

@@ -266,7 +266,6 @@ class _Header extends StatelessWidget {
                 switching ? 'Switch role' : 'Choose how to continue',
                 style: AppTextStyles.headingLarge.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 4),

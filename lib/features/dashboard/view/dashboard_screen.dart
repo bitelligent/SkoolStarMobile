@@ -20,6 +20,8 @@ import 'package:skoolzstar/data/repositories/session_repository.dart';
 import 'package:skoolzstar/data/repositories/subject_repository.dart';
 import 'package:skoolzstar/data/repositories/user_repository.dart';
 import 'package:skoolzstar/core/utils/day_filter.dart';
+import 'package:skoolzstar/core/widgets/accent_title.dart';
+import 'package:skoolzstar/core/utils/greeting.dart';
 import 'package:skoolzstar/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:skoolzstar/features/dashboard/cubit/dashboard_state.dart';
 import 'package:skoolzstar/features/dashboard/widgets/filter_chip_row.dart';
@@ -152,6 +154,11 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                 context.pushNamed(AppRoutes.notifications),
             onAvatarTap: () => context.goNamed(AppRoutes.profile),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: _Greeting(firstName: s.user.firstName),
+          ),
           if (s.liveSession != null) ...[
             const SizedBox(height: AppSpacing.md),
             Padding(
@@ -171,28 +178,22 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
               children: [
                 Expanded(
                   child: AppStatTile(
-                    icon: Icons.event_available_rounded,
                     value: '$todayCount',
                     label: 'Today',
-                    color: context.brand.primary,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppStatTile(
-                    icon: Icons.menu_book_rounded,
                     value: '${s.subjects.length}',
                     label: 'Subjects',
-                    color: AppColors.accentPurple,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppStatTile(
-                    icon: Icons.groups_rounded,
                     value: '${s.classes.length}',
                     label: 'Classes',
-                    color: AppColors.accentTeal,
                   ),
                 ),
               ],
@@ -203,7 +204,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: AppSectionTitle(
               title: 'Schedule Overview',
-              icon: Icons.event_rounded,
               trailing: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm,
@@ -447,6 +447,36 @@ class _SelectedDateBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Sunday, 6 December" over "Good afternoon, *Name*".
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.firstName});
+
+  final String firstName;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final greeting = DayPart.of(now).greeting;
+    final name = firstName.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          DateFormat('EEEE, d MMMM').format(now),
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 2),
+        if (name.isEmpty)
+          Text(greeting, style: AppTextStyles.displayMedium)
+        else
+          AccentTitle('$greeting, ', name),
+      ],
     );
   }
 }

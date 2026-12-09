@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:skoolzstar/core/bloc/safe_cubit.dart';
@@ -61,8 +63,8 @@ class BrandState extends Equatable {
 }
 
 /// App-wide white-label branding. Refreshed on every login and role/institute
-/// switch; the last result is cached so the next cold start is branded from
-/// the first frame.
+/// switch; the last result is cached so a restored session is branded from
+/// the first frame. Signed out, the app always shows the SkoolzStar defaults.
 class BrandCubit extends SafeCubit<BrandState> {
   BrandCubit({
     required BrandingRepository repository,
@@ -70,13 +72,21 @@ class BrandCubit extends SafeCubit<BrandState> {
     Branding? initial,
   }) : _repo = repository,
        _auth = auth,
-       super(
-         BrandState.from(initial, resolveLogo: repository.resolveLogo),
-       ) {
+       super(BrandState.defaults) {
     _lastInstituteId = _activeInstituteId;
     _auth.session.addListener(_onSessionChanged);
-    // A restored session: pick up any change made since the last run.
-    if (_lastInstituteId != null) refresh();
+    if (_lastInstituteId == null) {
+      // Signed out (e.g. an expired session dropped at start-up): the login
+      // screen must never show a previous user's school.
+      if (initial != null) unawaited(_repo.clearCache());
+      return;
+    }
+    // A restored session: brand the first frame from the cache when it is
+    // this institute's, then pick up any change made since the last run.
+    if (initial?.instituteId == _lastInstituteId) {
+      emit(BrandState.from(initial, resolveLogo: _repo.resolveLogo));
+    }
+    refresh();
   }
 
   final BrandingRepository _repo;
@@ -95,9 +105,14 @@ class BrandCubit extends SafeCubit<BrandState> {
 
   void _onSessionChanged() {
     final id = _activeInstituteId;
-    // Signed out: keep the last brand on screen for the login page.
-    if (id == null || id == _lastInstituteId) return;
+    if (id == _lastInstituteId) return;
     _lastInstituteId = id;
+    if (id == null) {
+      // Signed out: back to the neutral SkoolzStar look, and drop the cache so
+      // the next cold start does not reveal which school was signed in.
+      unawaited(_useDefaults(++_generation));
+      return;
+    }
     refresh();
   }
 

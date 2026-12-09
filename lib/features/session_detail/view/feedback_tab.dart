@@ -18,7 +18,6 @@ import 'package:skoolzstar/features/chat/widgets/feedback_guidelines.dart';
 import 'package:skoolzstar/features/chat/widgets/feedback_subject_picker.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolzstar/features/session_detail/widgets/session_header_card.dart';
 
 /// Fourth tab — two cards: "General Feedback" (parent message with
 /// positive-tone toggle) and "Assignment Review and Marks" (grade a
@@ -165,13 +164,6 @@ class _FeedbackTabState extends State<FeedbackTab> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        SessionHeaderCard(
-          session: state.session,
-          classes: state.classes,
-          subjects: state.subjects,
-        ),
-        const SizedBox(height: AppSpacing.md),
-
         // ---------- General Feedback ----------
         AppCard(
           child: Column(
@@ -179,8 +171,6 @@ class _FeedbackTabState extends State<FeedbackTab> {
             children: [
               AppSectionTitle(
                 title: 'General Feedback',
-                icon: Icons.mail_outline_rounded,
-                iconColor: context.brand.primary,
               ),
               const SizedBox(height: AppSpacing.md),
               AppFormField(
@@ -283,7 +273,8 @@ class _FeedbackTabState extends State<FeedbackTab> {
                     Switch(
                       value: _isPositive,
                       onChanged: (v) => setState(() => _isPositive = v),
-                      activeColor: AppColors.success,
+                      activeThumbColor: Colors.white,
+                      activeTrackColor: AppColors.success,
                       inactiveTrackColor: AppColors.warningSoft,
                       inactiveThumbColor: AppColors.warning,
                     ),
@@ -310,8 +301,6 @@ class _FeedbackTabState extends State<FeedbackTab> {
             children: [
               AppSectionTitle(
                 title: 'Assignment Review',
-                icon: Icons.grading_rounded,
-                iconColor: AppColors.accentPurple,
               ),
               const SizedBox(height: AppSpacing.md),
               if (homeworks.isEmpty)

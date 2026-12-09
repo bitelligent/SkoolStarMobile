@@ -6,7 +6,7 @@ import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/core/widgets/avatar_circle.dart';
 import 'package:skoolzstar/data/models/chat_thread.dart';
 
-/// Single row inside a chat list — avatar + online dot, name + role,
+/// Flat row inside a chat list — avatar + online dot, name, role line,
 /// last-message preview with an outgoing arrow when applicable, relative
 /// timestamp, and a trailing unread count badge or pin indicator.
 class ChatThreadTile extends StatelessWidget {
@@ -25,20 +25,10 @@ class ChatThreadTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppShadows.cardSoft,
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _AvatarWithStatus(thread: thread),
             const SizedBox(width: AppSpacing.md),
@@ -80,7 +70,7 @@ class _AvatarWithStatus extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.success,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surface, width: 2),
+                  border: Border.all(color: AppColors.background, width: 2),
                 ),
               ),
             ),
@@ -102,33 +92,22 @@ class _NameAndPreview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                thread.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            if (thread.role.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '· ${thread.role}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ),
-            ],
-          ],
+        Text(
+          thread.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.titleMedium,
         ),
+        if (thread.role.isNotEmpty)
+          Text(
+            thread.role,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.labelMedium.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
         const SizedBox(height: 2),
         _MessagePreview(thread: thread, bold: hasUnread),
       ],
@@ -180,7 +159,7 @@ class _MessagePreview extends StatelessWidget {
             thread.lastMessage,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodySmall.copyWith(
+            style: AppTextStyles.bodyMedium.copyWith(
               color: bold ? AppColors.textPrimary : AppColors.textSecondary,
               fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
             ),
@@ -217,8 +196,10 @@ class _TrailingMeta extends StatelessWidget {
         Text(
           _formatTime(thread.lastMessageAt),
           style: AppTextStyles.labelSmall.copyWith(
-            color: hasUnread ? context.brand.primary : AppColors.textTertiary,
-            fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w500,
+            color: hasUnread
+                ? context.brand.secondaryText
+                : AppColors.textTertiary,
+            fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
         const SizedBox(height: 6),
@@ -227,15 +208,16 @@ class _TrailingMeta extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 20),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: context.brand.primary,
+              // Gold count, like the notification bell.
+              color: context.brand.secondary,
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: Text(
               thread.unreadCount > 99 ? '99+' : '${thread.unreadCount}',
               textAlign: TextAlign.center,
               style: AppTextStyles.labelSmall.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
+                color: context.brand.onSecondary,
+                fontWeight: FontWeight.w600,
                 fontSize: 10,
               ),
             ),
@@ -244,7 +226,7 @@ class _TrailingMeta extends StatelessWidget {
           Icon(
             Icons.push_pin_rounded,
             size: 12,
-            color: AppColors.textTertiary.withOpacity(0.9),
+            color: AppColors.textTertiary,
           )
         else
           const SizedBox(height: 12),
