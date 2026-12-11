@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/mappers/homework_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/mappers/homework_mapper.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
 
 /// Largest attachment accepted before uploading.
 const int maxAttachmentBytes = 15 * 1024 * 1024;

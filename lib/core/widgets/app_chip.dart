@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
 
 /// Universal pill-shaped chip. Use for subject tags, class filters, status
 /// badges, selectable options — anywhere a small coloured label is needed.
 ///
-/// Pass [selected] when the chip is tappable; the fill switches from the
-/// soft tint to the solid [color], with white text + icon.
+/// Pass [selected] when the chip is tappable. Default chips go from white to
+/// the gold tint; with a category [color] they go from its soft tint to solid.
 class AppChip extends StatelessWidget {
   const AppChip({
     required this.label,
@@ -30,9 +31,23 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = this.color ?? context.brand.primary;
-    final bg = selected ? color : color.withOpacity(0.12);
-    final fg = selected ? Colors.white : color;
+    final brand = context.brand;
+    final color = this.color ?? brand.primary;
+    // Default chips are quiet: white + hairline, gold tint when selected.
+    // A caller's category colour keeps its own tint / solid pair.
+    final tinted = this.color != null;
+    final Color bg;
+    final Color fg;
+    final Color line;
+    if (tinted) {
+      bg = selected ? color : color.withValues(alpha: 0.10);
+      fg = selected ? Colors.white : color;
+      line = selected ? color : Colors.transparent;
+    } else {
+      bg = selected ? brand.secondarySoft : AppColors.surface;
+      fg = selected ? brand.secondaryText : AppColors.textPrimary;
+      line = selected ? brand.secondary : AppColors.border;
+    }
     final padH = dense ? AppSpacing.sm : AppSpacing.md;
     final padV = dense ? 4.0 : 6.0;
 
@@ -63,14 +78,12 @@ class AppChip extends StatelessWidget {
     );
 
     final chip = AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: 150),
       padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: selected ? color : color.withOpacity(0.16),
-        ),
+        border: Border.all(color: line),
       ),
       child: content,
     );

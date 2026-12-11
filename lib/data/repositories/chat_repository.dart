@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/direct_message.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/direct_message.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
 
 /// Something that changed on the server, already mapped to UI models.
 sealed class ChatEvent {

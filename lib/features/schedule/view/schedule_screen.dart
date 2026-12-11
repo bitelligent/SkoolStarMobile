@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/loading_view.dart';
-import 'package:skoolstar_teacher_module/data/repositories/class_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/session_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/subject_repository.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/widgets/filter_chip_row.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/widgets/session_card.dart';
-import 'package:skoolstar_teacher_module/features/schedule/cubit/schedule_cubit.dart';
-import 'package:skoolstar_teacher_module/features/schedule/cubit/schedule_state.dart';
-import 'package:skoolstar_teacher_module/features/schedule/widgets/date_strip.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/core/widgets/accent_title.dart';
+import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/data/repositories/subject_repository.dart';
+import 'package:skoolzstar/features/dashboard/widgets/filter_chip_row.dart';
+import 'package:skoolzstar/features/dashboard/widgets/session_card.dart';
+import 'package:skoolzstar/features/schedule/cubit/schedule_cubit.dart';
+import 'package:skoolzstar/features/schedule/cubit/schedule_state.dart';
+import 'package:skoolzstar/features/schedule/widgets/date_strip.dart';
 
 class ScheduleScreen extends StatelessWidget {
   const ScheduleScreen({super.key});
@@ -95,10 +96,7 @@ class _Loaded extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'My Schedule',
-                        style: AppTextStyles.displayMedium,
-                      ),
+                      const AccentTitle('My ', 'Schedule'),
                       const SizedBox(height: 2),
                       Text(
                         '${items.length == 1 ? '1 session' : '${items.length} sessions'} · ${DateFormat('MMMM y').format(anchor)}',
@@ -109,8 +107,9 @@ class _Loaded extends StatelessWidget {
                     ],
                   ),
                 ),
-                _TodayPill(
-                  onTap: () => cubit.setDate(DateTime.now()),
+                OutlinedButton(
+                  onPressed: () => cubit.setDate(DateTime.now()),
+                  child: const Text('Today'),
                 ),
               ],
             ),
@@ -174,49 +173,6 @@ class _Loaded extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _TodayPill extends StatelessWidget {
-  const _TodayPill({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: context.brand.primary,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: AppShadows.glow(context.brand.primary),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.today_rounded,
-              size: 14,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'Today',
-              style: AppTextStyles.labelMedium.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

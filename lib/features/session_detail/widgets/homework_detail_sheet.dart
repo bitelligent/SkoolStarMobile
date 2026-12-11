@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_chip.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_cubit.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/homework_actions.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/attachment_viewer.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_chip.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
+import 'package:skoolzstar/features/session_detail/widgets/homework_actions.dart';
+import 'package:skoolzstar/features/session_detail/widgets/attachment_viewer.dart';
 
 /// Full details of one assigned homework, with Edit / Delete actions.
 ///

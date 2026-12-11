@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_engine.dart';
+import 'package:skoolzstar/core/speech/dictation_engine.dart';
 
 enum DictationState {
   idle,

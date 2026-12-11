@@ -1,4 +1,4 @@
-package com.skoolstar.teacher.skoolstar_teacher_module
+package com.skoolzstar.app
 
 import io.flutter.embedding.android.FlutterActivity
 

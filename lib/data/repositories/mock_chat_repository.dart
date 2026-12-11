@@ -1,9 +1,9 @@
-import 'package:skoolstar_teacher_module/data/datasources/local_json_data_source.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/direct_message.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/data/datasources/local_json_data_source.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/direct_message.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
 
 /// Bundled-JSON chat used by tests and offline demos. The app uses
 /// `ApiChatRepository`.

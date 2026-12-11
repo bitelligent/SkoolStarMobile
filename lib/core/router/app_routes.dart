@@ -1,4 +1,4 @@
-import 'package:skoolstar_teacher_module/data/models/auth/app_role.dart';
+import 'package:skoolzstar/data/models/auth/app_role.dart';
 
 /// Centralised route name/path constants. Use these instead of raw strings
 /// when calling `context.goNamed(...)` or `context.pushNamed(...)`.

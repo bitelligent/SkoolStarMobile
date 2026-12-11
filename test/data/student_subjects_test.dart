@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/data/mappers/parent_mappers.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_subjects_repository.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/data/mappers/parent_mappers.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/data/repositories/parent/child_subjects_repository.dart';
 
 import '../fixtures/fixtures.dart' as fx;
 import '../helpers/fakes.dart';

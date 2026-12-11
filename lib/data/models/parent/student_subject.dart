@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/utils/palette.dart';
+import 'package:skoolzstar/core/utils/palette.dart';
 
 /// A subject a pupil studies.
 @immutable

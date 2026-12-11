@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/time_ago.dart';
-import 'package:skoolstar_teacher_module/data/models/app_notification.dart';
-import 'package:skoolstar_teacher_module/data/repositories/notifications_repository.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/time_ago.dart';
+import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/repositories/notifications_repository.dart';
 
 import '../../helpers/fakes.dart';
 

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/core/realtime/signalr_connection.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
+import 'package:skoolzstar/core/realtime/signalr_connection.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
 
 /// Raw (unmapped) events from the two chat hubs.
 sealed class RealtimeEvent {

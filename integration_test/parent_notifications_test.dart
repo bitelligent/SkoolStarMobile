@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:skoolstar_teacher_module/data/models/app_notification.dart';
-import 'package:skoolstar_teacher_module/features/notifications/cubit/notifications_cubit.dart';
-import 'package:skoolstar_teacher_module/features/notifications/widgets/notification_bell.dart';
+import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
+import 'package:skoolzstar/features/notifications/widgets/notification_bell.dart';
 
 import 'support.dart';
 

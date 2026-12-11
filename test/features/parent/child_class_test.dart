@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
 
 void main() {
   String short(String className) =>

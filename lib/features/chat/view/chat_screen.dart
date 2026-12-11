@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/features/chat/chat_perspective.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/features/chat/chat_perspective.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_pill_tabs.dart';
-import 'package:skoolstar_teacher_module/core/widgets/loading_view.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/chat_cubit.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/chat_state.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/chat_thread_tile.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/connection_banner.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_pill_tabs.dart';
+import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/chat_cubit.dart';
+import 'package:skoolzstar/features/chat/cubit/chat_state.dart';
+import 'package:skoolzstar/features/chat/widgets/chat_thread_tile.dart';
+import 'package:skoolzstar/features/chat/widgets/connection_banner.dart';
 
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
@@ -197,8 +197,8 @@ class _Loaded extends StatelessWidget {
                       AppSpacing.xxl,
                     ),
                     itemCount: threads.length,
-                    separatorBuilder: (_, __) =>
-                        const SizedBox(height: AppSpacing.sm),
+                    // Flat rows split by hairlines, as in the design.
+                    separatorBuilder: (_, __) => const Divider(),
                     itemBuilder: (context, i) {
                       final t = threads[i];
                       return ChatThreadTile(

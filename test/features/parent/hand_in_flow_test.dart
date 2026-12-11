@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/core/utils/attachment_picker.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/assignment_submission_repository.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/parent_assignments_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/parent_assignments_screen.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/parent_progress_cubit.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/repositories/parent/assignment_submission_repository.dart';
+import 'package:skoolzstar/features/parent/assignments/parent_assignments_cubit.dart';
+import 'package:skoolzstar/features/parent/assignments/parent_assignments_screen.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/parent_progress_cubit.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 import '../../helpers/fakes.dart';
@@ -102,7 +102,7 @@ void main() {
   ) async {
     await pump(tester);
     // open + graded-without-hand-in; not the completed one.
-    expect(find.widgetWithText(FilledButton, 'Hand in'), findsNWidgets(2));
+    expect(find.widgetWithText(OutlinedButton, 'Hand in'), findsNWidgets(2));
   });
 
   testWidgets('handing in from the card updates the list at once', (
@@ -111,7 +111,7 @@ void main() {
     final cubit = await pump(tester);
     expect(cubit.counts().completed, 1);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Hand in').first);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Hand in').first);
     await tester.pumpAndSettle();
     expect(find.text('Hand in homework'), findsOneWidget);
     await tester.tap(find.text('Hand in').last);
@@ -124,12 +124,12 @@ void main() {
     expect(find.text('Homework handed in.'), findsOneWidget);
     expect(cubit.counts().completed, 2);
     expect(cubit.counts().pending, 0);
-    expect(find.widgetWithText(FilledButton, 'Hand in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Hand in'), findsOneWidget);
   });
 
   testWidgets('cancelling the sheet leaves the list untouched', (tester) async {
     final cubit = await pump(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Hand in').first);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Hand in').first);
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.close_rounded).first);
     await tester.pumpAndSettle();

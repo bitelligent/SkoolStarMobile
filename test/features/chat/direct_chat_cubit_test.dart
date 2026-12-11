@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/direct_message.dart';
-import 'package:skoolstar_teacher_module/data/models/message_status.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/direct_chat_cubit.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/direct_chat_state.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/direct_message.dart';
+import 'package:skoolzstar/data/models/message_status.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/direct_chat_cubit.dart';
+import 'package:skoolzstar/features/chat/cubit/direct_chat_state.dart';
 
 import 'chat_fakes.dart';
 

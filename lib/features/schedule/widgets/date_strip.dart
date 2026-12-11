@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/brand_marks.dart';
 
 /// Horizontal strip of day cards (14 days around the anchor). The selected
 /// day gets the primary gradient background; the rest are muted. Used at
@@ -79,7 +80,7 @@ class _DateStripState extends State<DateStrip> {
     final days = _days();
     final today = DateTime.now();
     return SizedBox(
-      height: 76,
+      height: 82,
       child: ListView.separated(
         controller: _controller,
         scrollDirection: Axis.horizontal,
@@ -117,6 +118,7 @@ class _DayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.brand;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -125,47 +127,41 @@ class _DayPill extends StatelessWidget {
         width: 56,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          gradient: isSelected ? context.brand.gradient : null,
-          color: isSelected ? null : AppColors.surface,
+          color: isSelected ? brand.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
             color: isSelected
-                ? Colors.transparent
-                : (isToday ? context.brand.primary : AppColors.border),
+                ? brand.primary
+                : (isToday ? brand.secondary : AppColors.border),
           ),
-          boxShadow: isSelected ? AppShadows.glow(context.brand.primary) : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               DateFormat('EEE').format(date).toUpperCase(),
-              style: AppTextStyles.labelSmall.copyWith(
+              style: AppTextStyles.eyebrow.copyWith(
                 color: isSelected
-                    ? Colors.white.withOpacity(0.88)
+                    ? brand.onPrimaryAccent
                     : AppColors.textSecondary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 fontSize: 10,
-                letterSpacing: 0.4,
+                letterSpacing: 1.4,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               '${date.day}',
-              style: AppTextStyles.titleLarge.copyWith(
-                color: isSelected ? Colors.white : AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
+              style: AppTextStyles.statSmall.copyWith(
+                color: isSelected ? brand.onPrimary : AppColors.textPrimary,
               ),
             ),
+            // Today keeps its marker whether or not it is selected.
             if (isToday) ...[
-              const SizedBox(height: 2),
-              Container(
-                width: 4,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white : context.brand.primary,
-                  shape: BoxShape.circle,
-                ),
+              const SizedBox(height: 4),
+              BrandStar(
+                size: 7,
+                color: isSelected ? brand.onPrimaryAccent : brand.secondary,
               ),
             ],
           ],

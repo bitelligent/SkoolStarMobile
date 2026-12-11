@@ -71,7 +71,7 @@ class SignalRConnection {
   }) : _connector = connector ?? _defaultConnector,
        _random = random ?? Random();
 
-  /// Server origin, e.g. `http://host:86`.
+  /// Server origin, e.g. `https://app.skoolzstar.com`.
   final String baseUrl;
 
   /// Hub path, e.g. `/hubs/chat`.

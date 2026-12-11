@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_bottom_nav.dart';
+import 'package:skoolzstar/core/widgets/app_bottom_nav.dart';
 
 import '../helpers/test_fonts.dart';
 

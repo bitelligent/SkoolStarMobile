@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/attachment_picker.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/assignment_submission_repository.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/hand_in/hand_in_sheet.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/repositories/parent/assignment_submission_repository.dart';
+import 'package:skoolzstar/features/parent/assignments/hand_in/hand_in_sheet.dart';
 
 import '../../helpers/test_fonts.dart';
 import 'hand_in_fakes.dart';

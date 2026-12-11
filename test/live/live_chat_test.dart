@@ -11,17 +11,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/models/message_status.dart';
-import 'package:skoolstar_teacher_module/data/realtime/chat_realtime.dart';
-import 'package:skoolstar_teacher_module/data/repositories/api_chat_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/direct_chat_cubit.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/direct_chat_state.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/feedback_chat_cubit.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/feedback_chat_state.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/models/message_status.dart';
+import 'package:skoolzstar/data/realtime/chat_realtime.dart';
+import 'package:skoolzstar/data/repositories/api_chat_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/direct_chat_cubit.dart';
+import 'package:skoolzstar/features/chat/cubit/direct_chat_state.dart';
+import 'package:skoolzstar/features/chat/cubit/feedback_chat_cubit.dart';
+import 'package:skoolzstar/features/chat/cubit/feedback_chat_state.dart';
 
 class _Side {
   _Side(this.api, this.realtime, this.repo);

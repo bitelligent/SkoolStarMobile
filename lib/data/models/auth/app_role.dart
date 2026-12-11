@@ -1,4 +1,4 @@
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
 
 /// How the mobile app treats an account role.
 ///

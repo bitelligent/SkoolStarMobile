@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/progress_report.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/report_period.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/progress_report_repository.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/models/parent/progress_report.dart';
+import 'package:skoolzstar/data/models/parent/report_period.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/data/repositories/parent/progress_report_repository.dart';
 
 part 'progress_report_cubit.freezed.dart';
 

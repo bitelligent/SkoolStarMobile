@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/network/token_store.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/app_role.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/network/token_store.dart';
+import 'package:skoolzstar/data/models/auth/app_role.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 

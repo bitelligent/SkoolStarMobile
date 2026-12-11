@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/app_lifecycle.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/chat_state.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/app_lifecycle.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/chat_state.dart';
 
 /// The inbox: feedback threads and 1-to-1 threads.
 ///

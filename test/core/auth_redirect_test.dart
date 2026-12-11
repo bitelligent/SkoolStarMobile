@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/router/app_router.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_session.dart';
+import 'package:skoolzstar/core/router/app_router.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/auth/auth_session.dart';
 
 import '../fixtures/fixtures.dart' as fx;
 

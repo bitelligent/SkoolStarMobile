@@ -1,20 +1,20 @@
 import 'dart:async';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_attendance_record.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_progress.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_attendance_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_progress_repository.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_scoped_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_report.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/data/models/parent/child_attendance_record.dart';
+import 'package:skoolzstar/data/models/parent/child_progress.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_attendance_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/child_progress_repository.dart';
+import 'package:skoolzstar/features/parent/common/child_scoped_cubit.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/features/parent/progress/progress_report.dart';
 
 part 'parent_progress_cubit.freezed.dart';
 

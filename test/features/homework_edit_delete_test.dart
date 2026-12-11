@@ -7,18 +7,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/data/mappers/homework_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_model.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_cubit.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/view/homework_tab.dart'
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/data/mappers/homework_mapper.dart';
+import 'package:skoolzstar/data/models/feedback_model.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/data/repositories/homework_repository.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
+import 'package:skoolzstar/features/session_detail/view/homework_tab.dart'
     show HomeworkTile;
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/homework_actions.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/homework_detail_sheet.dart';
+import 'package:skoolzstar/features/session_detail/widgets/homework_actions.dart';
+import 'package:skoolzstar/features/session_detail/widgets/homework_detail_sheet.dart';
 
 import '../helpers/detail_harness.dart';
 import '../helpers/fakes.dart';

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_report.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/features/parent/progress/progress_report.dart';
+import 'package:skoolzstar/features/parent/progress/progress_stats.dart';
 
 /// Colour for a percentage band (shared by every progress visual).
 Color bandColor(int? percent) => switch (StatBand.of(percent)) {
@@ -347,8 +347,7 @@ class ProgressSummaryRow extends StatelessWidget {
             children: [
               Text(
                 percent == null ? '—' : '$percent%',
-                style: AppTextStyles.headingMedium.copyWith(
-                  fontWeight: FontWeight.w800,
+                style: AppTextStyles.statSmall.copyWith(
                   color: percent == null ? AppColors.textTertiary : color,
                 ),
               ),

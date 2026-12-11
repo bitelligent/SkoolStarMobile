@@ -4,27 +4,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/utils/day_filter.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_pill_tabs.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_stat_tile.dart';
-import 'package:skoolstar_teacher_module/core/widgets/loading_view.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/widgets/filter_chip_row.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/widgets/month_calendar.dart';
-import 'package:skoolstar_teacher_module/features/dashboard/widgets/session_card.dart';
-import 'package:skoolstar_teacher_module/features/parent/home/parent_home_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/home/parent_home_state.dart';
-import 'package:skoolstar_teacher_module/features/parent/home/subject_strip.dart';
-import 'package:skoolstar_teacher_module/features/parent/progress/progress_stats.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/utils/day_filter.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_pill_tabs.dart';
+import 'package:skoolzstar/core/widgets/app_stat_tile.dart';
+import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/features/dashboard/widgets/filter_chip_row.dart';
+import 'package:skoolzstar/features/dashboard/widgets/month_calendar.dart';
+import 'package:skoolzstar/features/dashboard/widgets/session_card.dart';
+import 'package:skoolzstar/features/parent/home/parent_home_cubit.dart';
+import 'package:skoolzstar/features/parent/home/parent_home_state.dart';
+import 'package:skoolzstar/features/parent/home/subject_strip.dart';
+import 'package:skoolzstar/features/parent/progress/progress_stats.dart';
 
 /// Parent "Dashboard": the selected child's schedule with Month / Agenda
 /// views and Day / Subject / Teacher filters, plus quick stats.
@@ -143,7 +143,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
               borderRadius: BorderRadius.circular(AppRadius.sm),
               child: AppSectionTitle(
                 title: 'Progress',
-                icon: Icons.trending_up_rounded,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -173,7 +172,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                 children: [
                   Expanded(
                     child: _ProgressTile(
-                      icon: Icons.how_to_reg_rounded,
                       label: 'Attendance',
                       stat: s.attendanceStat,
                       onTap: () => context.goNamed(AppRoutes.parentAttendance),
@@ -182,7 +180,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _ProgressTile(
-                      icon: Icons.assignment_turned_in_rounded,
                       label: 'Homework',
                       stat: s.homeworkStat,
                       onTap: () => context.goNamed(AppRoutes.parentAssignments),
@@ -191,7 +188,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _ProgressTile(
-                      icon: Icons.grade_rounded,
                       label: 'Avg. score',
                       stat: s.scoreStat,
                       onTap: () => context.pushNamed(AppRoutes.parentProgress),
@@ -228,7 +224,6 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: AppSectionTitle(
               title: 'Schedule Overview',
-              icon: Icons.event_rounded,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -540,13 +535,11 @@ class _DateBanner extends StatelessWidget {
 /// the Progress screen; the home card stays glanceable.
 class _ProgressTile extends StatelessWidget {
   const _ProgressTile({
-    required this.icon,
     required this.label,
     required this.stat,
     required this.onTap,
   });
 
-  final IconData icon;
   final String label;
 
   /// `null` = could not be loaded; empty = nothing to measure yet.
@@ -556,12 +549,6 @@ class _ProgressTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = stat?.percent;
-    final color = switch (StatBand.of(percent)) {
-      StatBand.good => AppColors.success,
-      StatBand.fair => AppColors.warning,
-      StatBand.poor => AppColors.danger,
-      StatBand.none => AppColors.textTertiary,
-    };
     final spoken = percent != null
         ? '$label $percent percent'
         : stat == null
@@ -572,10 +559,8 @@ class _ProgressTile extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       child: AppStatTile(
-        icon: icon,
         value: percent == null ? '—' : '$percent%',
         label: label,
-        color: color,
         onTap: onTap,
       ),
     );
@@ -602,7 +587,6 @@ class _UpNext extends StatelessWidget {
       children: [
         AppSectionTitle(
           title: 'Up Coming',
-          icon: Icons.upcoming_rounded,
           trailing: Text(
             sessions.length == 1
                 ? 'Next class'

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
 
 /// A label-on-top wrapper for any form input. Keeps spacing + typography
 /// consistent across every form in the app.
@@ -34,20 +34,30 @@ class AppFormField extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              label,
-              style: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.textSecondary,
+            // Label + asterisk take the free width, so [trailing] sits flush
+            // right; the label shrinks with "…" so the action always fits.
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelLarge,
+                    ),
+                  ),
+                  if (required)
+                    Text(
+                      '  *',
+                      style: AppTextStyles.labelLarge.copyWith(
+                        color: AppColors.danger,
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (required)
-              Text(
-                '  *',
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.danger,
-                ),
-              ),
-            if (trailing != null) ...[const Spacer(), trailing!],
+            ?trailing,
           ],
         ),
         const SizedBox(height: 6),
@@ -117,7 +127,7 @@ class AppTextField extends StatelessWidget {
           color: AppColors.textTertiary,
         ),
         filled: true,
-        fillColor: enabled ? AppColors.surface : AppColors.surfaceSubtle,
+        fillColor: enabled ? AppColors.surfaceMuted : AppColors.surfaceSubtle,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.md,
@@ -125,7 +135,7 @@ class AppTextField extends StatelessWidget {
         prefixIcon: prefix,
         suffixIcon: suffix,
         enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(context.brand.primary, width: 1.4),
+        focusedBorder: _border(context.brand.secondary, width: 1.5),
         disabledBorder: _border(AppColors.border),
       ),
     );
@@ -184,8 +194,9 @@ class _AppSearchFieldState extends State<AppSearchField> {
       constraints: const BoxConstraints(minHeight: AppSearchField.height),
       padding: const EdgeInsets.only(left: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -205,6 +216,12 @@ class _AppSearchFieldState extends State<AppSearchField> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                // Bare field inside its own container: opt out of the themed
+                // fill and outline.
+                filled: false,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 hintText: widget.hint,
                 hintStyle: AppTextStyles.bodyMedium.copyWith(
                   color: AppColors.textTertiary,

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/data/models/message_status.dart';
+import 'package:skoolzstar/data/models/message_status.dart';
 
 part 'direct_message.freezed.dart';
 part 'direct_message.g.dart';

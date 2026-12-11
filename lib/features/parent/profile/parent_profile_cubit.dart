@@ -1,9 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/guardian_profile.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/guardian_repository.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_scoped_cubit.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/models/parent/guardian_profile.dart';
+import 'package:skoolzstar/data/repositories/parent/guardian_repository.dart';
+import 'package:skoolzstar/features/parent/common/child_scoped_cubit.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
 
 part 'parent_profile_cubit.freezed.dart';
 

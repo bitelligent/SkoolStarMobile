@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/config/attendance_status_config.dart';
-import 'package:skoolstar_teacher_module/data/mappers/feedback_mapper.dart';
-import 'package:skoolstar_teacher_module/data/mappers/homework_mapper.dart';
-import 'package:skoolstar_teacher_module/data/mappers/people_mapper.dart';
-import 'package:skoolstar_teacher_module/data/mappers/session_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/teacher_catalog.dart';
+import 'package:skoolzstar/core/config/attendance_status_config.dart';
+import 'package:skoolzstar/data/mappers/feedback_mapper.dart';
+import 'package:skoolzstar/data/mappers/homework_mapper.dart';
+import 'package:skoolzstar/data/mappers/people_mapper.dart';
+import 'package:skoolzstar/data/mappers/session_mapper.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/repositories/teacher_catalog.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 

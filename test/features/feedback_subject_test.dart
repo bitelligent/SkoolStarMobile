@@ -3,29 +3,38 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_dropdown.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_selectable_tile.dart';
-import 'package:skoolstar_teacher_module/core/widgets/primary_button.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/feedback_subjects_cubit.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_subject_picker.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/new_feedback_sheet.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_cubit.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/view/feedback_tab.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
+import 'package:skoolzstar/core/widgets/primary_button.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
+import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
+import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/feedback_subjects_cubit.dart';
+import 'package:skoolzstar/features/chat/widgets/feedback_subject_picker.dart';
+import 'package:skoolzstar/features/chat/widgets/new_feedback_sheet.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
+import 'package:skoolzstar/features/session_detail/view/feedback_tab.dart';
 
 import '../helpers/detail_harness.dart';
 import '../helpers/repo_fakes.dart';
 import '../helpers/test_fonts.dart';
 
-Widget _host(FeedbackSubjectsRepository repo, Widget child) =>
-    RepositoryProvider<FeedbackSubjectsRepository>.value(
-      value: repo,
-      child: MaterialApp(home: Scaffold(body: child)),
-    );
+Widget _host(
+  FeedbackSubjectsRepository repo,
+  Widget child, {
+  FeedbackGuidelinesRepository? guidelines,
+}) => MultiRepositoryProvider(
+  providers: [
+    RepositoryProvider<FeedbackSubjectsRepository>.value(value: repo),
+    RepositoryProvider<FeedbackGuidelinesRepository>.value(
+      value: guidelines ?? FakeFeedbackGuidelines(),
+    ),
+  ],
+  child: MaterialApp(home: Scaffold(body: child)),
+);
 
 void main() {
   setUpAll(loadTestFonts);

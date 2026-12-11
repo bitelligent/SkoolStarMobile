@@ -1,7 +1,7 @@
-name: skoolstar_teacher_module
-description: "SkoolStar Teacher Module"
+name: skoolzstar
+description: "SkoolzStar: teachers and parents"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.11.5
@@ -23,7 +23,6 @@ dependencies:
   json_annotation: ^4.9.0
 
   # Fonts
-  google_fonts: ^6.2.1
 
   # Utilities
   equatable: ^2.0.5
@@ -35,6 +34,7 @@ dependencies:
   url_launcher: ^6.3.3
   speech_to_text: ^7.4.0
   printing: ^5.14.3
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -49,6 +49,7 @@ dev_dependencies:
   build_runner: ^2.4.13
   freezed: ^3.0.0
   json_serializable: ^6.8.0
+  shared_preferences_platform_interface: ^2.4.2
 
 # image 4.11 (pulled in by printing) needs a newer archive than the SDK's
 # pinned xml allows; 4.8 works with the resolved archive.
@@ -60,3 +61,38 @@ flutter:
   assets:
     - assets/json/
     - assets/images/
+
+  # Design system type (SIL Open Font License): Fraunces for headings,
+  # Outfit for numbers, Inter for everything else. Bundled, so text renders
+  # offline and identically on every device.
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Fraunces-LightItalic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/Fraunces-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Fraunces-RegularItalic.ttf
+          weight: 400
+          style: italic
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Outfit-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+          weight: 600
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600

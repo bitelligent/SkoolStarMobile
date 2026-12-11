@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_dropdown.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_sheet.dart';
-import 'package:skoolstar_teacher_module/data/repositories/feedback_subjects_repository.dart';
-import 'package:skoolstar_teacher_module/features/chat/cubit/feedback_subjects_cubit.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_sheet.dart';
+import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
+import 'package:skoolzstar/features/chat/cubit/feedback_subjects_cubit.dart';
 
 /// Optional "Subject" field of a feedback. Offers the subjects the teacher
 /// teaches *every* selected student, plus a "none" choice, and clears the

@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_session.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/login_response.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/auth/auth_session.dart';
+import 'package:skoolzstar/data/models/auth/login_response.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
 
 import '../fixtures/fixtures.dart' as fx;
 

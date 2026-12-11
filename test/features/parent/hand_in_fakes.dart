@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:skoolstar_teacher_module/core/utils/attachment_picker.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/assignment_submission.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/assignment_submission_repository.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
+import 'package:skoolzstar/data/models/parent/assignment_submission.dart';
+import 'package:skoolzstar/data/repositories/parent/assignment_submission_repository.dart';
 
 PickedAttachment file(String name, {int size = 1000, bool readFails = false}) =>
     PickedAttachment(

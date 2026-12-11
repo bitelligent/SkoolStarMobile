@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
 
 /// Institute branding from `GET /api/Schools/{id}/branding`.
 class Branding extends Equatable {

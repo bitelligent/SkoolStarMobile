@@ -1,8 +1,8 @@
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/features/auth/cubit/login_state.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/features/auth/cubit/login_state.dart';
 
 class LoginCubit extends SafeCubit<LoginState> {
   LoginCubit(this._repo) : super(const LoginState.initial());

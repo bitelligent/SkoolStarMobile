@@ -3,29 +3,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_chip.dart';
-import 'package:skoolstar_teacher_module/core/utils/keyboard.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_dropdown.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_selectable_tile.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_sheet.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_upload_box.dart';
-import 'package:skoolstar_teacher_module/core/widgets/primary_button.dart';
-import 'package:skoolstar_teacher_module/data/models/homework_model.dart';
-import 'package:skoolstar_teacher_module/data/repositories/homework_repository.dart'
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_chip.dart';
+import 'package:skoolzstar/core/utils/keyboard.dart';
+import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
+import 'package:skoolzstar/core/widgets/app_sheet.dart';
+import 'package:skoolzstar/core/widgets/app_upload_box.dart';
+import 'package:skoolzstar/core/widgets/primary_button.dart';
+import 'package:skoolzstar/data/models/homework_model.dart';
+import 'package:skoolzstar/data/repositories/homework_repository.dart'
     show maxAttachmentBytes;
-import 'package:skoolstar_teacher_module/data/models/student_model.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_cubit.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/cubit/session_detail_state.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/homework_actions.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/homework_detail_sheet.dart';
-import 'package:skoolstar_teacher_module/features/session_detail/widgets/session_header_card.dart';
+import 'package:skoolzstar/data/models/student_model.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
+import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
+import 'package:skoolzstar/features/session_detail/widgets/homework_actions.dart';
+import 'package:skoolzstar/features/session_detail/widgets/homework_detail_sheet.dart';
 
 /// Third tab — Create Homework form plus a list of previously assigned
 /// homework. Uses the shared [AppFormField], [AppTextField], [AppDropdown]
@@ -226,20 +225,12 @@ class _HomeworkTabState extends State<HomeworkTab> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        SessionHeaderCard(
-          session: state.session,
-          classes: state.classes,
-          subjects: state.subjects,
-        ),
-        const SizedBox(height: AppSpacing.md),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppSectionTitle(
                 title: 'Create Homework',
-                icon: Icons.assignment_rounded,
-                iconColor: AppColors.accentPurple,
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
@@ -385,7 +376,9 @@ class _HomeworkTabState extends State<HomeworkTab> {
                         ? 'Clear all'
                         : 'Select all',
                     style: AppTextStyles.labelSmall.copyWith(
-                      color: context.brand.primary,
+                      color: _studentsForClass.isEmpty
+                          ? AppColors.textTertiary
+                          : context.brand.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -437,8 +430,6 @@ class _HomeworkTabState extends State<HomeworkTab> {
             children: [
               AppSectionTitle(
                 title: 'Assigned homework',
-                icon: Icons.assignment_turned_in_rounded,
-                iconColor: AppColors.success,
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
 
-/// Small coloured pill (eg. "Math" subject tag next to a student name).
+/// Small outlined pill (eg. "Present", or a "Math" tag next to a name).
 class StatusPill extends StatelessWidget {
   const StatusPill({
     required this.label,
@@ -28,9 +28,12 @@ class StatusPill extends StatelessWidget {
         horizontal: dense ? AppSpacing.sm : AppSpacing.md,
         vertical: dense ? 4 : 6,
       ),
+      // Outline style: the status colour carries the meaning, the fill stays
+      // quiet unless a caller asks for one.
       decoration: BoxDecoration(
-        color: backgroundColor ?? color.withOpacity(0.12),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: color),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/student_subject.dart';
+import 'package:skoolzstar/data/models/parent/student_subject.dart';
 
 /// A saved subject progress report for one period: the card header and the
 /// parent-friendly notes the tutors' feedback was turned into.

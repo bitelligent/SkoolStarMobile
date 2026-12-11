@@ -1,16 +1,17 @@
+import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/branding.dart';
-import 'package:skoolstar_teacher_module/data/repositories/branding_repository.dart';
-import 'package:skoolstar_teacher_module/features/branding/cubit/brand_cubit.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/branding.dart';
+import 'package:skoolzstar/data/repositories/branding_repository.dart';
+import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -64,7 +65,7 @@ void main() {
       expect(parseHexColor(''), isNull);
     });
 
-    test('no seeds gives the SkoolStar defaults', () {
+    test('no seeds gives the SkoolzStar defaults', () {
       expect(BrandColors.fromSeeds(), BrandColors.fallback);
     });
 
@@ -91,6 +92,93 @@ void main() {
     test('missing secondary falls back to the default secondary', () {
       final b = BrandColors.fromSeeds(primary: const Color(0xFF1A73E8));
       expect(b.secondary, BrandColors.fallback.secondary);
+    });
+
+    group('onPrimaryMuted', () {
+      double contrast(Color a, Color b) {
+        final la = a.computeLuminance();
+        final lb = b.computeLuminance();
+        return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+      }
+
+      test('keeps the soft 62% tint on navy', () {
+        const navy = Color(0xFF0B1433);
+        expect(
+          BrandColors.fromSeeds(primary: navy).onPrimaryMuted,
+          Color.lerp(navy, Colors.white, 0.62),
+        );
+      });
+
+      test('lightens on a mid-bright primary so inactive items stay clear', () {
+        const green = Color(0xFF1FA34F);
+        final b = BrandColors.fromSeeds(primary: green);
+        final white = contrast(Colors.white, b.primary);
+        final muted = contrast(b.onPrimaryMuted, b.primary);
+        expect(muted, greaterThanOrEqualTo(white * 0.85 - 0.01));
+        // Still dimmer than the active (white) state.
+        expect(muted, lessThan(white));
+      });
+    });
+
+    group('onPrimaryAccent', () {
+      double contrast(Color a, Color b) {
+        final la = a.computeLuminance();
+        final lb = b.computeLuminance();
+        return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+      }
+
+      test('default look: gold on navy', () {
+        expect(BrandColors.fallback.onPrimaryAccent, const Color(0xFFC9A24B));
+        expect(
+          BrandColors.fromSeeds(
+            primary: BrandColors.fallback.primary,
+          ).onPrimaryAccent,
+          BrandColors.fallback.secondary,
+        );
+      });
+
+      test('keeps a secondary that stands out from the primary', () {
+        final b = BrandColors.fromSeeds(
+          primary: const Color(0xFF0B1433),
+          secondary: const Color(0xFFFFEB3B),
+        );
+        expect(b.onPrimaryAccent, const Color(0xFFFFEB3B));
+      });
+
+      test('uses white instead of a darker secondary (navy on green)', () {
+        final b = BrandColors.fromSeeds(
+          primary: const Color(0xFF1FA34F),
+          secondary: const Color(0xFF0B1433),
+        );
+        expect(b.onPrimaryAccent, Colors.white);
+      });
+
+      test('falls back to white when the two colours clash', () {
+        // Two mid blues: the accent would vanish on the primary.
+        final b = BrandColors.fromSeeds(
+          primary: const Color(0xFF1A73E8),
+          secondary: const Color(0xFF2B7FEB),
+        );
+        expect(b.onPrimaryAccent, Colors.white);
+      });
+
+      test('a school colour pair always reaches 3:1 on the primary', () {
+        const pairs = [
+          (Color(0xFF1FA34F), Color(0xFF0B1433)), // green + navy (live school)
+          (Color(0xFF1FA34F), Color(0xFF22C55E)), // green + green
+          (Color(0xFFE11D48), Color(0xFFF97316)), // red + orange
+          (Color(0xFF0B1433), Color(0xFF111827)), // navy + near-black
+          (Colors.white, Colors.white),
+        ];
+        for (final (p, s) in pairs) {
+          final b = BrandColors.fromSeeds(primary: p, secondary: s);
+          expect(
+            contrast(b.onPrimaryAccent, b.primary),
+            greaterThanOrEqualTo(3),
+            reason: 'primary $p, secondary $s',
+          );
+        }
+      });
     });
   });
 
@@ -180,9 +268,9 @@ void main() {
       repo = _FakeBrandingRepo();
     });
 
-    test('starts with the SkoolStar defaults when nothing is cached', () {
+    test('starts with the SkoolzStar defaults when nothing is cached', () {
       final cubit = build();
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(cubit.state.colors, BrandColors.fallback);
       expect(cubit.state.logoUri, isNull);
       addTearDown(cubit.close);
@@ -229,7 +317,7 @@ void main() {
         ),
       );
       await _settle();
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(cubit.state.colors, BrandColors.fallback);
     });
 
@@ -262,7 +350,7 @@ void main() {
       addTearDown(cubit.close);
       repo.pending[8]!.completeError(const ForbiddenException());
       await _settle();
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(repo.cleared, isTrue);
     });
 
@@ -277,7 +365,7 @@ void main() {
 
       await auth.selectContext(other.contextKey);
       // Institute 9's brand has not arrived (or the device is offline).
-      expect(cubit.state.appName, 'SkoolStar');
+      expect(cubit.state.appName, BrandState.defaultAppName);
       expect(repo.fetched, [8, 9]);
 
       repo.pending[9]!.complete(
@@ -304,14 +392,62 @@ void main() {
       expect(cubit.state.appName, 'Nine');
     });
 
-    test('sign-out keeps the brand for the login screen', () async {
+    test('sign-out resets to the defaults and clears the cache', () async {
       final cubit = build(initial: bright);
       addTearDown(cubit.close);
       repo.pending[8]!.complete(bright);
       await _settle();
+      expect(repo.saved, bright);
 
       await auth.logout();
+      await _settle();
+      expect(cubit.state, BrandState.defaults);
+      expect(repo.cleared, isTrue);
+      expect(repo.saved, isNull);
+    });
+
+    test('a response landing after sign-out is discarded', () async {
+      final cubit = build();
+      addTearDown(cubit.close);
+
+      await auth.logout();
+      repo.pending[8]!.complete(bright);
+      await _settle();
+      expect(cubit.state, BrandState.defaults);
+      expect(repo.saved, isNull);
+    });
+
+    test('signed-out start ignores and clears a leftover cache', () async {
+      await auth.logout();
+      final cubit = build(initial: bright);
+      addTearDown(cubit.close);
+      await _settle();
+
+      expect(cubit.state, BrandState.defaults);
+      expect(repo.cleared, isTrue);
+      expect(repo.fetched, isEmpty);
+    });
+
+    test('a cache from another institute is never shown', () async {
+      auth.signInAs(_ctx(9));
+      final cubit = build(initial: bright);
+      addTearDown(cubit.close);
+
+      expect(cubit.state, BrandState.defaults);
+      expect(repo.fetched, [9]);
+    });
+
+    test('signing in again after sign-out brands the new school', () async {
+      final cubit = build(initial: bright);
+      addTearDown(cubit.close);
+      await auth.logout();
+      await _settle();
+
+      auth.signInAs(_ctx(8));
+      repo.pending[8]!.complete(bright);
+      await _settle();
       expect(cubit.state.appName, 'Bright Future');
+      expect(repo.saved, bright);
     });
 
     test('signing in fetches the branding', () async {

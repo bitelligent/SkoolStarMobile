@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
+import 'package:skoolzstar/core/router/app_routes.dart';
 
 /// Whose side of the conversation the chat screens are showing. The teacher
 /// and parent modules share the same chat UI; this decides routes, which

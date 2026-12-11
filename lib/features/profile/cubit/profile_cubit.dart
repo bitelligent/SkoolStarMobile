@@ -1,7 +1,7 @@
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
-import 'package:skoolstar_teacher_module/core/network/error_message.dart';
-import 'package:skoolstar_teacher_module/data/repositories/user_repository.dart';
-import 'package:skoolstar_teacher_module/features/profile/cubit/profile_state.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
+import 'package:skoolzstar/data/repositories/user_repository.dart';
+import 'package:skoolzstar/features/profile/cubit/profile_state.dart';
 
 class ProfileCubit extends SafeCubit<ProfileState> {
   ProfileCubit(this._repo) : super(const ProfileState.initial());

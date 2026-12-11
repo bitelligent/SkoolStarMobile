@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/leave_request.dart';
+import 'package:skoolzstar/data/models/parent/leave_request.dart';
 
 void main() {
   // Noon UTC, so the UTC and most local dates agree.

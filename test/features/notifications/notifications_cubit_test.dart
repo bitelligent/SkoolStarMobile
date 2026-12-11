@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/data/models/app_notification.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
-import 'package:skoolstar_teacher_module/features/notifications/cubit/notifications_cubit.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 import '../../helpers/fakes.dart';

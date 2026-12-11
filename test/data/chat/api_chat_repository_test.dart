@@ -4,18 +4,18 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/realtime/signalr_connection.dart';
-import 'package:skoolstar_teacher_module/data/models/chat_thread.dart';
-import 'package:skoolstar_teacher_module/data/models/feedback_topic.dart';
-import 'package:skoolstar_teacher_module/data/realtime/chat_realtime.dart';
-import 'package:skoolstar_teacher_module/data/repositories/api_chat_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/realtime/signalr_connection.dart';
+import 'package:skoolzstar/data/models/chat_thread.dart';
+import 'package:skoolzstar/data/models/feedback_topic.dart';
+import 'package:skoolzstar/data/realtime/chat_realtime.dart';
+import 'package:skoolzstar/data/repositories/api_chat_repository.dart';
+import 'package:skoolzstar/data/repositories/chat_repository.dart';
 
 import '../../helpers/fakes.dart';
 
-const _threads = [
+const List<Map<String, Object>> _threads = [
   {
     'threadId': 1,
     'peerUserId': 'peer-1',

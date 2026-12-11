@@ -52,6 +52,11 @@ class ApiEndpoints {
   static String studentContactPersons(String studentId) =>
       '/api/StudentContactPersons/by-student/$studentId';
 
+  /// Titles a teacher should cover in a subject feedback, set per institute.
+  /// `GET`.
+  static String feedbackGuidelines(int instituteId) =>
+      '$_schools/$instituteId/subject-feedback-guidelines';
+
   // Institute branding (white label)
   static String instituteBranding(int instituteId) =>
       '$_schools/$instituteId/branding';

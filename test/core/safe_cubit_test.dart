@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/bloc/safe_cubit.dart';
+import 'package:skoolzstar/core/bloc/safe_cubit.dart';
 
 class _Counter extends SafeCubit<int> {
   _Counter() : super(0);

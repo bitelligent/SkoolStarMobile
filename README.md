@@ -1,6 +1,6 @@
-# skoolstar_teacher_module
+# skoolzstar
 
-SkoolStar Teacher Module
+SkoolzStar (teachers and parents)
 
 ## Getting Started
 

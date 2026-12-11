@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/jwt.dart';
+import 'package:skoolzstar/core/network/jwt.dart';
 
 String _jwt(Map<String, Object?> payload) {
   String enc(Object o) =>

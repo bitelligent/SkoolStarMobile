@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/config/app_config.dart';
-import 'package:skoolstar_teacher_module/core/storage/key_value_store.dart';
-import 'package:skoolstar_teacher_module/data/models/auth/auth_context.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/children_repository.dart';
-import 'package:skoolstar_teacher_module/features/auth/view/role_selection_screen.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_gate.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/child_switcher_header.dart';
-import 'package:skoolstar_teacher_module/features/parent/common/children_cubit.dart';
+import 'package:skoolzstar/core/config/app_config.dart';
+import 'package:skoolzstar/core/storage/key_value_store.dart';
+import 'package:skoolzstar/data/models/auth/auth_context.dart';
+import 'package:skoolzstar/data/models/parent/child.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/data/repositories/parent/children_repository.dart';
+import 'package:skoolzstar/features/auth/view/role_selection_screen.dart';
+import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
+import 'package:skoolzstar/features/parent/common/child_gate.dart';
+import 'package:skoolzstar/features/parent/common/child_switcher_header.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
 
 import '../../fixtures/fixtures.dart' as fx;
 import '../../helpers/fakes.dart';
@@ -121,7 +122,7 @@ void main() {
       await _settle(tester);
 
       expect(opened.single.toString(), AppConfig.webAppUrl);
-      expect(opened.single.toString(), 'http://194.164.89.239:85');
+      expect(opened.single.toString(), 'https://app.skoolzstar.com');
       expect(auth.selected, isEmpty); // no token exchange for web roles
     });
 
@@ -176,7 +177,9 @@ void main() {
       expect(find.text('USE ON THE WEB APP'), findsOneWidget);
       expect(find.text('AVAILABLE IN THIS APP'), findsNothing);
       expect(
-        find.textContaining('managed on the SkoolStar web app'),
+        find.textContaining(
+          'managed on the ${BrandState.defaultAppName} web app',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Sign out'));

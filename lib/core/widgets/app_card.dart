@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
 
-/// White rounded surface used everywhere for grouping content. Uses the
-/// shared [AppShadows] tokens so elevation is consistent across the app.
+/// White rounded surface used everywhere for grouping content: a 1px line
+/// border on the ivory page, no shadow (the design's flat paper look).
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
@@ -31,7 +31,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
+    final radius = borderRadius ?? BorderRadius.circular(AppRadius.xl);
     final card = Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -84,9 +84,8 @@ class AccentCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppShadows.cardSoft,
       ),
       clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(
@@ -105,46 +104,29 @@ class AccentCard extends StatelessWidget {
     if (onTap == null) return body;
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         child: body,
       ),
     );
   }
 }
 
-/// Full-width horizontal section title (icon + title + optional trailing).
+/// Full-width section title (serif title + optional trailing action).
 class AppSectionTitle extends StatelessWidget {
-  const AppSectionTitle({
-    required this.title,
-    this.icon,
-    this.iconColor,
-    this.trailing,
-    super.key,
-  });
+  const AppSectionTitle({required this.title, this.trailing, super.key});
 
   final String title;
-  final IconData? icon;
-  final Color? iconColor;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        if (icon != null) ...[
-          Icon(icon, size: 18, color: iconColor ?? context.brand.primary),
-          const SizedBox(width: 6),
-        ],
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          child: Text(title, style: AppTextStyles.headingMedium),
         ),
         if (trailing != null) trailing!,
       ],

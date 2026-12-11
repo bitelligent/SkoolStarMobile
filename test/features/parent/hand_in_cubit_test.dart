@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/attachment_picker.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/assignment_submission.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/hand_in/hand_in_cubit.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
+import 'package:skoolzstar/data/models/parent/assignment_submission.dart';
+import 'package:skoolzstar/features/parent/assignments/hand_in/hand_in_cubit.dart';
 
 import 'hand_in_fakes.dart';
 

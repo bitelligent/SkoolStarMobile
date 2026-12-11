@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skoolstar_teacher_module/core/router/app_routes.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_action_row.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_gradient_hero.dart';
-import 'package:skoolstar_teacher_module/core/widgets/avatar_circle.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
-import 'package:skoolstar_teacher_module/features/branding/brand_context.dart';
-import 'package:skoolstar_teacher_module/features/parent/profile/parent_profile_cubit.dart';
-import 'package:skoolstar_teacher_module/features/profile/view/profile_screen.dart'
+import 'package:skoolzstar/core/router/app_routes.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_action_row.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
+import 'package:skoolzstar/core/widgets/accent_title.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/features/branding/brand_context.dart';
+import 'package:skoolzstar/features/parent/profile/parent_profile_cubit.dart';
+import 'package:skoolzstar/features/profile/view/profile_screen.dart'
     show confirmLogout;
 
 class ParentProfileScreen extends StatelessWidget {
@@ -35,19 +35,14 @@ class ParentProfileScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text('My Profile', style: AppTextStyles.displayMedium),
+            const AccentTitle('My ', 'Profile'),
             const SizedBox(height: AppSpacing.md),
             AppGradientHero(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Row(
                 children: [
-                  AvatarCircle(
-                    name: name,
-                    size: 60,
-                    background: Colors.white,
-                    foreground: context.brand.primary,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
+                  HeroAvatar(name: name),
+                  const SizedBox(width: AppSpacing.lg),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,33 +51,30 @@ class ParentProfileScreen extends StatelessWidget {
                           name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.titleLarge.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
+                          style: AppTextStyles.headingLarge.copyWith(
+                            color: context.brand.onPrimary,
                           ),
                         ),
-                        if (profile != null && profile.email.isNotEmpty)
+                        if (profile != null && profile.email.isNotEmpty) ...[
+                          const SizedBox(height: 2),
                           Text(
                             profile.email,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
+                              color: Colors.white.withValues(alpha: 0.85),
                             ),
                           ),
-                        const SizedBox(height: 6),
-                        Text(
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+                        HeroTag(
                           [
                             if (profile?.relationship.isNotEmpty ?? false)
-                              profile!.relationship,
-                            'Parent',
+                              profile!.relationship
+                            else
+                              'Parent',
                             if (institute.isNotEmpty) institute,
                           ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.labelMedium.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
                         ),
                       ],
                     ),

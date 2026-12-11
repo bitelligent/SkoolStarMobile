@@ -1,4 +1,4 @@
-import 'package:skoolstar_teacher_module/core/speech/dictation_engine.dart';
+import 'package:skoolzstar/core/speech/dictation_engine.dart';
 
 /// Scriptable recogniser: tests push words / errors as if the user spoke.
 class FakeDictationEngine implements DictationEngine {

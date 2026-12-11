@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_engine.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_scope.dart';
-import 'package:skoolstar_teacher_module/features/chat/widgets/feedback_composer.dart';
+import 'package:skoolzstar/core/speech/dictation_engine.dart';
+import 'package:skoolzstar/core/speech/dictation_scope.dart';
+import 'package:skoolzstar/features/chat/widgets/feedback_composer.dart';
 
 import '../../core/speech/fake_dictation_engine.dart';
 

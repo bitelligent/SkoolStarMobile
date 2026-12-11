@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:skoolstar_teacher_module/core/network/api_client.dart';
-import 'package:skoolstar_teacher_module/core/network/api_endpoints.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/utils/json_utils.dart';
-import 'package:skoolstar_teacher_module/data/mappers/chat_mapper.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/assignment_submission.dart';
-import 'package:skoolstar_teacher_module/data/repositories/parent/child_assignments_repository.dart';
+import 'package:skoolzstar/core/network/api_client.dart';
+import 'package:skoolzstar/core/network/api_endpoints.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/utils/json_utils.dart';
+import 'package:skoolzstar/data/mappers/chat_mapper.dart';
+import 'package:skoolzstar/data/models/parent/assignment_submission.dart';
+import 'package:skoolzstar/data/repositories/parent/child_assignments_repository.dart';
 
 /// A guardian handing in homework for a child: files are uploaded first, then
 /// one submit references them.

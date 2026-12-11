@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_controller.dart';
-import 'package:skoolstar_teacher_module/core/speech/dictation_engine.dart';
+import 'package:skoolzstar/core/speech/dictation_controller.dart';
+import 'package:skoolzstar/core/speech/dictation_engine.dart';
 
 import 'fake_dictation_engine.dart';
 
@@ -218,7 +218,6 @@ class _SlowPrepareEngine extends FakeDictationEngine {
 }
 
 class Completer0 {
-  final _c = <void Function()>[];
   bool _done = false;
   Future<void> get future async {
     if (_done) return;

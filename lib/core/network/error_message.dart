@@ -1,6 +1,6 @@
 import 'dart:developer' as developer;
 
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
 
 /// User-safe text for any failure. Typed API errors carry their own message;
 /// anything unexpected gets a generic one and is logged, so a bug never

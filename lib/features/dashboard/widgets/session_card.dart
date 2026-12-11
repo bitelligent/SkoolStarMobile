@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_chip.dart';
-import 'package:skoolstar_teacher_module/data/models/class_group.dart';
-import 'package:skoolstar_teacher_module/data/models/session_model.dart';
-import 'package:skoolstar_teacher_module/data/models/subject_model.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/data/models/class_group.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
+import 'package:skoolzstar/data/models/subject_model.dart';
 
-/// Modern session card used across Dashboard and Schedule. Shows the time
-/// band in the leading column, subject chips, class chips, and a trailing
-/// chevron. The whole card is tappable.
+/// Session card used across Dashboard and Schedule: a time column, a hairline,
+/// the subjects as a serif title, class tags and an optional date / live
+/// line. A live session gets the accent border. The whole card is tappable.
 class SessionCard extends StatelessWidget {
   const SessionCard({
     required this.session,
@@ -29,149 +27,157 @@ class SessionCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool showDate;
 
-  Color _parseHex(String hex) {
-    final value = hex.replaceFirst('#', '');
-    return Color(int.parse('FF$value', radix: 16));
-  }
+  /// Class tags shown before the rest collapse into "+N more".
+  static const int maxClassTags = 3;
 
   @override
   Widget build(BuildContext context) {
-    final sessionSubjects = subjects
+    final brand = context.brand;
+    final subjectNames = subjects
         .where((s) => session.subjectIds.contains(s.id))
+        .map((s) => s.name)
         .toList();
-    final sessionClasses = classes
+    final classNames = classes
         .where((c) => session.classIds.contains(c.id))
+        .map((c) => c.name)
         .toList();
-    final accent = sessionSubjects.isEmpty
-        ? context.brand.primary
-        : _parseHex(sessionSubjects.first.colorHex);
+    final hidden = classNames.length - maxClassTags;
+    final live = session.isLive;
+    final radius = BorderRadius.circular(AppRadius.xl);
 
-    return AccentCard(
-      accentColor: accent,
-      onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _TimeColumn(
-            start: session.startTime,
-            end: session.endTime,
-            color: accent,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: live ? brand.secondary : AppColors.border,
+          width: live ? 1.5 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: sessionSubjects
-                      .map(
-                        (s) => AppChip(
-                          label: s.name,
-                          color: _parseHex(s.colorHex),
-                          dense: true,
+                _TimeColumn(start: session.startTime, end: session.endTime),
+                const VerticalDivider(width: AppSpacing.xl),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              subjectNames.isEmpty
+                                  ? 'Session'
+                                  : subjectNames.join(' · '),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.headingSmall,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.iconSubtle,
+                          ),
+                        ],
+                      ),
+                      if (classNames.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final name in classNames.take(maxClassTags))
+                              _Tag(label: name),
+                            if (hidden > 0)
+                              _Tag(label: '+$hidden more', emphasised: true),
+                          ],
                         ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: sessionClasses
-                      .map(
-                        (c) => AppChip(
-                          icon: Icons.groups_rounded,
-                          label: c.name,
-                          color: AppColors.textSecondary,
-                          dense: true,
+                      ],
+                      if (showDate) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          DateFormat('EEE, MMM d, y').format(session.date),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      )
-                      .toList(),
-                ),
-                if (showDate) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    DateFormat('EEE, MMM d, y').format(session.date),
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                      ],
+                      if (live) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'Live now',
+                          style: AppTextStyles.labelLarge.copyWith(
+                            color: AppColors.success,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
+                ),
               ],
             ),
           ),
-          const SizedBox(width: 4),
-          if (session.isLive)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.successSoft,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-              ),
-              child: Text(
-                'LIVE',
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: AppColors.success,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                ),
-              ),
-            )
-          else
-            Icon(
-              Icons.chevron_right_rounded,
-              color: accent,
-            ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sand class tag; [emphasised] is the dark "+N more" tag.
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, this.emphasised = false});
+
+  final String label;
+  final bool emphasised;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: emphasised ? brand.primary : AppColors.avatarFill,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.labelMedium.copyWith(
+          color: emphasised ? brand.onPrimaryAccent : AppColors.textPrimary,
+          fontWeight: emphasised ? FontWeight.w600 : FontWeight.w500,
+        ),
       ),
     );
   }
 }
 
 class _TimeColumn extends StatelessWidget {
-  const _TimeColumn({
-    required this.start,
-    required this.end,
-    required this.color,
-  });
+  const _TimeColumn({required this.start, required this.end});
 
   final String start;
   final String end;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 68,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+    return SizedBox(
+      width: 56,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _TimeText(
-            value: start,
-            style: AppTextStyles.titleSmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            width: 1,
-            height: 10,
-            color: color.withOpacity(0.3),
-          ),
+          _TimeText(value: start, style: AppTextStyles.statSmall),
+          const SizedBox(height: 2),
           _TimeText(
             value: end,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
+            style: AppTextStyles.labelMedium.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],

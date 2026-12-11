@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
 
-/// Three-way attendance pill — Present / Absent / Late. The selected
-/// segment fills with its matching colour; the rest stay muted.
+/// Three-way attendance choice — Present / Absent / Late — as separate
+/// outlined pills. The chosen one fills with its status colour.
 class AppAttendanceToggle extends StatelessWidget {
   const AppAttendanceToggle({
     required this.value,
@@ -45,28 +45,22 @@ class AppAttendanceToggle extends StatelessWidget {
       ),
     ];
 
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-        children: items
-            .map(
-              (it) => _StatusSegment(
-                statusId: it.$2,
-                label: it.$3,
-                icon: it.$4,
-                color: it.$5,
-                active: value == it.$2,
-                compact: compact,
-                onTap: () => onChanged(it.$2),
-              ),
-            )
-            .toList(),
-      ),
+    return Row(
+      mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+      spacing: AppSpacing.sm,
+      children: items
+          .map(
+            (it) => _StatusSegment(
+              statusId: it.$2,
+              label: it.$3,
+              icon: it.$4,
+              color: it.$5,
+              active: value == it.$2,
+              compact: compact,
+              onTap: () => onChanged(it.$2),
+            ),
+          )
+          .toList(),
     );
   }
 }
@@ -105,45 +99,39 @@ class _StatusSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(
-          vertical: compact ? 7 : 9,
-          horizontal: AppSpacing.sm,
-        ),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: active ? color : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        // Scales the icon + label down when a third of the toggle is too
-        // narrow (small phones, large text) instead of overflowing.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: compact ? 16 : 18,
-                color: active ? Colors.white : color,
-              ),
-              if (!compact) ...[
-                const SizedBox(width: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  style: AppTextStyles.labelMedium.copyWith(
-                    color: active ? Colors.white : color,
-                    fontWeight: FontWeight.w700,
+    final fg = active ? AppColors.textOnPrimary : color;
+    final child = Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: EdgeInsets.symmetric(
+            vertical: compact ? 7 : 8,
+            horizontal: compact ? AppSpacing.md : AppSpacing.sm,
+          ),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? color : AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: active ? color : AppColors.border),
+          ),
+          // Scales the label down when a third of the row is too narrow
+          // (small phones, large text) instead of overflowing.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: compact
+                ? Icon(icon, size: 16, color: fg)
+                : Text(
+                    label,
+                    maxLines: 1,
+                    style: AppTextStyles.labelLarge.copyWith(color: fg),
                   ),
-                ),
-              ],
-            ],
           ),
         ),
       ),

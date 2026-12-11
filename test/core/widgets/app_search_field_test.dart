@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_form_field.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_stat_tile.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_form_field.dart';
+import 'package:skoolzstar/core/widgets/app_stat_tile.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
@@ -65,10 +67,8 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           AppStatTile(
-            icon: Icons.check,
             value: '3',
             label: 'Present',
-            color: Colors.green,
             selected: selected,
           ),
         ),
@@ -80,12 +80,12 @@ void main() {
       return box.decoration! as BoxDecoration;
     }
 
-    testWidgets('selected tile is outlined in its colour', (tester) async {
+    testWidgets('selected tile turns navy, others stay white', (tester) async {
       final on = await decorationOf(tester, selected: true);
       final off = await decorationOf(tester, selected: false);
-      expect((on.border! as Border).top.color, Colors.green);
-      expect((on.border! as Border).top.width, greaterThan(1));
-      expect((off.border! as Border).top.color, isNot(Colors.green));
+      expect(on.color, BrandColors.fallback.primary);
+      expect(off.color, AppColors.surface);
+      expect((off.border! as Border).top.color, AppColors.border);
     });
   });
 

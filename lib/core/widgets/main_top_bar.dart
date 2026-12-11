@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/widgets/avatar_circle.dart';
-import 'package:skoolstar_teacher_module/core/widgets/institute_header.dart';
-import 'package:skoolstar_teacher_module/data/models/institute_model.dart';
-import 'package:skoolstar_teacher_module/data/models/user_model.dart';
-import 'package:skoolstar_teacher_module/features/notifications/widgets/notification_bell.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/avatar_circle.dart';
+import 'package:skoolzstar/core/widgets/institute_header.dart';
+import 'package:skoolzstar/data/models/institute_model.dart';
+import 'package:skoolzstar/data/models/user_model.dart';
+import 'package:skoolzstar/features/notifications/widgets/notification_bell.dart';
 
 /// Top bar used on the main tab screens: Institute pill centered, with the
 /// notification bell + teacher avatar on the right (matching the web
@@ -43,7 +44,9 @@ class MainTopBar extends StatelessWidget {
             child: AvatarCircle(
               imageUrl: user.avatarUrl,
               name: '${user.firstName} ${user.lastName}',
-              size: 36,
+              size: 44,
+              background: context.brand.primary,
+              foreground: context.brand.onPrimaryAccent,
             ),
           ),
         ],

@@ -1,5 +1,5 @@
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/data/repositories/auth_repository.dart';
 
 /// Base for repositories that cache per-user data. The cache is dropped when
 /// the user signs out, the session expires, or the active role changes, so

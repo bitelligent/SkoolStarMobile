@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:skoolstar_teacher_module/core/config/app_config.dart';
-import 'package:skoolstar_teacher_module/core/network/api_exception.dart';
-import 'package:skoolstar_teacher_module/core/network/api_logger.dart';
+import 'package:skoolzstar/core/config/app_config.dart';
+import 'package:skoolzstar/core/network/api_exception.dart';
+import 'package:skoolzstar/core/network/api_logger.dart';
 
 /// Supplies the current bearer token (or null when signed out).
 typedef AccessTokenProvider = FutureOr<String?> Function();

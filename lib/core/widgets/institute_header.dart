@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/data/models/institute_model.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/brand_marks.dart';
+import 'package:skoolzstar/data/models/institute_model.dart';
 
-/// Pill-shaped institute badge shown at the top-center of main screens.
-/// Mirrors the web product's institute selector (building icon + "INSTITUTE"
-/// label + name + type badge like "TUITION CENTER").
+/// Pill-shaped institute badge at the top of the teacher's main screens: the
+/// crest, the institute name and its type ("TUITION CENTRE") in gold.
 class InstitutePill extends StatelessWidget {
   const InstitutePill({required this.institute, super.key});
 
@@ -15,82 +15,52 @@ class InstitutePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.brand;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.fromLTRB(6, 6, AppSpacing.lg, 6),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              color: brand.primary,
+              shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.account_balance_outlined,
-              size: 18,
-              color: context.brand.primary,
-            ),
+            child: const BrandCrest(size: 22, filled: true),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          // Flexible so a long institute name ellipsizes instead of pushing
-          // the type badge off screen.
+          const SizedBox(width: AppSpacing.md),
+          // Flexible so a long institute name ellipsizes.
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'INSTITUTE',
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: AppColors.textTertiary,
-                    letterSpacing: 0.8,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
                   institute.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTextStyles.titleMedium,
                 ),
+                if (institute.type.isNotEmpty)
+                  Text(
+                    institute.type.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.eyebrow.copyWith(
+                      color: brand.secondaryText,
+                      fontSize: 10,
+                      letterSpacing: 1.6,
+                    ),
+                  ),
               ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: context.brand.primarySoft,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: Text(
-              institute.type,
-              style: AppTextStyles.labelSmall.copyWith(
-                color: context.brand.primary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                fontSize: 10,
-              ),
             ),
           ),
         ],

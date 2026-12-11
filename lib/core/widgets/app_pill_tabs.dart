@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
 
 /// A pill tab item.
 class AppPillTab {
@@ -28,9 +28,9 @@ enum AppPillTabsLayout {
   /// crowd each other.
   expand,
 
-  /// Every tab gets an equal share of the width and always shows icon +
-  /// label. Best for 2-3 tabs with short labels (eg. "Month"/"Agenda",
-  /// "List"/"Grid").
+  /// Every tab gets an equal share of the width and shows its label only
+  /// (the design's text segments). Best for 2-3 tabs with short labels (eg.
+  /// "Month"/"Agenda", "Feedback"/"1 to 1").
   equal,
 }
 
@@ -92,11 +92,13 @@ class _AppPillTabsState extends State<AppPillTabs> {
   Widget build(BuildContext context) {
     final theme = _PillTheme.of(widget.variant, context.brand);
     return Container(
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: theme.containerColor,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: theme.containerShadow,
+        border: theme.containerBorder == null
+            ? null
+            : Border.all(color: theme.containerBorder!),
       ),
       child: SizedBox(
         height: widget.height,
@@ -121,6 +123,7 @@ class _AppPillTabsState extends State<AppPillTabs> {
               theme: theme,
               active: active,
               showLabel: true,
+              showIcon: false,
               height: widget.height,
               onTap: () => widget.controller.animateTo(i),
             ),
@@ -173,8 +176,7 @@ class _PillTheme {
     required this.activeIconColor,
     required this.activeLabelColor,
     required this.inactiveFg,
-    this.activeShadow,
-    this.containerShadow,
+    this.containerBorder,
   });
 
   final Color containerColor;
@@ -182,35 +184,28 @@ class _PillTheme {
   final Color activeIconColor;
   final Color activeLabelColor;
   final Color inactiveFg;
-  final List<BoxShadow>? activeShadow;
-  final List<BoxShadow>? containerShadow;
+  final Color? containerBorder;
 
   static _PillTheme of(AppPillTabsVariant v, BrandColors brand) {
     switch (v) {
       case AppPillTabsVariant.light:
+        // White track with a hairline, navy segment.
         return _PillTheme(
-          containerColor: AppColors.surfaceMuted,
+          containerColor: AppColors.surface,
+          containerBorder: AppColors.border,
           activeBg: brand.primary,
-          activeIconColor: Colors.white,
-          activeLabelColor: Colors.white,
-          inactiveFg: AppColors.textSecondary,
-          activeShadow: AppShadows.cardSoft,
+          activeIconColor: brand.onPrimary,
+          activeLabelColor: brand.onPrimary,
+          inactiveFg: AppColors.textPrimary,
         );
       case AppPillTabsVariant.dark:
+        // On navy: raised navy track, gold segment.
         return _PillTheme(
-          containerColor: brand.primaryDark,
-          activeBg: Colors.white,
+          containerColor: brand.primaryRaised,
+          activeBg: brand.onPrimaryAccent,
           activeIconColor: brand.primary,
-          activeLabelColor: AppColors.textPrimary,
-          inactiveFg: brand.primaryLight,
-          activeShadow: [
-            BoxShadow(
-              color: brand.primary.withValues(alpha: 0.2),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-          containerShadow: AppShadows.cardSoft,
+          activeLabelColor: brand.primary,
+          inactiveFg: brand.onPrimaryMuted,
         );
     }
   }
@@ -224,10 +219,12 @@ class _PillTab extends StatelessWidget {
     required this.showLabel,
     required this.height,
     required this.onTap,
+    this.showIcon = true,
     this.width,
   });
 
   final AppPillTab item;
+  final bool showIcon;
   final _PillTheme theme;
   final bool active;
   final bool showLabel;
@@ -248,7 +245,6 @@ class _PillTab extends StatelessWidget {
       decoration: BoxDecoration(
         color: active ? theme.activeBg : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: active ? theme.activeShadow : null,
       ),
       clipBehavior: Clip.hardEdge,
       child: Material(
@@ -264,25 +260,35 @@ class _PillTab extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  item.icon,
-                  size: 18,
-                  color: active ? theme.activeIconColor : theme.inactiveFg,
-                ),
+                if (showIcon)
+                  Icon(
+                    item.icon,
+                    size: 18,
+                    color: active ? theme.activeIconColor : theme.inactiveFg,
+                  ),
                 AnimatedSize(
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
                   child: showLabel
                       ? Padding(
-                          padding: const EdgeInsets.only(left: 6, right: 2),
+                          padding: showIcon
+                              ? const EdgeInsets.only(left: 6, right: 2)
+                              : const EdgeInsets.symmetric(horizontal: 8),
                           child: AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 220),
-                            style: AppTextStyles.labelMedium.copyWith(
-                              color: active
-                                  ? theme.activeLabelColor
-                                  : theme.inactiveFg,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style:
+                                (showIcon
+                                        // Icon + label must fit the 112pt
+                                        // active segment on small phones.
+                                        ? AppTextStyles.labelMedium.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          )
+                                        : AppTextStyles.titleSmall)
+                                    .copyWith(
+                                      color: active
+                                          ? theme.activeLabelColor
+                                          : theme.inactiveFg,
+                                    ),
                             child: Text(
                               item.label,
                               maxLines: 1,

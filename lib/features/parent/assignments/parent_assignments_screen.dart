@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_colors.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_spacing.dart';
-import 'package:skoolstar_teacher_module/core/theme/app_text_styles.dart';
-import 'package:skoolstar_teacher_module/core/theme/brand_colors.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_card.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_chip.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_empty_state.dart';
-import 'package:skoolstar_teacher_module/core/widgets/app_stat_tile.dart';
-import 'package:skoolstar_teacher_module/core/widgets/loading_view.dart';
-import 'package:skoolstar_teacher_module/data/models/parent/child_assignment.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/assignment_detail_sheet.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/hand_in/hand_in_sheet.dart';
-import 'package:skoolstar_teacher_module/features/parent/assignments/parent_assignments_cubit.dart';
+import 'package:skoolzstar/core/theme/app_colors.dart';
+import 'package:skoolzstar/core/theme/app_spacing.dart';
+import 'package:skoolzstar/core/theme/app_text_styles.dart';
+import 'package:skoolzstar/core/theme/brand_colors.dart';
+import 'package:skoolzstar/core/widgets/app_card.dart';
+import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_stat_tile.dart';
+import 'package:skoolzstar/core/widgets/brand_marks.dart';
+import 'package:skoolzstar/core/widgets/loading_view.dart';
+import 'package:skoolzstar/core/widgets/status_pill.dart';
+import 'package:skoolzstar/data/models/parent/child_assignment.dart';
+import 'package:skoolzstar/features/parent/assignments/assignment_detail_sheet.dart';
+import 'package:skoolzstar/features/parent/assignments/hand_in/hand_in_sheet.dart';
+import 'package:skoolzstar/features/parent/assignments/parent_assignments_cubit.dart';
 
 /// Visual style of an assignment's status.
 ({String label, IconData icon, Color color, Color soft}) assignmentStyle(
@@ -40,8 +41,8 @@ import 'package:skoolstar_teacher_module/features/parent/assignments/parent_assi
   AssignmentStatus.pending => (
     label: 'Pending',
     icon: Icons.pending_rounded,
-    color: AppColors.accentOrange,
-    soft: AppColors.accentOrangeSoft,
+    color: AppColors.warning,
+    soft: AppColors.warningSoft,
   ),
 };
 
@@ -102,7 +103,7 @@ class _Loaded extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          Text('Assignments', style: AppTextStyles.headingMedium),
+          Text('Assignments', style: AppTextStyles.displayMedium),
           const SizedBox(height: 2),
           Text(
             'Homework and tasks for ${state.child.name}',
@@ -115,10 +116,8 @@ class _Loaded extends StatelessWidget {
             children: [
               Expanded(
                 child: AppStatTile(
-                  icon: Icons.assignment_rounded,
                   value: '${counts.total}',
                   label: 'Total',
-                  color: context.brand.primary,
                   selected: state.filter == AssignmentFilter.all,
                   onTap: () => cubit.setFilter(AssignmentFilter.all),
                 ),
@@ -126,10 +125,8 @@ class _Loaded extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppStatTile(
-                  icon: Icons.check_circle_rounded,
                   value: '${counts.completed}',
                   label: 'Completed',
-                  color: AppColors.success,
                   selected: state.filter == AssignmentFilter.completed,
                   onTap: () => cubit.setFilter(AssignmentFilter.completed),
                 ),
@@ -137,10 +134,8 @@ class _Loaded extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppStatTile(
-                  icon: Icons.pending_rounded,
                   value: '${counts.pending}',
                   label: 'Pending',
-                  color: AppColors.accentOrange,
                   selected: state.filter == AssignmentFilter.pending,
                   onTap: () => cubit.setFilter(AssignmentFilter.pending),
                 ),
@@ -198,160 +193,139 @@ class _AssignmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = assignmentStyle(assignment.statusAt(now));
+    final status = assignment.statusAt(now);
+    final style = assignmentStyle(status);
     final a = assignment;
+    final radius = BorderRadius.circular(AppRadius.xl);
+    // Work still waiting on the child gets the accent border.
+    final needsAction =
+        status == AssignmentStatus.pending ||
+        status == AssignmentStatus.overdue;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: style.soft.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: style.color.withValues(alpha: 0.3)),
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: switch (status) {
+            AssignmentStatus.overdue => AppColors.danger,
+            AssignmentStatus.pending => context.brand.secondary,
+            _ => AppColors.border,
+          },
+          width: needsAction ? 1.5 : 1,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    a.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.titleSmall,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                AppChip(
-                  label: style.label,
-                  icon: style.icon,
-                  color: style.color,
-                  dense: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              [
-                if (a.className.isNotEmpty) a.className,
-                if (a.sessionDate != null)
-                  DateFormat('d MMM y').format(a.sessionDate!),
-              ].join(' · '),
-              style: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            if (a.description.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                a.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyMedium,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                _Pill(
-                  icon: Icons.event_rounded,
-                  text:
-                      'Due ${DateFormat('d MMM y, h:mm a').format(a.deadline)}',
-                ),
-                _Pill(
-                  icon: Icons.star_rounded,
-                  text: a.isGraded
-                      ? '${a.marks}/${a.maxMarks}'
-                      : 'Out of ${a.maxMarks}',
-                  highlight: a.isGraded,
-                ),
-              ],
-            ),
-            if (a.feedback != null && a.feedback!.trim().isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.format_quote_rounded,
-                    size: 16,
-                    color: AppColors.iconSubtle,
-                  ),
-                  const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      a.feedback!,
+                      a.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: AppTextStyles.headingSmall,
                     ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
+                  if (a.isGraded)
+                    Text(
+                      '${a.marks}/${a.maxMarks}',
+                      style: AppTextStyles.headingLarge,
+                    )
+                  else
+                    StatusPill(label: style.label, color: style.color),
                 ],
               ),
-            ],
-            if (!a.isCompleted) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonalIcon(
-                  onPressed: onHandIn,
-                  icon: const Icon(Icons.upload_file_rounded, size: 18),
-                  label: const Text('Hand in'),
+              const SizedBox(height: 2),
+              Text(
+                [
+                  if (a.className.isNotEmpty) a.className,
+                  if (a.sessionDate != null)
+                    DateFormat('d MMM y').format(a.sessionDate!),
+                ].join(' · '),
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
+              if (a.description.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  a.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyMedium,
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                [
+                  'Due ${DateFormat('d MMM y, h:mm a').format(a.deadline)}',
+                  if (!a.isGraded) 'out of ${a.maxMarks}',
+                ].join(' · '),
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              if (a.feedback != null && a.feedback!.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                _TeacherNote(text: a.feedback!),
+              ],
+              if (!a.isCompleted) ...[
+                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: onHandIn,
+                    icon: const Icon(Icons.upload_file_rounded, size: 18),
+                    label: const Text('Hand in'),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.text, this.highlight = false});
+/// The teacher's comment: a sand panel led by the brand star.
+class _TeacherNote extends StatelessWidget {
+  const _TeacherNote({required this.text});
 
-  final IconData icon;
   final String text;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: highlight ? AppColors.success : AppColors.border,
-        ),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 13,
-            color: highlight ? AppColors.success : AppColors.iconSubtle,
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: BrandStar(size: 12, color: context.brand.secondary),
           ),
-          const SizedBox(width: 4),
-          Flexible(
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
             child: Text(
               text,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.labelSmall.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.bodyMedium,
             ),
           ),
         ],
