@@ -1,7 +1,7 @@
 name: skoolzstar
 description: "SkoolzStar: teachers and parents"
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.11.5
@@ -35,6 +35,9 @@ dependencies:
   speech_to_text: ^7.4.0
   printing: ^5.14.3
   shared_preferences: ^2.5.6
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
+  flutter_local_notifications: ^22.3.3
 
 dev_dependencies:
   flutter_test:

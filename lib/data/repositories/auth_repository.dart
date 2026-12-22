@@ -56,6 +56,7 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required ApiClient apiClient,
     required TokenStore tokenStore,
+    this.beforeLogout,
   }) : _api = apiClient,
        _tokens = tokenStore {
     _context = _decodeContext(tokenStore.contextJson);
@@ -67,6 +68,11 @@ class AuthRepositoryImpl implements AuthRepository {
 
   final ApiClient _api;
   final TokenStore _tokens;
+
+  /// Runs on logout while the access token is still stored (e.g. removing
+  /// this device's push token on the server). Errors are ignored.
+  final Future<void> Function()? beforeLogout;
+  bool _loggingOut = false;
   late final ValueNotifier<bool> _signedIn;
   late final ValueNotifier<AuthSession> _session;
   AuthContext? _context;
@@ -185,10 +191,26 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    _context = null;
-    _contexts = const [];
-    await _tokens.clear();
-    _publish();
+    // A 401 from a request made by [beforeLogout] calls logout again: let the
+    // first call finish instead of recursing.
+    if (_loggingOut) return;
+    _loggingOut = true;
+    try {
+      final hook = beforeLogout;
+      if (hook != null && _tokens.accessToken != null) {
+        try {
+          await hook();
+        } on Object catch (e) {
+          debugPrint('beforeLogout failed: $e');
+        }
+      }
+      _context = null;
+      _contexts = const [];
+      await _tokens.clear();
+      _publish();
+    } finally {
+      _loggingOut = false;
+    }
   }
 
   @override

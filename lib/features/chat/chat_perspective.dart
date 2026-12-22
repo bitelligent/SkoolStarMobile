@@ -6,8 +6,7 @@ import 'package:skoolzstar/core/router/app_routes.dart';
 /// messages are "mine" and which actions are available.
 enum ChatPerspective {
   teacher,
-  parent
-  ;
+  parent;
 
   bool get isParent => this == ChatPerspective.parent;
 

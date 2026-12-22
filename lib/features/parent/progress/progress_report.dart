@@ -9,8 +9,7 @@ enum ProgressPeriod {
   week('7 days', Duration(days: 7)),
   month('30 days', Duration(days: 30)),
   quarter('90 days', Duration(days: 90)),
-  all('All time', Duration(days: 3650))
-  ;
+  all('All time', Duration(days: 3650));
 
   const ProgressPeriod(this.label, this.window);
 

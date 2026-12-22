@@ -47,6 +47,9 @@ class ApiEndpoints {
   static const String leaveMine = '/api/LeaveApplications/mine';
   static const String leaveApplications = '/api/LeaveApplications';
   static String leaveCancel(String id) => '/api/LeaveApplications/$id/cancel';
+
+  /// One request with its `instituteId`; works across the parent's schools.
+  static String leaveById(String id) => '/api/LeaveApplications/$id';
   static String studentOccurrences(String studentId) =>
       '$_schedules/occurrences/student/$studentId';
   static String studentContactPersons(String studentId) =>
@@ -107,6 +110,10 @@ class ApiEndpoints {
   static String feedbackUnresolve(String id) =>
       '$_teacher/feedback/$id/unresolve';
   static String feedbackRead(String id) => '$_teacher/feedback/$id/read';
+
+  // Push notifications: `POST` registers this device's FCM token, `DELETE`
+  // removes it (logout).
+  static const String deviceTokens = '/api/DeviceTokens';
 
   // In-app notifications
   static const String notifications = '/api/Notifications';

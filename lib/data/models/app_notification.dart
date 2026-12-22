@@ -8,8 +8,7 @@ enum NotificationType {
   leave,
 
   /// A kind this app version does not know; shown generically.
-  other
-  ;
+  other;
 
   static NotificationType parse(String? raw) => switch (raw?.toLowerCase()) {
     'chat' => NotificationType.chat,

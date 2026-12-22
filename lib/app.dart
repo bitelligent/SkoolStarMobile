@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:skoolzstar/core/config/app_config.dart';
 import 'package:skoolzstar/core/network/api_client.dart';
 import 'package:skoolzstar/core/network/token_store.dart';
+import 'package:skoolzstar/core/push/push_notification_service.dart';
 import 'package:skoolzstar/core/router/app_router.dart';
 import 'package:skoolzstar/core/speech/dictation_engine.dart';
 import 'package:skoolzstar/core/speech/dictation_scope.dart';
@@ -24,6 +25,7 @@ import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/data/repositories/branding_repository.dart';
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
 import 'package:skoolzstar/data/repositories/class_repository.dart';
+import 'package:skoolzstar/data/repositories/device_token_repository.dart';
 import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
 import 'package:skoolzstar/data/repositories/feedback_repository.dart';
 import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
@@ -46,6 +48,8 @@ import 'package:skoolzstar/data/repositories/teacher_catalog.dart';
 import 'package:skoolzstar/data/repositories/user_repository.dart';
 import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
 import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
+import 'package:skoolzstar/features/notifications/push_navigator.dart';
+import 'package:skoolzstar/features/notifications/school_context_resolver.dart';
 import 'package:skoolzstar/features/parent/common/children_cubit.dart';
 
 class SkoolzStarApp extends StatefulWidget {
@@ -54,6 +58,7 @@ class SkoolzStarApp extends StatefulWidget {
     this.keyValueStore,
     this.initialBranding,
     this.httpClient,
+    this.push,
     super.key,
   });
 
@@ -68,6 +73,9 @@ class SkoolzStarApp extends StatefulWidget {
 
   /// Overrides the HTTP client (tests).
   final http.Client? httpClient;
+
+  /// Firebase push notifications (see `main`); none in tests.
+  final PushNotificationService? push;
 
   @override
   State<SkoolzStarApp> createState() => _SkoolzStarAppState();
@@ -88,9 +96,13 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
       return false;
     },
   );
+  late final PushNotificationService _push =
+      widget.push ?? PushNotificationService.disabled();
   late final AuthRepository _authRepository = AuthRepositoryImpl(
     apiClient: _apiClient,
     tokenStore: widget.tokenStore,
+    // Unregister this device while the bearer token is still valid.
+    beforeLogout: _push.onSigningOut,
   );
   late final TeacherCatalogSource _catalog = TeacherCatalogSource(
     apiClient: _apiClient,
@@ -155,6 +167,32 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     parentChatRepository: _parentChatRepository,
   );
 
+  late final PushNavigator _pushNavigator = PushNavigator(
+    taps: _push.taps,
+    router: _router,
+    session: _authRepository.session,
+    teacherChat: _teacherChatRepository,
+    parentChat: _parentChatRepository,
+    notifications: _notificationsCubit,
+    schools: _schools,
+  );
+
+  // Parent's selected child; above the router (see build).
+  late final ChildrenCubit _childrenCubit = ChildrenCubit(
+    repository: _childrenRepository,
+    store: _keyValueStore,
+    auth: _authRepository,
+  );
+
+  /// Switches a parent to the school of a tapped notification's item.
+  late final SchoolContextResolver _schools = SchoolContextResolver(
+    api: _apiClient,
+    auth: _authRepository,
+    children: _childrenCubit,
+  );
+  StreamSubscription<Object?>? _pushReceived;
+  bool _wasSignedIn = false;
+
   String? _realtimeKey;
   Future<void> _realtimeChain = Future.value();
 
@@ -164,6 +202,32 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     WidgetsBinding.instance.addObserver(this);
     _authRepository.session.addListener(_syncRealtime);
     _syncRealtime();
+    _initPush();
+  }
+
+  void _initPush() {
+    if (!_push.enabled) return;
+    _push.attach(
+      tokens: DeviceTokenRepositoryImpl(_apiClient),
+      isSignedIn: () => _authRepository.isSignedIn,
+    );
+    // Start listening for taps (each is queued until the app is ready).
+    _pushNavigator.start();
+    // A push in the foreground: the badge and an open list catch up.
+    _pushReceived = _push.received.listen(
+      (_) => unawaited(_notificationsCubit.refreshCount()),
+    );
+    _authRepository.signedIn.addListener(_syncPushToken);
+    _syncPushToken(); // restored session: register on every start
+  }
+
+  /// Registers the device token after each login (password or email code)
+  /// and on start with a saved session. Tokens belong to the user account,
+  /// so a role switch needs nothing.
+  void _syncPushToken() {
+    final signedIn = _authRepository.isSignedIn;
+    if (signedIn && !_wasSignedIn) unawaited(_push.onSignedIn());
+    _wasSignedIn = signedIn;
   }
 
   /// Keeps the chat link tied to the active role: connect when a teacher /
@@ -186,16 +250,26 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
       _realtime.onAppResumed();
       _notificationsCubit.onResumed();
     }
+    if (state == AppLifecycleState.resumed && _authRepository.isSignedIn) {
+      // Retries a registration that failed (offline) earlier.
+      unawaited(_push.syncToken());
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _authRepository.session.removeListener(_syncRealtime);
+    if (_push.enabled) {
+      _authRepository.signedIn.removeListener(_syncPushToken);
+      unawaited(_pushReceived?.cancel());
+      unawaited(_pushNavigator.dispose());
+    }
     _teacherChatRepository.dispose();
     _parentChatRepository.dispose();
     unawaited(_realtime.dispose());
     unawaited(_notificationsCubit.close());
+    unawaited(_childrenCubit.close());
     unawaited(_brandCubit.close());
     _apiClient.close();
     super.dispose();
@@ -211,6 +285,7 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
+        RepositoryProvider<SchoolContextResolver>.value(value: _schools),
         RepositoryProvider<InstituteRepository>(
           create: (_) => InstituteRepositoryImpl(_authRepository),
         ),
@@ -255,7 +330,6 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
         RepositoryProvider<ChatRepository>.value(
           value: _teacherChatRepository,
         ),
-        // Notifications have no backend yet: bundled mock JSON.
         RepositoryProvider<NotificationsRepository>.value(
           value: _notificationsRepository,
         ),
@@ -324,13 +398,7 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
         providers: [
           BlocProvider<BrandCubit>.value(value: _brandCubit),
           BlocProvider<NotificationsCubit>.value(value: _notificationsCubit),
-          BlocProvider<ChildrenCubit>(
-            create: (_) => ChildrenCubit(
-              repository: _childrenRepository,
-              store: _keyValueStore,
-              auth: _authRepository,
-            ),
-          ),
+          BlocProvider<ChildrenCubit>.value(value: _childrenCubit),
         ],
         child: BlocBuilder<BrandCubit, BrandState>(
           buildWhen: (a, b) => a.colors != b.colors || a.appName != b.appName,
