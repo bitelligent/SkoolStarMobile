@@ -14,7 +14,9 @@ sealed class ApiException implements Exception {
 /// No connectivity / DNS / connection refused.
 class NetworkException extends ApiException {
   const NetworkException([
-    super.message = 'No internet connection. Please check your network.',
+    super.message =
+        "Couldn't reach the server. Check your internet connection and "
+        'try again.',
   ]);
 }
 

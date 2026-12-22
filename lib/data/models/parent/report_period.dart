@@ -46,8 +46,7 @@ enum ReportPeriod {
   weekly('Weekly', 'This week', 'Weekly'),
   monthly('Monthly', 'This month', 'Monthly'),
   sixMonths('6 Months', 'Last 6 months', 'SixMonths'),
-  yearly('Yearly', 'Last 12 months', 'Yearly')
-  ;
+  yearly('Yearly', 'Last 12 months', 'Yearly');
 
   const ReportPeriod(this.label, this.hint, this.apiValue);
 

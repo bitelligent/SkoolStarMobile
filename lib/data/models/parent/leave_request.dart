@@ -8,8 +8,7 @@ enum LeaveStatus {
   approved(2, 'Approved'),
   rejected(3, 'Rejected'),
   cancelled(4, 'Cancelled'),
-  unknown(0, 'Unknown')
-  ;
+  unknown(0, 'Unknown');
 
   const LeaveStatus(this.id, this.label);
 

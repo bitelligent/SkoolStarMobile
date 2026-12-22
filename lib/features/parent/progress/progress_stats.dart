@@ -35,8 +35,7 @@ enum StatBand {
   good,
   fair,
   poor,
-  none
-  ;
+  none;
 
   static StatBand of(int? percent) {
     if (percent == null) return StatBand.none;

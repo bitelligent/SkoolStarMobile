@@ -7,6 +7,7 @@ import 'package:skoolzstar/data/models/app_notification.dart';
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skoolzstar/features/chat/chat_perspective.dart';
+import 'package:skoolzstar/features/notifications/school_context_resolver.dart';
 
 /// Opens what a notification is about: the 1-to-1 chat or the feedback thread,
 /// in the module of the signed-in role. Unknown kinds do nothing.
@@ -15,9 +16,20 @@ Future<void> openNotification(
   AppNotification n,
 ) async {
   final perspective = ChatPerspectiveScope.of(context);
+  final schools = _schoolsOf(context);
   if (n.type == NotificationType.leave) {
     // Leave is a parent feature; the list itself shows the updated request.
-    if (perspective.isParent) await context.pushNamed(AppRoutes.parentLeave);
+    if (!perspective.isParent) return;
+    final ref = n.referenceId;
+    if (schools != null && ref != null && ref.isNotEmpty) {
+      try {
+        await schools.prepareLeave(ref); // its school + child
+      } on Object {
+        // Open the list in the current school anyway.
+      }
+      if (!context.mounted) return;
+    }
+    await context.pushNamed(AppRoutes.parentLeave);
     return;
   }
   final refId = n.referenceId;
@@ -36,7 +48,10 @@ Future<void> openNotification(
       final messenger = ScaffoldMessenger.maybeOf(context);
       final String? threadId;
       try {
-        threadId = await repo.feedbackThreadIdFor(refId);
+        // A parent's feedback may belong to another of their schools.
+        threadId = schools != null && perspective.isParent
+            ? await schools.findFeedbackThread(refId, repo)
+            : await repo.feedbackThreadIdFor(refId);
       } on Object catch (e, st) {
         messenger
           ?..hideCurrentSnackBar()
@@ -61,5 +76,14 @@ Future<void> openNotification(
     case NotificationType.leave:
     case NotificationType.other:
       return;
+  }
+}
+
+/// The app-wide resolver, or `null` where none is provided (tests).
+SchoolContextResolver? _schoolsOf(BuildContext context) {
+  try {
+    return context.read<SchoolContextResolver>();
+  } on Object {
+    return null;
   }
 }

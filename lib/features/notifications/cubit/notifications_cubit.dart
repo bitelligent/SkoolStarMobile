@@ -54,9 +54,9 @@ class NotificationsState extends Equatable {
 
 /// App-wide notification state: the bell badge and the list.
 ///
-/// The backend has no push channel for these, so the badge stays fresh by
-/// polling the (cheap) unread-count endpoint while the app is in the
-/// foreground, on resume, and whenever a chat event shows something new
+/// The badge stays fresh by polling the (cheap) unread-count endpoint while
+/// the app is in the foreground, on resume, when a push arrives or is opened
+/// (see `PushNavigator`), and whenever a chat event shows something new
 /// arrived. It is cleared and reloaded when the signed-in role changes.
 class NotificationsCubit extends SafeCubit<NotificationsState> {
   NotificationsCubit({
