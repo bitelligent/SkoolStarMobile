@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The gold SkoolzStar crest on transparency (design/logo/skoolzstar-crest-gold.svg),
+     sized to stay inside the adaptive icon's 66dp safe zone. Also the
+     monochrome layer: Android tints it using only the alpha channel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.5"
+        android:scaleY="0.5"
+        android:translateX="29"
+        android:translateY="29">
+        <path
+            android:pathData="M50,4 Q68,12.5 86,13.5 V46 Q86,78 50,96 Q14,78 14,46 V13.5 Q32,12.5 50,4 Z"
+            android:strokeColor="#C9A24B"
+            android:strokeWidth="2.6"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M50,10.5 Q65,18 80,19 V46 Q80,72 50,88.5 Q20,72 20,46 V19 Q35,18 50,10.5 Z"
+            android:strokeAlpha="0.6"
+            android:strokeColor="#C9A24B"
+            android:strokeWidth="0.9" />
+        <path
+            android:fillColor="#C9A24B"
+            android:pathData="M50,17 Q52.1,39 66,42 Q52.1,45 50,67 Q47.9,45 34,42 Q47.9,39 50,17 Z" />
+        <path
+            android:pathData="M31,74 Q40.5,68.5 50,74 Q59.5,68.5 69,74"
+            android:strokeColor="#C9A24B"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
