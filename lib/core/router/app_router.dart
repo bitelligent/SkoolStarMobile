@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skoolzstar/core/router/app_routes.dart';
 import 'package:skoolzstar/core/widgets/app_empty_state.dart';
 import 'package:skoolzstar/core/widgets/app_top_bar.dart';
+import 'package:skoolzstar/core/widgets/keyboard_dismisser.dart';
 import 'package:skoolzstar/core/widgets/shell_scaffold.dart';
 import 'package:skoolzstar/data/models/auth/app_role.dart';
 import 'package:skoolzstar/data/models/auth/auth_session.dart';
@@ -41,6 +42,7 @@ import 'package:skoolzstar/features/parent/profile/parent_profile_screen.dart';
 import 'package:skoolzstar/features/parent/progress/parent_progress_cubit.dart';
 import 'package:skoolzstar/features/parent/progress/parent_progress_screen.dart';
 import 'package:skoolzstar/features/parent/session_detail/parent_session_detail_screen.dart';
+import 'package:skoolzstar/features/missing_feedback/view/missing_feedback_screen.dart';
 import 'package:skoolzstar/features/parent/shell/parent_shell.dart';
 import 'package:skoolzstar/features/profile/view/profile_screen.dart';
 import 'package:skoolzstar/features/schedule/view/schedule_screen.dart';
@@ -101,6 +103,7 @@ GoRouter buildRouter({
 
   return GoRouter(
     navigatorKey: _rootKey,
+    observers: [KeyboardDismissObserver()],
     initialLocation: AppRoutes.splashPath,
     refreshListenable: session,
     redirect: (context, state) =>
@@ -304,11 +307,19 @@ GoRouter buildRouter({
         builder: (_, _) => const NotificationsScreen(),
       ),
       GoRoute(
+        path: AppRoutes.missingFeedbackPath,
+        name: AppRoutes.missingFeedback,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const MissingFeedbackScreen(),
+      ),
+      GoRoute(
         path: '/session/:id',
         name: AppRoutes.sessionDetail,
         parentNavigatorKey: _rootKey,
-        builder: (context, state) =>
-            SessionDetailScreen(sessionId: state.pathParameters['id']!),
+        builder: (context, state) => SessionDetailScreen(
+          sessionId: state.pathParameters['id']!,
+          openFeedback: state.uri.queryParameters['tab'] == 'feedback',
+        ),
       ),
       GoRoute(
         path: AppRoutes.feedbackChatPath,

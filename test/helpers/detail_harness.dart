@@ -15,7 +15,10 @@ import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.da
 import 'repo_fakes.dart';
 
 /// Builds a loaded [SessionDetailCubit] around [repo] for widget tests.
-Future<SessionDetailCubit> buildDetailCubit(RecordingHomeworkRepo repo) async {
+Future<SessionDetailCubit> buildDetailCubit(
+  RecordingHomeworkRepo repo, {
+  FeedbackRepository? feedback,
+}) async {
   final now = DateTime.now();
   final cubit = SessionDetailCubit(
     sessionId: 's1',
@@ -36,7 +39,7 @@ Future<SessionDetailCubit> buildDetailCubit(RecordingHomeworkRepo repo) async {
     subjectRepository: _Subjects(),
     attendanceRepository: FakeAttendanceRepo(),
     homeworkRepository: repo,
-    feedbackRepository: _NoFeedback(),
+    feedbackRepository: feedback ?? _NoFeedback(),
   );
   await cubit.load();
   return cubit;

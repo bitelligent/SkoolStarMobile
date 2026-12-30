@@ -81,6 +81,9 @@ class FakePicker implements AttachmentPicker {
   Object? error;
   int? lastPhotoMax;
 
+  /// Holds the photos back until completed, as a slow phone does.
+  Completer<void>? photoGate;
+
   @override
   Future<List<PickedAttachment>> pickFiles() async {
     if (error != null) throw error!;
@@ -90,6 +93,7 @@ class FakePicker implements AttachmentPicker {
   @override
   Future<List<PickedAttachment>> pickPhotos({required int max}) async {
     lastPhotoMax = max;
+    await photoGate?.future;
     if (error != null) throw error!;
     return photos;
   }

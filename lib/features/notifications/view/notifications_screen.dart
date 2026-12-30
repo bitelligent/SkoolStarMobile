@@ -232,6 +232,10 @@ class _SectionLabel extends StatelessWidget {
     icon: Icons.event_busy_rounded,
     color: AppColors.accentIndigo,
   ),
+  NotificationType.feedbackReminder => (
+    icon: Icons.edit_notifications_rounded,
+    color: context.brand.primary,
+  ),
   NotificationType.other => (
     icon: Icons.notifications_rounded,
     color: AppColors.accentIndigo,

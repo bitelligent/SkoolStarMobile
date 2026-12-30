@@ -25,6 +25,7 @@ ApiClient _api({String base = 'http://host:86'}) => ApiClient(
 
 void main() {
   _homeworkTileLayoutTests();
+  _classLabelTest();
 
   group('file url resolution', () {
     test('absolute, rooted and relative references', () {
@@ -188,6 +189,73 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Student #99'), findsOneWidget); // unknown student id
+  });
+}
+
+void _classLabelTest() {
+  testWidgets('class label follows the assigned students; blank lines fold', (
+    tester,
+  ) async {
+    final cubit = await buildDetailCubit(
+      RecordingHomeworkRepo([
+        Homework(
+          id: '1',
+          sessionId: 's1',
+          classId: '7', // the class that was asked first, not the real one
+          subjectId: '18',
+          title: 'Worksheet',
+          description: 'chap 2\n\n\n\n\n\nTest',
+          deadline: DateTime(2030),
+          assignedStudentIds: const ['2'],
+        ),
+      ]),
+    );
+    addTearDown(cubit.close);
+    final loaded = cubit.state as SessionDetailLoaded;
+    // ignore: invalid_use_of_protected_member
+    cubit.emit(
+      loaded.copyWith(
+        classes: const [
+          ClassGroup(id: '7', name: '11+ Exam'),
+          ClassGroup(id: '23', name: 'Class 1'),
+        ],
+        students: const [
+          Student(
+            id: '2',
+            firstName: 'Ali',
+            lastName: 'Ali',
+            classGroupId: '23',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      RepositoryProvider<HomeworkRepository>.value(
+        value: HomeworkRepositoryImpl(_api()),
+        child: BlocProvider.value(
+          value: cubit,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => showHomeworkDetail(
+                    context,
+                    homework: loaded.homeworks.first,
+                    state: cubit.state as SessionDetailLoaded,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Class 1'), findsOneWidget);
+    expect(find.text('11+ Exam'), findsNothing);
+    expect(find.text('chap 2\n\nTest'), findsOneWidget);
   });
 }
 

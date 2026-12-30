@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:skoolzstar/core/network/api_exception.dart';
 import 'package:skoolzstar/core/router/app_routes.dart';
 import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
 import 'package:skoolzstar/features/chat/chat_perspective.dart';
 import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
 import 'package:skoolzstar/features/notifications/view/notifications_screen.dart';
@@ -39,6 +41,18 @@ class _Harness {
   final FakeNotificationsRepo repo;
   final FakeChatRepository chat;
   final ChatPerspective perspective;
+  final FakeSessionsRepo sessions = FakeSessionsRepo([
+    Session(
+      id: 'public-1162',
+      teacherId: 't',
+      occurrenceId: 1162,
+      subjectIds: const [],
+      classIds: const [],
+      date: DateTime.now(),
+      startTime: '10:00',
+      endTime: '11:00',
+    ),
+  ]);
   final List<String> pushed = [];
   late NotificationsCubit cubit;
 
@@ -60,7 +74,11 @@ class _Harness {
       path: path,
       name: name,
       builder: (_, state) {
-        pushed.add('$name:${state.pathParameters['id']}');
+        final query = state.uri.query;
+        pushed.add(
+          '$name:${state.pathParameters['id']}'
+          '${query.isEmpty ? '' : '?$query'}',
+        );
         return Scaffold(
           body: Text('opened $name ${state.pathParameters['id']}'),
         );
@@ -73,8 +91,11 @@ class _Harness {
           path: '/',
           builder: (_, __) => ChatPerspectiveScope(
             perspective: perspective,
-            child: RepositoryProvider<ChatRepository>.value(
-              value: chat,
+            child: MultiRepositoryProvider(
+              providers: [
+                RepositoryProvider<ChatRepository>.value(value: chat),
+                RepositoryProvider<SessionRepository>.value(value: sessions),
+              ],
               child: BlocProvider.value(
                 value: cubit,
                 child: const NotificationsScreen(),
@@ -84,6 +105,8 @@ class _Harness {
         ),
         dest(AppRoutes.directChat, '/chat/direct/:id'),
         dest(AppRoutes.feedbackChat, '/chat/feedback/:id'),
+        dest(AppRoutes.sessionDetail, '/session/:id'),
+        dest(AppRoutes.schedule, '/schedule'),
         dest(AppRoutes.parentDirectChat, '/parent/chat/direct/:id'),
         dest(AppRoutes.parentFeedbackChat, '/parent/chat/feedback/:id'),
         dest(AppRoutes.parentLeave, '/parent/leave'),
@@ -168,6 +191,38 @@ void main() {
       expect(find.text('opened ${AppRoutes.directChat} dm_3'), findsOneWidget);
     },
   );
+
+  for (final (ref, opened) in [('1162', true), ('999', false)]) {
+    testWidgets('a feedback reminder for session $ref '
+        '${opened ? 'opens it' : 'opens the schedule'}', (tester) async {
+      final repo = FakeNotificationsRepo([
+        AppNotification(
+          id: '5',
+          title: 'Feedback reminder',
+          body: 'Computer has ended.',
+          type: NotificationType.feedbackReminder,
+          referenceType: 'ClassScheduleOccurrence',
+          referenceId: ref,
+          createdAt: DateTime.now(),
+        ),
+      ]);
+      final h = _Harness(repo, FakeChatRepository());
+      await h.pump(tester);
+      await tester.tap(find.text('Feedback reminder'));
+      await tester.pumpAndSettle();
+      expect(repo.marked, ['5']);
+      expect(h.pushed, [
+        if (opened)
+          '${AppRoutes.sessionDetail}:public-1162?tab=feedback'
+        else
+          '${AppRoutes.schedule}:null',
+      ]);
+      expect(
+        find.textContaining('That session is no longer available.'),
+        opened ? findsNothing : findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('parents are taken to the parent routes', (tester) async {
     final repo = FakeNotificationsRepo([_n(7, ref: '3')]);

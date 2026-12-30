@@ -21,6 +21,16 @@ class ApiLogger {
     'authorization',
   };
 
+  /// Emailed sign-in codes. Other `code` values (subject codes, error codes)
+  /// stay readable.
+  static final _signInCode = RegExp(r'^\d{6}$');
+
+  static bool _isSensitive(Object? key, Object? value) {
+    final name = '$key'.toLowerCase();
+    return _sensitiveKeys.contains(name) ||
+        (name == 'code' && _signInCode.hasMatch('$value'));
+  }
+
   void request(String method, Uri url, Object? body) {
     if (!kDebugMode) return;
     developer.log(
@@ -55,9 +65,7 @@ class ApiLogger {
     if (value is Map) {
       return {
         for (final e in value.entries)
-          e.key: _sensitiveKeys.contains('${e.key}'.toLowerCase())
-              ? '***'
-              : _redact(e.value),
+          e.key: _isSensitive(e.key, e.value) ? '***' : _redact(e.value),
       };
     }
     if (value is List) return value.map(_redact).toList();

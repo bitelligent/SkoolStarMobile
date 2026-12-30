@@ -38,7 +38,12 @@ class HomeworkTab extends StatefulWidget {
   State<HomeworkTab> createState() => _HomeworkTabState();
 }
 
-class _HomeworkTabState extends State<HomeworkTab> {
+class _HomeworkTabState extends State<HomeworkTab>
+    with AutomaticKeepAliveClientMixin {
+  /// A half-written form survives a look at another tab.
+  @override
+  bool get wantKeepAlive => true;
+
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _maxMarks = TextEditingController(text: '100');
@@ -55,7 +60,15 @@ class _HomeworkTabState extends State<HomeworkTab> {
   @override
   void initState() {
     super.initState();
-    _classId = widget.state.session.classIds.firstOrNull;
+    // Prefer a class that has students: an empty one cannot be assigned to.
+    final classIds = widget.state.session.classIds;
+    _classId =
+        classIds
+            .where(
+              (id) => widget.state.students.any((s) => s.classGroupId == id),
+            )
+            .firstOrNull ??
+        classIds.firstOrNull;
     _subjectId = widget.state.session.subjectIds.firstOrNull;
   }
 
@@ -76,12 +89,25 @@ class _HomeworkTabState extends State<HomeworkTab> {
       .where((s) => _classId == null || s.classGroupId == _classId)
       .toList();
 
+  /// What the form still needs; marks and deadline are flagged at their own
+  /// fields.
+  String? get _missing {
+    if (_classId == null) return 'Pick a class.';
+    if (_subjectId == null) return 'Pick a subject.';
+    if (_title.text.trim().isEmpty) return 'Enter a title.';
+    if (_selectedStudents.isEmpty) return 'Pick at least one student.';
+    return null;
+  }
+
   bool get _canSubmit =>
-      _title.text.trim().isNotEmpty &&
-      _classId != null &&
-      _subjectId != null &&
-      _selectedStudents.isNotEmpty &&
-      !_deadlinePassed;
+      _missing == null && _maxMarksError == null && !_deadlinePassed;
+
+  String? get _maxMarksError {
+    final v = int.tryParse(_maxMarks.text.trim());
+    return v == null || v < 1 || v > 100
+        ? 'Enter a number from 1 to 100.'
+        : null;
+  }
 
   /// Picked date + time (end of day when no time is chosen; tomorrow when
   /// nothing is chosen).
@@ -196,6 +222,7 @@ class _HomeworkTabState extends State<HomeworkTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final state = widget.state;
 
     final classOptions = state.classes
@@ -286,6 +313,7 @@ class _HomeworkTabState extends State<HomeworkTab> {
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: AppFormField(
@@ -316,10 +344,12 @@ class _HomeworkTabState extends State<HomeworkTab> {
               const SizedBox(height: AppSpacing.md),
               AppFormField(
                 label: 'Maximum marks',
-                hint: 'Total score for this assignment (0-100).',
+                hint: 'Total score for this assignment (1-100).',
+                error: _maxMarksError,
                 required: true,
                 child: AppTextField(
                   controller: _maxMarks,
+                  onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
@@ -369,6 +399,9 @@ class _HomeworkTabState extends State<HomeworkTab> {
                               ..addAll(_studentsForClass.map((s) => s.id));
                           }
                         }),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.brand.primary,
+                  ),
                   icon: const Icon(Icons.select_all_rounded, size: 14),
                   label: Text(
                     _selectedStudents.length == _studentsForClass.length &&
@@ -405,9 +438,11 @@ class _HomeworkTabState extends State<HomeworkTab> {
                         ),
                       ),
                     if (_studentsForClass.isEmpty)
-                      const AppEmptyState(
+                      AppEmptyState(
                         icon: Icons.person_off_outlined,
-                        title: 'Pick a class first',
+                        title: _classId == null
+                            ? 'Pick a class first'
+                            : 'No students in this class',
                         compact: true,
                       ),
                   ],
@@ -419,6 +454,9 @@ class _HomeworkTabState extends State<HomeworkTab> {
                 icon: Icons.rocket_launch_rounded,
                 isLoading: _creating,
                 onPressed: _canSubmit && !_uploading ? _assign : null,
+              ),
+              AppFormHint(
+                _uploading ? 'Wait for your files to upload.' : _missing,
               ),
             ],
           ),

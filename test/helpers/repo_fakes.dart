@@ -4,6 +4,7 @@ import 'package:skoolzstar/data/models/feedback_model.dart';
 import 'package:skoolzstar/data/models/homework_model.dart';
 import 'package:skoolzstar/data/models/institute_model.dart';
 import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/models/missing_feedback.dart';
 import 'package:skoolzstar/data/models/session_model.dart';
 import 'package:skoolzstar/data/models/student_model.dart';
 import 'package:skoolzstar/data/models/subject_model.dart';
@@ -15,6 +16,7 @@ import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart
 import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolzstar/data/repositories/homework_repository.dart';
 import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/missing_feedback_repository.dart';
 import 'package:skoolzstar/data/repositories/notifications_repository.dart';
 import 'package:skoolzstar/data/repositories/session_repository.dart';
 import 'package:skoolzstar/data/repositories/subject_repository.dart';
@@ -289,3 +291,62 @@ class FakeFeedbackRepo implements FeedbackRepository {
   Future<AssignmentReview> saveReview(AssignmentReview review) =>
       throw UnimplementedError();
 }
+
+/// Serves [items] in pages like the server; a sent row leaves the list.
+class FakeMissingFeedbackRepo implements MissingFeedbackRepository {
+  FakeMissingFeedbackRepo([List<MissingFeedback>? items]) : items = items ?? [];
+
+  List<MissingFeedback> items;
+  Object? listError;
+  Object? sendError;
+  final List<({DayRange range, String search, int page})> calls = [];
+  final List<({String key, String message, bool isPositive})> sent = [];
+
+  @override
+  Future<MissingFeedbackPage> getPage({
+    required DayRange range,
+    String search = '',
+    int page = 1,
+    int pageSize = 25,
+  }) async {
+    calls.add((range: range, search: search, page: page));
+    if (listError case final Exception e) throw e;
+    final all = items
+        .where(
+          (i) => i.studentName.toLowerCase().contains(search.toLowerCase()),
+        )
+        .toList();
+    return MissingFeedbackPage(
+      items: all.skip((page - 1) * pageSize).take(pageSize).toList(),
+      totalCount: all.length,
+      hasNextPage: all.length > page * pageSize,
+    );
+  }
+
+  @override
+  Future<void> send(
+    MissingFeedback item, {
+    required String message,
+    required bool isPositive,
+  }) async {
+    if (sendError case final Exception e) throw e;
+    sent.add((key: item.key, message: message, isPositive: isPositive));
+    items = items.where((i) => i.key != item.key).toList();
+  }
+}
+
+MissingFeedback missingRow(
+  int studentId, {
+  int occurrenceId = 1201,
+  String? name,
+}) => MissingFeedback(
+  occurrenceId: occurrenceId,
+  studentId: studentId,
+  studentName: name ?? 'Student $studentId',
+  sessionDate: DateTime(2026, 12, 28),
+  startTime: '15:22',
+  endTime: '20:22',
+  sessionLabel: 'Computer',
+  daysPassed: 1,
+  hoursPassed: 19,
+);

@@ -19,6 +19,8 @@ Future<void> showAssignmentDetail(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    // Over the tab bar, which otherwise hides the end of the sheet.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: AppColors.surface,

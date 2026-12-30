@@ -105,6 +105,29 @@ void main() {
       );
     });
 
+    test('reads errors sent as a list', () async {
+      final api = _client(
+        MockClient(
+          (_) async => _json({
+            'errors': [
+              {'code': 'PasswordTooShort', 'description': 'Too short.'},
+              'Something else.',
+            ],
+          }, 400),
+        ),
+      );
+      await expectLater(
+        api.get('/x'),
+        throwsA(
+          isA<ValidationException>()
+              .having((e) => e.message, 'message', 'Too short.')
+              .having((e) => e.fieldErrors['PasswordTooShort'], 'field', [
+                'Too short.',
+              ]),
+        ),
+      );
+    });
+
     test('maps status codes to typed exceptions', () async {
       Future<Object?> call(int status) =>
           _client(MockClient((_) async => http.Response('', status))).get('/x');

@@ -49,7 +49,12 @@ class UnauthorizedException extends ApiException {
 class ForbiddenException extends ApiException {
   const ForbiddenException([
     super.message = 'You do not have permission to do that.',
+    this.code,
   ]) : super(statusCode: 403);
+
+  /// Machine-readable reason, e.g. `EMAIL_NOT_VERIFIED`, when the server
+  /// sends one.
+  final String? code;
 }
 
 class NotFoundException extends ApiException {

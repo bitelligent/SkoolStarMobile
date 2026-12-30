@@ -97,7 +97,7 @@ class _NewFeedbackBodyState extends State<_NewFeedbackBody> {
     super.dispose();
   }
 
-  bool get _canSend => _message.text.trim().length >= _min;
+  String? get _problem => feedbackProblem(_message.text, minLength: _min);
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +140,7 @@ class _NewFeedbackBodyState extends State<_NewFeedbackBody> {
           PrimaryButton(
             label: 'Send feedback',
             icon: Icons.send_rounded,
-            onPressed: _canSend
+            onPressed: _problem == null
                 ? () {
                     context.dismissKeyboard();
                     widget.onSubmit(
@@ -153,6 +153,7 @@ class _NewFeedbackBodyState extends State<_NewFeedbackBody> {
                   }
                 : null,
           ),
+          AppFormHint(_problem),
           const SizedBox(height: 2),
           Center(
             child: Text(

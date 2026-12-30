@@ -53,6 +53,19 @@ void main() {
       ]) {
         expect(AppNotification.fromJson(json)!.type, NotificationType.leave);
       }
+      for (final json in [
+        {..._chat, 'type': 'feedback-reminder'},
+        {
+          ..._chat,
+          'type': 'General',
+          'referenceType': 'ClassScheduleOccurrence',
+        },
+      ]) {
+        expect(
+          AppNotification.fromJson(json)!.type,
+          NotificationType.feedbackReminder,
+        );
+      }
       expect(
         AppNotification.fromJson({..._chat, 'type': 'CHAT'})!.type,
         NotificationType.chat,

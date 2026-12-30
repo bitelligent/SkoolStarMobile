@@ -105,38 +105,71 @@ void main() {
       String current = '',
       String next = '',
       String confirm = '',
-      bool saving = false,
     }) => ProfileLoaded(
       user: user,
       firstNameDraft: first,
+      lastNameDraft: 'B',
       changePasswordEnabled: password,
       currentPasswordDraft: current,
       newPasswordDraft: next,
       confirmPasswordDraft: confirm,
-      isSaving: saving,
     );
 
-    test('needs a first name', () {
-      expect(loaded().canSave, isTrue);
-      expect(loaded(first: '  ').canSave, isFalse);
+    String? error(ProfileLoaded s, ProfileField f) =>
+        s.copyWith(submitted: true).errorOf(f);
+
+    test('needs both names', () {
+      expect(loaded().isValid, isTrue);
+      expect(
+        error(loaded(first: '  '), ProfileField.firstName),
+        'Enter your first name.',
+      );
+      // Nothing is flagged before Save is tapped.
+      expect(loaded(first: '').errorOf(ProfileField.firstName), isNull);
     });
 
-    test('password change needs all fields, matching', () {
-      expect(loaded(password: true).canSave, isFalse);
+    test('says what is wrong with each password', () {
+      final empty = loaded(password: true);
       expect(
-        loaded(password: true, current: 'a', next: 'b', confirm: 'c').canSave,
-        isFalse,
+        error(empty, ProfileField.currentPassword),
+        'Enter your current password.',
+      );
+      expect(error(empty, ProfileField.newPassword), 'Enter a new password.');
+      expect(
+        error(empty, ProfileField.confirmPassword),
+        'Enter the new password again.',
+      );
+      final bad = loaded(
+        password: true,
+        current: 'oldpass1',
+        next: 'abc',
+        confirm: 'abd',
       );
       expect(
-        loaded(password: true, current: 'a', next: 'b', confirm: 'b').canSave,
+        error(bad, ProfileField.newPassword),
+        'Use at least 6 characters.',
+      );
+      expect(
+        error(bad, ProfileField.confirmPassword),
+        'This does not match the new password.',
+      );
+      expect(
+        error(
+          loaded(password: true, current: 'oldpass1', next: 'oldpass1'),
+          ProfileField.newPassword,
+        ),
+        'Choose a password different from your current one.',
+      );
+      expect(
+        loaded(
+          password: true,
+          current: 'oldpass1',
+          next: 'newpass1',
+          confirm: 'newpass1',
+        ).isValid,
         isTrue,
       );
     });
-
-    test(
-      'not while saving',
-      () => expect(loaded(saving: true).canSave, isFalse),
-    );
   });
 
   testWidgets('live banner uses the brand gradient, not the secondary colour', (

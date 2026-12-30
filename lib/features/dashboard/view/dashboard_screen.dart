@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +18,7 @@ import 'package:skoolzstar/core/widgets/main_top_bar.dart';
 import 'package:skoolzstar/data/models/session_model.dart';
 import 'package:skoolzstar/data/repositories/class_repository.dart';
 import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/missing_feedback_repository.dart';
 import 'package:skoolzstar/data/repositories/session_repository.dart';
 import 'package:skoolzstar/data/repositories/subject_repository.dart';
 import 'package:skoolzstar/data/repositories/user_repository.dart';
@@ -28,20 +31,31 @@ import 'package:skoolzstar/features/dashboard/widgets/filter_chip_row.dart';
 import 'package:skoolzstar/features/dashboard/widgets/live_now_banner.dart';
 import 'package:skoolzstar/features/dashboard/widgets/month_calendar.dart';
 import 'package:skoolzstar/features/dashboard/widgets/session_card.dart';
+import 'package:skoolzstar/features/missing_feedback/cubit/missing_feedback_count_cubit.dart';
+import 'package:skoolzstar/features/missing_feedback/widgets/missing_feedback_card.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => DashboardCubit(
-        instituteRepository: context.read<InstituteRepository>(),
-        userRepository: context.read<UserRepository>(),
-        sessionRepository: context.read<SessionRepository>(),
-        classRepository: context.read<ClassRepository>(),
-        subjectRepository: context.read<SubjectRepository>(),
-      )..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => DashboardCubit(
+            instituteRepository: context.read<InstituteRepository>(),
+            userRepository: context.read<UserRepository>(),
+            sessionRepository: context.read<SessionRepository>(),
+            classRepository: context.read<ClassRepository>(),
+            subjectRepository: context.read<SubjectRepository>(),
+          )..load(),
+        ),
+        BlocProvider(
+          create: (context) => MissingFeedbackCountCubit(
+            context.read<MissingFeedbackRepository>(),
+          )..load(),
+        ),
+      ],
       child: const _DashboardView(),
     );
   }
@@ -122,10 +136,23 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  void _openSession(String id) => context.pushNamed(
-    AppRoutes.sessionDetail,
-    pathParameters: {'id': id},
-  );
+  // Feedback can be sent on both screens, so recount on the way back.
+  Future<void> _openSession(String id) async {
+    await context.pushNamed(
+      AppRoutes.sessionDetail,
+      pathParameters: {'id': id},
+    );
+    _recountMissing();
+  }
+
+  Future<void> _openMissingFeedback() async {
+    await context.pushNamed(AppRoutes.missingFeedback);
+    _recountMissing();
+  }
+
+  void _recountMissing() {
+    if (mounted) unawaited(context.read<MissingFeedbackCountCubit>().load());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +164,7 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
     return RefreshIndicator(
       color: context.brand.primary,
       onRefresh: () async {
+        _recountMissing();
         final error = await cubit.refresh();
         if (error != null && context.mounted) {
           ScaffoldMessenger.of(context)
@@ -198,6 +226,22 @@ class _LoadedState extends State<_Loaded> with SingleTickerProviderStateMixin {
                 ),
               ],
             ),
+          ),
+          BlocBuilder<MissingFeedbackCountCubit, int>(
+            builder: (context, count) => count == 0
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                    child: MissingFeedbackCard(
+                      count: count,
+                      onTap: _openMissingFeedback,
+                    ),
+                  ),
           ),
           const SizedBox(height: AppSpacing.lg),
           Padding(
@@ -338,11 +382,13 @@ class _AgendaList extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  entry.key,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    entry.key,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

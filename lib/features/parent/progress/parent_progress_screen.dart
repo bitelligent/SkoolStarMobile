@@ -339,10 +339,10 @@ class _AttentionSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     report.pending > 0
-                        ? 'All on track. ${report.pending} '
+                        ? 'Nothing new needs your attention. ${report.pending} '
                               'homework ${report.pending == 1 ? 'task is' : 'tasks are'} '
                               'still open.'
-                        : 'All on track. Nothing needs your attention.',
+                        : 'Nothing new needs your attention.',
                     style: AppTextStyles.titleSmall,
                   ),
                 ),
@@ -428,6 +428,7 @@ class _AttentionRow extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             if (isFeedback)
               Text(
                 'Reply',

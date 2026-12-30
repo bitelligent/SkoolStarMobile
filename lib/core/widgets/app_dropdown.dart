@@ -144,7 +144,9 @@ class AppDateField extends StatelessWidget {
               child: Text(
                 value == null
                     ? hint
-                    : DateFormat('EEE, d MMM y').format(value!),
+                    : DateFormat('d MMM y').format(value!),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: value == null
                       ? AppColors.textTertiary

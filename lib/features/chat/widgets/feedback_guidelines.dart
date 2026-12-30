@@ -21,6 +21,17 @@ String? addGuideline(String message, String title, {int? maxLength}) {
   return maxLength != null && next.length > maxLength ? null : next;
 }
 
+/// What [message] still needs before it can be sent, or `null` when it is
+/// ready. Guideline headings with nothing written under them are not feedback.
+String? feedbackProblem(String message, {int minLength = 1}) {
+  if (message.trim().length < minLength) return 'Write a message to send.';
+  final onlyHeadings = message
+      .split('\n')
+      .map((line) => line.trim())
+      .every((line) => line.isEmpty || line.endsWith(':'));
+  return onlyHeadings ? 'Write something after the headings to send.' : null;
+}
+
 /// The points the institute wants every subject feedback to cover, as one
 /// slim row of chips above the message field. Tapping a chip starts a line for
 /// it in [controller]; a chip shows a tick once the message has that line.

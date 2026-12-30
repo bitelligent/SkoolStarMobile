@@ -7,12 +7,17 @@ enum NotificationType {
   feedback,
   leave,
 
+  /// "Feedback reminder": a class session ended and awaits its feedback.
+  feedbackReminder,
+
   /// A kind this app version does not know; shown generically.
   other;
 
   static NotificationType parse(String? raw) => switch (raw?.toLowerCase()) {
     'chat' => NotificationType.chat,
     'feedback' => NotificationType.feedback,
+    'feedback-reminder' ||
+    'classscheduleoccurrence' => NotificationType.feedbackReminder,
     final t? when t.contains('leave') => NotificationType.leave,
     _ => NotificationType.other,
   };
@@ -60,10 +65,10 @@ class AppNotification extends Equatable {
   final String body;
   final NotificationType type;
 
-  /// `ChatThread` / `TeacherObservation`.
+  /// `ChatThread` / `TeacherObservation` / `ClassScheduleOccurrence`.
   final String? referenceType;
 
-  /// Id of the related entity (thread id, feedback id).
+  /// Id of the related entity (thread id, feedback id, session id).
   final String? referenceId;
   final bool isRead;
   final DateTime createdAt;

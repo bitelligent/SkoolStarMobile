@@ -236,9 +236,14 @@ void main() {
       );
       expect(send().onPressed, isNull);
 
+      // A heading alone is not feedback.
       await tester.tap(find.text('Effort'));
       await tester.pump();
-      expect(send().onPressed, isNotNull);
+      expect(send().onPressed, isNull);
+      expect(
+        find.text('Write something after the headings to send.'),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.byType(TextField),
         'Effort: worked hard all lesson',
@@ -251,7 +256,7 @@ void main() {
   });
 
   group('Session feedback tab', () {
-    testWidgets('guidelines are offered and enable sending', (tester) async {
+    testWidgets('guidelines are offered but need words to send', (tester) async {
       tester.view
         ..physicalSize = const Size(800, 3000)
         ..devicePixelRatio = 1;
@@ -280,8 +285,14 @@ void main() {
       );
       expect(send().onPressed, isNull);
 
-      // A guideline alone makes the message non-empty: Send must follow.
+      // A heading alone is not feedback; words after it are.
       await tester.tap(find.text('Understanding'));
+      await tester.pump();
+      expect(send().onPressed, isNull);
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Understanding: good',
+      );
       await tester.pump();
       expect(send().onPressed, isNotNull);
     });

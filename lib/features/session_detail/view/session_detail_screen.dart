@@ -7,6 +7,7 @@ import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/core/theme/system_ui.dart';
+import 'package:skoolzstar/core/utils/keyboard.dart';
 import 'package:skoolzstar/core/widgets/app_pill_tabs.dart';
 import 'package:skoolzstar/core/widgets/app_top_bar.dart';
 import 'package:skoolzstar/core/widgets/loading_view.dart';
@@ -24,9 +25,16 @@ import 'package:skoolzstar/features/session_detail/view/homework_tab.dart';
 import 'package:skoolzstar/features/session_detail/view/session_tab.dart';
 
 class SessionDetailScreen extends StatelessWidget {
-  const SessionDetailScreen({required this.sessionId, super.key});
+  const SessionDetailScreen({
+    required this.sessionId,
+    this.openFeedback = false,
+    super.key,
+  });
 
   final String sessionId;
+
+  /// Starts on the Feedback tab (a tapped feedback reminder).
+  final bool openFeedback;
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +48,18 @@ class SessionDetailScreen extends StatelessWidget {
         homeworkRepository: context.read<HomeworkRepository>(),
         feedbackRepository: context.read<FeedbackRepository>(),
       )..load(),
-      child: const _SessionDetailView(),
+      child: _SessionDetailView(initialTab: openFeedback ? _feedbackTab : 0),
     );
   }
 }
 
+/// Position of the Feedback tab.
+const int _feedbackTab = 3;
+
 class _SessionDetailView extends StatefulWidget {
-  const _SessionDetailView();
+  const _SessionDetailView({required this.initialTab});
+
+  final int initialTab;
 
   @override
   State<_SessionDetailView> createState() => _SessionDetailViewState();
@@ -54,7 +67,20 @@ class _SessionDetailView extends StatefulWidget {
 
 class _SessionDetailViewState extends State<_SessionDetailView>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 4, vsync: this);
+  late final TabController _tabs = TabController(
+    length: 4,
+    initialIndex: widget.initialTab,
+    vsync: this,
+  )..addListener(_onTabChanged);
+  late int _tabIndex = widget.initialTab;
+
+  /// The controller also notifies when its slide ends; closing the keyboard
+  /// then would take it from a field that was just tapped.
+  void _onTabChanged() {
+    if (_tabs.index == _tabIndex) return;
+    _tabIndex = _tabs.index;
+    context.dismissKeyboard();
+  }
 
   @override
   void dispose() {
@@ -88,12 +114,12 @@ class _SessionDetailViewState extends State<_SessionDetailView>
                     children: [
                       SessionTab(
                         state: state,
-                        onJumpToFeedback: () => _tabs.animateTo(3),
+                        onJumpToFeedback: () => _tabs.animateTo(_feedbackTab),
                         onJumpToAttendance: () => _tabs.animateTo(1),
                       ),
                       AttendanceTab(state: state),
                       HomeworkTab(state: state),
-                      FeedbackTab(state: state),
+                      FeedbackTab(state: state, tabs: _tabs),
                     ],
                   ),
                 ),
@@ -121,6 +147,7 @@ class _SessionHeader extends StatelessWidget {
     final subjects = state.subjects
         .where((s) => session.subjectIds.contains(s.id))
         .map((s) => s.name)
+        .toSet() // the same subject can exist once per class
         .toList();
     final when = [
       DateFormat('EEEE d MMM').format(session.date),

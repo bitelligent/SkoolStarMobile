@@ -283,6 +283,7 @@ class ApiClient {
       case 403:
         return ForbiddenException(
           problem.message ?? 'You do not have permission to do that.',
+          problem.code,
         );
       case 404:
         return NotFoundException(problem.message ?? 'Not found.');
@@ -309,9 +310,16 @@ class ApiClient {
 
 /// Parses ASP.NET Core `ProblemDetails` / `ValidationProblemDetails`.
 class _ProblemDetails {
-  const _ProblemDetails({this.message, this.fieldErrors = const {}});
+  const _ProblemDetails({
+    this.message,
+    this.code,
+    this.fieldErrors = const {},
+  });
 
   final String? message;
+
+  /// Reason constant such as `CLIENT_INACTIVE`, whichever field holds it.
+  final String? code;
   final Map<String, List<String>> fieldErrors;
 
   factory _ProblemDetails.tryParse(String text) {
@@ -328,6 +336,14 @@ class _ProblemDetails {
         rawErrors.forEach((key, value) {
           if (value is List) errors[key] = value.map((e) => '$e').toList();
         });
+      } else if (rawErrors is List) {
+        // Plain texts, or ASP.NET Identity's `{code, description}`.
+        for (final e in rawErrors) {
+          final text = _asString(e is Map ? e['description'] : e);
+          if (text == null) continue;
+          final key = e is Map ? '${e['code'] ?? ''}' : '';
+          errors.putIfAbsent(key, () => []).add(text);
+        }
       }
 
       final firstFieldError = errors.values.firstOrNull?.firstOrNull;
@@ -337,11 +353,29 @@ class _ProblemDetails {
           _asString(json['message']) ??
           _asString(json['title']);
 
-      return _ProblemDetails(message: message, fieldErrors: errors);
+      final code = [
+        for (final key in _codeKeys) _asString(json[key]),
+      ].nonNulls.where(_codePattern.hasMatch).firstOrNull;
+
+      return _ProblemDetails(
+        message: message,
+        code: code,
+        fieldErrors: errors,
+      );
     } on FormatException {
       return const _ProblemDetails();
     }
   }
+
+  static const _codeKeys = [
+    'code',
+    'errorCode',
+    'error',
+    'message',
+    'detail',
+    'title',
+  ];
+  static final _codePattern = RegExp(r'^[A-Z]+(_[A-Z]+)+$');
 
   static String? _asString(Object? value) =>
       value is String && value.isNotEmpty ? value : null;

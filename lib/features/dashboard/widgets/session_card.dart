@@ -36,6 +36,7 @@ class SessionCard extends StatelessWidget {
     final subjectNames = subjects
         .where((s) => session.subjectIds.contains(s.id))
         .map((s) => s.name)
+        .toSet() // the same subject can exist once per class
         .toList();
     final classNames = classes
         .where((c) => session.classIds.contains(c.id))

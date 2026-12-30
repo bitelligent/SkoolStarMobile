@@ -174,6 +174,9 @@ FeedbackTopic? feedbackTopicFromJson(
   );
 }
 
+/// Subject of a feedback the teacher sent without picking one.
+const generalFeedbackSubject = 'General feedback';
+
 /// Title of a feedback that has no subject (what the server falls back to).
 String defaultFeedbackSubject({required bool positive}) =>
     positive ? 'Positive feedback' : 'Note';

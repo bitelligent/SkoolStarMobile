@@ -90,6 +90,22 @@ void main() {
     expect(cubit.visibleThreads(), isEmpty);
   });
 
+  test('search finds a chat by the student it is about', () async {
+    await boot();
+    repo.threads = [
+      ChatThread(
+        id: 'fb_2',
+        name: 'Muhammad Amir',
+        role: 'Parent · Jannat Shahzadi',
+        category: ChatCategory.feedback,
+        lastMessageAt: DateTime(2026, 10, 1),
+      ),
+    ];
+    await cubit.refresh();
+    cubit.setQuery('jannat');
+    expect(cubit.visibleThreads().map((t) => t.id), ['fb_2']);
+  });
+
   test('initial load failure shows an error', () async {
     repo = _ListRepo()..fail = true;
     cubit = ChatCubit(repo);

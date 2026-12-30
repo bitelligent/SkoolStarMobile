@@ -57,6 +57,68 @@ void main() {
     },
   );
 
+  test('email code: requests it, then stores the session', () async {
+    final sent = <http.Request>[];
+    final repo = build(
+      MockClient((r) async {
+        sent.add(r);
+        return r.url.path.endsWith('request-login-code')
+            ? _json({'message': 'If an account exists...'})
+            : _json(fx.loginResponse);
+      }),
+    );
+
+    await repo.requestLoginCode(' a@b.com ');
+    expect(repo.isSignedIn, isFalse);
+    await repo.loginWithCode(email: 'a@b.com', code: '012345');
+
+    expect(sent.map((r) => r.url.path), [
+      '/api/Auth/request-login-code',
+      '/api/Auth/login-with-code',
+    ]);
+    expect(jsonDecode(sent[0].body), {'email': 'a@b.com'});
+    expect(jsonDecode(sent[1].body), {'email': 'a@b.com', 'code': '012345'});
+    expect(sent.any((r) => r.headers.containsKey('Authorization')), isFalse);
+    expect(tokens.accessToken, 'at');
+    expect(repo.currentContext?.staffId, 3);
+  });
+
+  test('email code with several roles leaves the role to choose', () async {
+    final repo = build(
+      MockClient(
+        (_) async => _json({
+          ...fx.loginResponse,
+          'requiresContextSelection': true,
+          'activeContextKey': null,
+          'availableContexts': [
+            fx.teacherContext,
+            {...fx.teacherContext, 'contextKey': 'Parent:8', 'role': 'Parent'},
+          ],
+        }),
+      ),
+    );
+    await repo.loginWithCode(email: 'a@b.com', code: '123456');
+    expect(repo.session.value.needsRoleSelection, isTrue);
+  });
+
+  for (final field in ['code', 'error', 'message']) {
+    test('403 reason is read from "$field"', () async {
+      final repo = build(
+        MockClient((_) async => _json({field: 'EMAIL_NOT_VERIFIED'}, 403)),
+      );
+      await expectLater(
+        repo.requestLoginCode('a@b.com'),
+        throwsA(
+          isA<ForbiddenException>().having(
+            (e) => e.code,
+            'code',
+            'EMAIL_NOT_VERIFIED',
+          ),
+        ),
+      );
+    });
+  }
+
   group('roles', () {
     final parentContext = {
       ...fx.teacherContext,

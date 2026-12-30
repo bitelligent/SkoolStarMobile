@@ -50,6 +50,18 @@ abstract interface class AuthRepository {
     required String password,
     String? contextKey,
   });
+
+  /// Emails a 6-digit sign-in code. Completes normally even when no account
+  /// exists for [email]; the server never reveals that.
+  ///
+  /// Throws [ApiException] on failure.
+  Future<void> requestLoginCode(String email);
+
+  /// Signs in with an emailed [code]; same outcome as [login].
+  Future<LoginResponse> loginWithCode({
+    required String email,
+    required String code,
+  });
 }
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -228,6 +240,31 @@ class AuthRepositoryImpl implements AuthRepository {
       ).toJson(),
       authenticated: false,
     );
+    return _startSession(json);
+  }
+
+  @override
+  Future<void> requestLoginCode(String email) => _api.post(
+    ApiEndpoints.requestLoginCode,
+    body: {'email': email.trim()},
+    authenticated: false,
+  );
+
+  @override
+  Future<LoginResponse> loginWithCode({
+    required String email,
+    required String code,
+  }) async {
+    final json = await _api.post(
+      ApiEndpoints.loginWithCode,
+      body: {'email': email.trim(), 'code': code.trim()},
+      authenticated: false,
+    );
+    return _startSession(json);
+  }
+
+  /// Stores the session returned by either login method.
+  Future<LoginResponse> _startSession(Object? json) async {
     final response = _parse(json);
 
     final token = response.accessToken;

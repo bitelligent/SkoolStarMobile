@@ -38,6 +38,10 @@ abstract class HandInState with _$HandInState {
     /// Uploading or submitting: nothing may change meanwhile.
     @Default(false) bool busy,
 
+    /// A picker is open, or the phone is still preparing what was chosen
+    /// (photos can take several seconds). Handing in now would leave it out.
+    @Default(false) bool picking,
+
     /// Something the guardian should read, e.g. why a file was refused.
     String? error,
 
@@ -108,7 +112,7 @@ class HandInCubit extends SafeCubit<HandInState> {
   });
 
   Future<void> _pick(Future<List<PickedAttachment>> Function() choose) async {
-    if (state.busy) return;
+    if (state.busy || state.picking) return;
     if (!state.canAddFile) {
       emit(
         state.copyWith(
@@ -117,12 +121,15 @@ class HandInCubit extends SafeCubit<HandInState> {
       );
       return;
     }
+    emit(state.copyWith(picking: true));
     try {
       add(await choose());
     } on AttachmentPickException catch (e) {
       emit(state.copyWith(error: e.message));
     } on Object catch (e, st) {
       emit(state.copyWith(error: errorMessage(e, st)));
+    } finally {
+      emit(state.copyWith(picking: false));
     }
   }
 
@@ -199,7 +206,7 @@ class HandInCubit extends SafeCubit<HandInState> {
   /// Uploads the files, then submits once. If anything fails nothing is
   /// handed in; files already stored are reused on the next attempt.
   Future<void> submit() async {
-    if (state.busy || state.done) return;
+    if (state.busy || state.picking || state.done) return;
     emit(state.copyWith(busy: true, error: null));
 
     for (final file in state.files) {

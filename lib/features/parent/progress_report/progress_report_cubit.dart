@@ -63,7 +63,7 @@ extension ProgressReportReadyX on ProgressReportReady {
     return p == null ? null : _reportFor(p);
   }
 
-  ReportRange? get range => activePeriod?.rangeOn(asOf);
+  ReportRange? get range => report?.range ?? activePeriod?.rangeOn(asOf);
 
   bool get canDownload => report != null && !downloading;
 }
@@ -173,7 +173,7 @@ class ProgressReportCubit extends SafeCubit<ProgressReportState> {
         childId: childId,
         subjectId: subject!.id,
         period: period!,
-        range: period.rangeOn(s.asOf),
+        range: s.range!,
       );
       if (!isClosed) {
         emit((state as ProgressReportReady).copyWith(downloading: false));

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:skoolzstar/core/speech/dictation_controller.dart';
 import 'package:skoolzstar/core/speech/dictation_scope.dart';
@@ -36,6 +38,7 @@ class _FeedbackComposerState extends State<FeedbackComposer> {
   final _controller = TextEditingController();
   final _focus = FocusNode();
   bool _canSend = false;
+  Timer? _revealTimer;
 
   DictationController? _dictation;
 
@@ -66,6 +69,7 @@ class _FeedbackComposerState extends State<FeedbackComposer> {
 
   @override
   void dispose() {
+    _revealTimer?.cancel();
     _dictation
       ?..removeListener(_onDictationChanged)
       ..dispose();
@@ -88,7 +92,23 @@ class _FeedbackComposerState extends State<FeedbackComposer> {
     if (ok) {
       _controller.clear();
       _focus.requestFocus();
+      _revealAfterSend();
     }
+  }
+
+  /// The sent bubble pushes this field down, behind the keyboard. Scrolls it
+  /// back into view once the card has finished growing.
+  void _revealAfterSend() {
+    _revealTimer?.cancel();
+    _revealTimer = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted || !_focus.hasFocus) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
 
   @override

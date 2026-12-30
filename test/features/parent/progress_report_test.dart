@@ -28,11 +28,12 @@ ProgressReport _report(
   String well = 'Emma engaged well.',
   List<String> support = const ['Read a paragraph aloud.'],
   List<String> priorities = const [],
+  String periodLabel = 'Weekly: 16 Nov 2026 – 22 Nov 2026',
 }) => ProgressReport(
   subjectId: s.id,
   subjectName: s.name,
   title: title,
-  periodLabel: 'Weekly: 16 Nov 2026 – 22 Nov 2026',
+  periodLabel: periodLabel,
   feedbackCount: 2,
   assignmentCount: 1,
   whatWentWell: well,
@@ -249,6 +250,14 @@ void main() {
     );
 
     test('download fetches the shown report\'s PDF', () async {
+      repo.saved = {
+        ReportPeriod.monthly: [
+          _report(
+            _english,
+            periodLabel: 'Monthly: 01 Nov 2026 – 30 Nov 2026',
+          ),
+        ],
+      };
       final c = await loaded(initial: _english);
       c.selectPeriod(ReportPeriod.monthly);
       final pdf = await c.download();
@@ -259,6 +268,44 @@ void main() {
       expect(call.range.apiStart, '2026-11-01');
       expect(ready(c).downloading, isFalse);
       expect(ready(c).failure, isNull);
+    });
+
+    test('download asks for the dates of the report on screen', () async {
+      // Today is in November, the latest saved report is October's.
+      repo.saved = {
+        ReportPeriod.monthly: [
+          ProgressReport(
+            subjectId: _english.id,
+            subjectName: _english.name,
+            periodLabel: 'Monthly: 01 Oct 2026 – 31 Oct 2026',
+            whatWentWell: 'Good.',
+          ),
+        ],
+      };
+      final c = await loaded(initial: _english);
+      await c.download();
+      final range = repo.pdfCalls.single.range;
+      expect(range.apiStart, '2026-10-01');
+      expect(range.apiEnd, '2026-10-31');
+    });
+
+    test('a label without two dates gives no range', () {
+      for (final label in [
+        '',
+        'Monthly',
+        'Weekly: 23 Nov 2026',
+        '1 Foo 2026 – 2 Foo 2026',
+      ]) {
+        expect(
+          ProgressReport(
+            subjectId: '1',
+            subjectName: 'x',
+            periodLabel: label,
+          ).range,
+          isNull,
+          reason: label,
+        );
+      }
     });
 
     test(

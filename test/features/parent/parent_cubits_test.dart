@@ -471,7 +471,7 @@ void main() {
       });
     });
 
-    group('upcoming sessions (Up Coming)', () {
+    group('upcoming sessions (Upcoming)', () {
       Session at(String id, DateTime d, String start, String end) =>
           _session(id, d).copyWith(startTime: start, endTime: end);
 

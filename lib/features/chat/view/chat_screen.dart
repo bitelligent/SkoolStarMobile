@@ -190,6 +190,8 @@ class _Loaded extends StatelessWidget {
                   color: context.brand.primary,
                   onRefresh: context.read<ChatCubit>().load,
                   child: ListView.separated(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.lg,
                       0,

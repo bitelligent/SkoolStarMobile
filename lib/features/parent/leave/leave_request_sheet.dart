@@ -110,6 +110,7 @@ class _LeaveFormState extends State<_LeaveForm> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: AppFormField(
@@ -164,6 +165,11 @@ class _LeaveFormState extends State<_LeaveForm> {
             icon: Icons.send_rounded,
             isLoading: _submitting,
             onPressed: _canSubmit ? _submit : null,
+          ),
+          AppFormHint(
+            _reason.text.trim().isEmpty
+                ? 'Enter a reason to send the request.'
+                : null,
           ),
           const SizedBox(height: 2),
           Center(

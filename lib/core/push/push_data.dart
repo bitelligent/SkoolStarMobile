@@ -27,10 +27,11 @@ class PushData extends Equatable {
   /// Id for `POST /api/Notifications/{id}/read`, when the push carries one.
   final String? notificationId;
 
-  /// `chat` | `feedback` | `leave` (anything else opens the list).
+  /// `chat` | `feedback` | `leave` | `feedback-reminder` (anything else opens the list).
   final String? type;
 
-  /// `ChatThread` | `TeacherObservation` | `LeaveApplication`.
+  /// `ChatThread` | `TeacherObservation` | `LeaveApplication` |
+  /// `ClassScheduleOccurrence`.
   final String? referenceType;
 
   /// Id of the thread / observation / leave application.
@@ -45,6 +46,7 @@ class PushData extends Equatable {
       'chatthread' => NotificationType.chat,
       'teacherobservation' => NotificationType.feedback,
       'leaveapplication' => NotificationType.leave,
+      'classscheduleoccurrence' => NotificationType.feedbackReminder,
       _ => NotificationType.other,
     };
   }

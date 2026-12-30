@@ -105,10 +105,20 @@ class _HomeworkDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final className = state.classes
-        .where((c) => c.id == homework.classId)
-        .map((c) => c.name)
-        .firstOrNull;
+    // The server returns a session's homework under every class of that
+    // session, so the assigned students tell which class it is really for.
+    final assignedClassIds = {
+      for (final s in state.students)
+        if (homework.assignedStudentIds.contains(s.id)) s.classGroupId,
+    };
+    final className =
+        (state.classes
+                    .where((c) => assignedClassIds.contains(c.id))
+                    .firstOrNull ??
+                state.classes
+                    .where((c) => c.id == homework.classId)
+                    .firstOrNull)
+            ?.name;
     final subjectName = state.subjects
         .where((s) => s.id == homework.subjectId)
         .map((s) => s.name)
@@ -187,7 +197,10 @@ class _HomeworkDetail extends StatelessWidget {
           child: Text(
             homework.description.isEmpty
                 ? 'No description provided.'
-                : homework.description,
+                : homework.description.replaceAll(
+                    RegExp(r'\n\s*\n\s*\n'),
+                    '\n\n',
+                  ),
             style: AppTextStyles.bodyMedium.copyWith(
               color: homework.description.isEmpty
                   ? AppColors.textTertiary

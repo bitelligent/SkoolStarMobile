@@ -125,12 +125,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserModel user,  bool changePasswordEnabled,  bool isSaving,  String firstNameDraft,  String lastNameDraft,  String currentPasswordDraft,  String newPasswordDraft,  String confirmPasswordDraft,  String? errorMessage)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserModel user,  bool changePasswordEnabled,  bool isSaving,  String firstNameDraft,  String lastNameDraft,  String currentPasswordDraft,  String newPasswordDraft,  String confirmPasswordDraft,  bool submitted,  Map<ProfileField, String> serverErrors,  String? errorMessage)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ProfileInitial() when initial != null:
 return initial();case ProfileLoading() when loading != null:
 return loading();case ProfileLoaded() when loaded != null:
-return loaded(_that.user,_that.changePasswordEnabled,_that.isSaving,_that.firstNameDraft,_that.lastNameDraft,_that.currentPasswordDraft,_that.newPasswordDraft,_that.confirmPasswordDraft,_that.errorMessage);case ProfileError() when error != null:
+return loaded(_that.user,_that.changePasswordEnabled,_that.isSaving,_that.firstNameDraft,_that.lastNameDraft,_that.currentPasswordDraft,_that.newPasswordDraft,_that.confirmPasswordDraft,_that.submitted,_that.serverErrors,_that.errorMessage);case ProfileError() when error != null:
 return error(_that.message);case _:
   return orElse();
 
@@ -149,12 +149,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserModel user,  bool changePasswordEnabled,  bool isSaving,  String firstNameDraft,  String lastNameDraft,  String currentPasswordDraft,  String newPasswordDraft,  String confirmPasswordDraft,  String? errorMessage)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserModel user,  bool changePasswordEnabled,  bool isSaving,  String firstNameDraft,  String lastNameDraft,  String currentPasswordDraft,  String newPasswordDraft,  String confirmPasswordDraft,  bool submitted,  Map<ProfileField, String> serverErrors,  String? errorMessage)  loaded,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case ProfileInitial():
 return initial();case ProfileLoading():
 return loading();case ProfileLoaded():
-return loaded(_that.user,_that.changePasswordEnabled,_that.isSaving,_that.firstNameDraft,_that.lastNameDraft,_that.currentPasswordDraft,_that.newPasswordDraft,_that.confirmPasswordDraft,_that.errorMessage);case ProfileError():
+return loaded(_that.user,_that.changePasswordEnabled,_that.isSaving,_that.firstNameDraft,_that.lastNameDraft,_that.currentPasswordDraft,_that.newPasswordDraft,_that.confirmPasswordDraft,_that.submitted,_that.serverErrors,_that.errorMessage);case ProfileError():
 return error(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -169,12 +169,12 @@ return error(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserModel user,  bool changePasswordEnabled,  bool isSaving,  String firstNameDraft,  String lastNameDraft,  String currentPasswordDraft,  String newPasswordDraft,  String confirmPasswordDraft,  String? errorMessage)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserModel user,  bool changePasswordEnabled,  bool isSaving,  String firstNameDraft,  String lastNameDraft,  String currentPasswordDraft,  String newPasswordDraft,  String confirmPasswordDraft,  bool submitted,  Map<ProfileField, String> serverErrors,  String? errorMessage)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case ProfileInitial() when initial != null:
 return initial();case ProfileLoading() when loading != null:
 return loading();case ProfileLoaded() when loaded != null:
-return loaded(_that.user,_that.changePasswordEnabled,_that.isSaving,_that.firstNameDraft,_that.lastNameDraft,_that.currentPasswordDraft,_that.newPasswordDraft,_that.confirmPasswordDraft,_that.errorMessage);case ProfileError() when error != null:
+return loaded(_that.user,_that.changePasswordEnabled,_that.isSaving,_that.firstNameDraft,_that.lastNameDraft,_that.currentPasswordDraft,_that.newPasswordDraft,_that.confirmPasswordDraft,_that.submitted,_that.serverErrors,_that.errorMessage);case ProfileError() when error != null:
 return error(_that.message);case _:
   return null;
 
@@ -251,7 +251,7 @@ String toString() {
 
 
 class ProfileLoaded implements ProfileState {
-  const ProfileLoaded({required this.user, this.changePasswordEnabled = false, this.isSaving = false, this.firstNameDraft = '', this.lastNameDraft = '', this.currentPasswordDraft = '', this.newPasswordDraft = '', this.confirmPasswordDraft = '', this.errorMessage});
+  const ProfileLoaded({required this.user, this.changePasswordEnabled = false, this.isSaving = false, this.firstNameDraft = '', this.lastNameDraft = '', this.currentPasswordDraft = '', this.newPasswordDraft = '', this.confirmPasswordDraft = '', this.submitted = false, final  Map<ProfileField, String> serverErrors = const <ProfileField, String>{}, this.errorMessage}): _serverErrors = serverErrors;
   
 
  final  UserModel user;
@@ -262,6 +262,18 @@ class ProfileLoaded implements ProfileState {
 @JsonKey() final  String currentPasswordDraft;
 @JsonKey() final  String newPasswordDraft;
 @JsonKey() final  String confirmPasswordDraft;
+/// Save was tapped: problems are shown at their fields from now on.
+@JsonKey() final  bool submitted;
+/// What the server refused, until that field is changed.
+ final  Map<ProfileField, String> _serverErrors;
+/// What the server refused, until that field is changed.
+@JsonKey() Map<ProfileField, String> get serverErrors {
+  if (_serverErrors is EqualUnmodifiableMapView) return _serverErrors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_serverErrors);
+}
+
+/// A failure that belongs to no field (offline, …).
  final  String? errorMessage;
 
 /// Create a copy of ProfileState
@@ -274,16 +286,16 @@ $ProfileLoadedCopyWith<ProfileLoaded> get copyWith => _$ProfileLoadedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileLoaded&&(identical(other.user, user) || other.user == user)&&(identical(other.changePasswordEnabled, changePasswordEnabled) || other.changePasswordEnabled == changePasswordEnabled)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.firstNameDraft, firstNameDraft) || other.firstNameDraft == firstNameDraft)&&(identical(other.lastNameDraft, lastNameDraft) || other.lastNameDraft == lastNameDraft)&&(identical(other.currentPasswordDraft, currentPasswordDraft) || other.currentPasswordDraft == currentPasswordDraft)&&(identical(other.newPasswordDraft, newPasswordDraft) || other.newPasswordDraft == newPasswordDraft)&&(identical(other.confirmPasswordDraft, confirmPasswordDraft) || other.confirmPasswordDraft == confirmPasswordDraft)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileLoaded&&(identical(other.user, user) || other.user == user)&&(identical(other.changePasswordEnabled, changePasswordEnabled) || other.changePasswordEnabled == changePasswordEnabled)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.firstNameDraft, firstNameDraft) || other.firstNameDraft == firstNameDraft)&&(identical(other.lastNameDraft, lastNameDraft) || other.lastNameDraft == lastNameDraft)&&(identical(other.currentPasswordDraft, currentPasswordDraft) || other.currentPasswordDraft == currentPasswordDraft)&&(identical(other.newPasswordDraft, newPasswordDraft) || other.newPasswordDraft == newPasswordDraft)&&(identical(other.confirmPasswordDraft, confirmPasswordDraft) || other.confirmPasswordDraft == confirmPasswordDraft)&&(identical(other.submitted, submitted) || other.submitted == submitted)&&const DeepCollectionEquality().equals(other._serverErrors, _serverErrors)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,changePasswordEnabled,isSaving,firstNameDraft,lastNameDraft,currentPasswordDraft,newPasswordDraft,confirmPasswordDraft,errorMessage);
+int get hashCode => Object.hash(runtimeType,user,changePasswordEnabled,isSaving,firstNameDraft,lastNameDraft,currentPasswordDraft,newPasswordDraft,confirmPasswordDraft,submitted,const DeepCollectionEquality().hash(_serverErrors),errorMessage);
 
 @override
 String toString() {
-  return 'ProfileState.loaded(user: $user, changePasswordEnabled: $changePasswordEnabled, isSaving: $isSaving, firstNameDraft: $firstNameDraft, lastNameDraft: $lastNameDraft, currentPasswordDraft: $currentPasswordDraft, newPasswordDraft: $newPasswordDraft, confirmPasswordDraft: $confirmPasswordDraft, errorMessage: $errorMessage)';
+  return 'ProfileState.loaded(user: $user, changePasswordEnabled: $changePasswordEnabled, isSaving: $isSaving, firstNameDraft: $firstNameDraft, lastNameDraft: $lastNameDraft, currentPasswordDraft: $currentPasswordDraft, newPasswordDraft: $newPasswordDraft, confirmPasswordDraft: $confirmPasswordDraft, submitted: $submitted, serverErrors: $serverErrors, errorMessage: $errorMessage)';
 }
 
 
@@ -294,7 +306,7 @@ abstract mixin class $ProfileLoadedCopyWith<$Res> implements $ProfileStateCopyWi
   factory $ProfileLoadedCopyWith(ProfileLoaded value, $Res Function(ProfileLoaded) _then) = _$ProfileLoadedCopyWithImpl;
 @useResult
 $Res call({
- UserModel user, bool changePasswordEnabled, bool isSaving, String firstNameDraft, String lastNameDraft, String currentPasswordDraft, String newPasswordDraft, String confirmPasswordDraft, String? errorMessage
+ UserModel user, bool changePasswordEnabled, bool isSaving, String firstNameDraft, String lastNameDraft, String currentPasswordDraft, String newPasswordDraft, String confirmPasswordDraft, bool submitted, Map<ProfileField, String> serverErrors, String? errorMessage
 });
 
 
@@ -311,7 +323,7 @@ class _$ProfileLoadedCopyWithImpl<$Res>
 
 /// Create a copy of ProfileState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? changePasswordEnabled = null,Object? isSaving = null,Object? firstNameDraft = null,Object? lastNameDraft = null,Object? currentPasswordDraft = null,Object? newPasswordDraft = null,Object? confirmPasswordDraft = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? changePasswordEnabled = null,Object? isSaving = null,Object? firstNameDraft = null,Object? lastNameDraft = null,Object? currentPasswordDraft = null,Object? newPasswordDraft = null,Object? confirmPasswordDraft = null,Object? submitted = null,Object? serverErrors = null,Object? errorMessage = freezed,}) {
   return _then(ProfileLoaded(
 user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserModel,changePasswordEnabled: null == changePasswordEnabled ? _self.changePasswordEnabled : changePasswordEnabled // ignore: cast_nullable_to_non_nullable
@@ -321,7 +333,9 @@ as String,lastNameDraft: null == lastNameDraft ? _self.lastNameDraft : lastNameD
 as String,currentPasswordDraft: null == currentPasswordDraft ? _self.currentPasswordDraft : currentPasswordDraft // ignore: cast_nullable_to_non_nullable
 as String,newPasswordDraft: null == newPasswordDraft ? _self.newPasswordDraft : newPasswordDraft // ignore: cast_nullable_to_non_nullable
 as String,confirmPasswordDraft: null == confirmPasswordDraft ? _self.confirmPasswordDraft : confirmPasswordDraft // ignore: cast_nullable_to_non_nullable
-as String,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,submitted: null == submitted ? _self.submitted : submitted // ignore: cast_nullable_to_non_nullable
+as bool,serverErrors: null == serverErrors ? _self._serverErrors : serverErrors // ignore: cast_nullable_to_non_nullable
+as Map<ProfileField, String>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

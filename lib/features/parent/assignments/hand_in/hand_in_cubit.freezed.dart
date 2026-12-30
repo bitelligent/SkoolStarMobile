@@ -290,7 +290,9 @@ as String?,
 mixin _$HandInState {
 
  List<HandInFile> get files; List<String> get links; String get note;/// Uploading or submitting: nothing may change meanwhile.
- bool get busy;/// Something the guardian should read, e.g. why a file was refused.
+ bool get busy;/// A picker is open, or the phone is still preparing what was chosen
+/// (photos can take several seconds). Handing in now would leave it out.
+ bool get picking;/// Something the guardian should read, e.g. why a file was refused.
  String? get error;/// Set once the server recorded the hand-in.
  DateTime? get completedAt;
 /// Create a copy of HandInState
@@ -303,16 +305,16 @@ $HandInStateCopyWith<HandInState> get copyWith => _$HandInStateCopyWithImpl<Hand
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HandInState&&const DeepCollectionEquality().equals(other.files, files)&&const DeepCollectionEquality().equals(other.links, links)&&(identical(other.note, note) || other.note == note)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.error, error) || other.error == error)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HandInState&&const DeepCollectionEquality().equals(other.files, files)&&const DeepCollectionEquality().equals(other.links, links)&&(identical(other.note, note) || other.note == note)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.picking, picking) || other.picking == picking)&&(identical(other.error, error) || other.error == error)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(files),const DeepCollectionEquality().hash(links),note,busy,error,completedAt);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(files),const DeepCollectionEquality().hash(links),note,busy,picking,error,completedAt);
 
 @override
 String toString() {
-  return 'HandInState(files: $files, links: $links, note: $note, busy: $busy, error: $error, completedAt: $completedAt)';
+  return 'HandInState(files: $files, links: $links, note: $note, busy: $busy, picking: $picking, error: $error, completedAt: $completedAt)';
 }
 
 
@@ -323,7 +325,7 @@ abstract mixin class $HandInStateCopyWith<$Res>  {
   factory $HandInStateCopyWith(HandInState value, $Res Function(HandInState) _then) = _$HandInStateCopyWithImpl;
 @useResult
 $Res call({
- List<HandInFile> files, List<String> links, String note, bool busy, String? error, DateTime? completedAt
+ List<HandInFile> files, List<String> links, String note, bool busy, bool picking, String? error, DateTime? completedAt
 });
 
 
@@ -340,12 +342,13 @@ class _$HandInStateCopyWithImpl<$Res>
 
 /// Create a copy of HandInState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? files = null,Object? links = null,Object? note = null,Object? busy = null,Object? error = freezed,Object? completedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? files = null,Object? links = null,Object? note = null,Object? busy = null,Object? picking = null,Object? error = freezed,Object? completedAt = freezed,}) {
   return _then(_self.copyWith(
 files: null == files ? _self.files : files // ignore: cast_nullable_to_non_nullable
 as List<HandInFile>,links: null == links ? _self.links : links // ignore: cast_nullable_to_non_nullable
 as List<String>,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
+as bool,picking: null == picking ? _self.picking : picking // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
@@ -433,10 +436,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HandInFile> files,  List<String> links,  String note,  bool busy,  String? error,  DateTime? completedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HandInFile> files,  List<String> links,  String note,  bool busy,  bool picking,  String? error,  DateTime? completedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HandInState() when $default != null:
-return $default(_that.files,_that.links,_that.note,_that.busy,_that.error,_that.completedAt);case _:
+return $default(_that.files,_that.links,_that.note,_that.busy,_that.picking,_that.error,_that.completedAt);case _:
   return orElse();
 
 }
@@ -454,10 +457,10 @@ return $default(_that.files,_that.links,_that.note,_that.busy,_that.error,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HandInFile> files,  List<String> links,  String note,  bool busy,  String? error,  DateTime? completedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HandInFile> files,  List<String> links,  String note,  bool busy,  bool picking,  String? error,  DateTime? completedAt)  $default,) {final _that = this;
 switch (_that) {
 case _HandInState():
-return $default(_that.files,_that.links,_that.note,_that.busy,_that.error,_that.completedAt);case _:
+return $default(_that.files,_that.links,_that.note,_that.busy,_that.picking,_that.error,_that.completedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -474,10 +477,10 @@ return $default(_that.files,_that.links,_that.note,_that.busy,_that.error,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HandInFile> files,  List<String> links,  String note,  bool busy,  String? error,  DateTime? completedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HandInFile> files,  List<String> links,  String note,  bool busy,  bool picking,  String? error,  DateTime? completedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _HandInState() when $default != null:
-return $default(_that.files,_that.links,_that.note,_that.busy,_that.error,_that.completedAt);case _:
+return $default(_that.files,_that.links,_that.note,_that.busy,_that.picking,_that.error,_that.completedAt);case _:
   return null;
 
 }
@@ -489,7 +492,7 @@ return $default(_that.files,_that.links,_that.note,_that.busy,_that.error,_that.
 
 
 class _HandInState extends HandInState {
-  const _HandInState({final  List<HandInFile> files = const <HandInFile>[], final  List<String> links = const <String>[], this.note = '', this.busy = false, this.error, this.completedAt}): _files = files,_links = links,super._();
+  const _HandInState({final  List<HandInFile> files = const <HandInFile>[], final  List<String> links = const <String>[], this.note = '', this.busy = false, this.picking = false, this.error, this.completedAt}): _files = files,_links = links,super._();
   
 
  final  List<HandInFile> _files;
@@ -509,6 +512,9 @@ class _HandInState extends HandInState {
 @override@JsonKey() final  String note;
 /// Uploading or submitting: nothing may change meanwhile.
 @override@JsonKey() final  bool busy;
+/// A picker is open, or the phone is still preparing what was chosen
+/// (photos can take several seconds). Handing in now would leave it out.
+@override@JsonKey() final  bool picking;
 /// Something the guardian should read, e.g. why a file was refused.
 @override final  String? error;
 /// Set once the server recorded the hand-in.
@@ -524,16 +530,16 @@ _$HandInStateCopyWith<_HandInState> get copyWith => __$HandInStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HandInState&&const DeepCollectionEquality().equals(other._files, _files)&&const DeepCollectionEquality().equals(other._links, _links)&&(identical(other.note, note) || other.note == note)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.error, error) || other.error == error)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HandInState&&const DeepCollectionEquality().equals(other._files, _files)&&const DeepCollectionEquality().equals(other._links, _links)&&(identical(other.note, note) || other.note == note)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.picking, picking) || other.picking == picking)&&(identical(other.error, error) || other.error == error)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_files),const DeepCollectionEquality().hash(_links),note,busy,error,completedAt);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_files),const DeepCollectionEquality().hash(_links),note,busy,picking,error,completedAt);
 
 @override
 String toString() {
-  return 'HandInState(files: $files, links: $links, note: $note, busy: $busy, error: $error, completedAt: $completedAt)';
+  return 'HandInState(files: $files, links: $links, note: $note, busy: $busy, picking: $picking, error: $error, completedAt: $completedAt)';
 }
 
 
@@ -544,7 +550,7 @@ abstract mixin class _$HandInStateCopyWith<$Res> implements $HandInStateCopyWith
   factory _$HandInStateCopyWith(_HandInState value, $Res Function(_HandInState) _then) = __$HandInStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<HandInFile> files, List<String> links, String note, bool busy, String? error, DateTime? completedAt
+ List<HandInFile> files, List<String> links, String note, bool busy, bool picking, String? error, DateTime? completedAt
 });
 
 
@@ -561,12 +567,13 @@ class __$HandInStateCopyWithImpl<$Res>
 
 /// Create a copy of HandInState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? files = null,Object? links = null,Object? note = null,Object? busy = null,Object? error = freezed,Object? completedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? files = null,Object? links = null,Object? note = null,Object? busy = null,Object? picking = null,Object? error = freezed,Object? completedAt = freezed,}) {
   return _then(_HandInState(
 files: null == files ? _self._files : files // ignore: cast_nullable_to_non_nullable
 as List<HandInFile>,links: null == links ? _self._links : links // ignore: cast_nullable_to_non_nullable
 as List<String>,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
+as bool,picking: null == picking ? _self.picking : picking // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,

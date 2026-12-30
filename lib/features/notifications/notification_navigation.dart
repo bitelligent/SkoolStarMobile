@@ -4,13 +4,16 @@ import 'package:skoolzstar/core/network/error_message.dart';
 import 'package:skoolzstar/core/router/app_routes.dart';
 import 'package:skoolzstar/data/mappers/chat_mapper.dart';
 import 'package:skoolzstar/data/models/app_notification.dart';
+import 'package:skoolzstar/data/models/session_model.dart';
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skoolzstar/features/chat/chat_perspective.dart';
+import 'package:skoolzstar/features/notifications/reminder_session.dart';
 import 'package:skoolzstar/features/notifications/school_context_resolver.dart';
 
-/// Opens what a notification is about: the 1-to-1 chat or the feedback thread,
-/// in the module of the signed-in role. Unknown kinds do nothing.
+/// Opens what a notification is about: the 1-to-1 chat, the feedback thread or
+/// the class session, in the module of the signed-in role. Unknown kinds do nothing.
 Future<void> openNotification(
   BuildContext context,
   AppNotification n,
@@ -30,6 +33,10 @@ Future<void> openNotification(
       if (!context.mounted) return;
     }
     await context.pushNamed(AppRoutes.parentLeave);
+    return;
+  }
+  if (n.type == NotificationType.feedbackReminder) {
+    if (!perspective.isParent) await _openReminder(context, n);
     return;
   }
   final refId = n.referenceId;
@@ -73,10 +80,43 @@ Future<void> openNotification(
         perspective.feedbackRouteName,
         pathParameters: {'id': threadId},
       );
-    case NotificationType.leave:
+    case NotificationType.feedbackReminder:
     case NotificationType.other:
+    case NotificationType.leave:
       return;
   }
+}
+
+/// Opens the ended session on its Feedback tab. Without a session to open, the
+/// schedule is the next best place to find it.
+Future<void> _openReminder(BuildContext context, AppNotification n) async {
+  final repo = context.read<SessionRepository>();
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  void say(String text) => messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+  final Session? session;
+  try {
+    session = await findReminderSession(
+      repo,
+      n.referenceId,
+      around: n.createdAt,
+    );
+  } on Object catch (e, st) {
+    say(errorMessage(e, st));
+    return;
+  }
+  if (!context.mounted) return;
+  if (session == null) {
+    say('That session is no longer available. Here is your schedule.');
+    context.goNamed(AppRoutes.schedule);
+    return;
+  }
+  await context.pushNamed(
+    AppRoutes.sessionDetail,
+    pathParameters: {'id': session.id},
+    queryParameters: feedbackTabQuery,
+  );
 }
 
 /// The app-wide resolver, or `null` where none is provided (tests).
