@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skoolzstar/core/utils/keyboard.dart';
+import 'package:skoolzstar/core/utils/validators.dart';
 import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
@@ -12,8 +13,11 @@ import 'package:skoolzstar/core/widgets/brand_marks.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/core/widgets/accent_title.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
+import 'package:skoolzstar/features/auth/cubit/code_login_cubit.dart';
+import 'package:skoolzstar/features/auth/cubit/code_login_state.dart';
 import 'package:skoolzstar/features/auth/cubit/login_cubit.dart';
 import 'package:skoolzstar/features/auth/cubit/login_state.dart';
+import 'package:skoolzstar/features/auth/view/code_login_form.dart';
 import 'package:skoolzstar/features/branding/brand_context.dart';
 import 'package:skoolzstar/features/branding/cubit/brand_cubit.dart';
 import 'package:skoolzstar/features/branding/widgets/brand_logo.dart';
@@ -23,8 +27,13 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (ctx) => LoginCubit(ctx.read<AuthRepository>()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (ctx) => LoginCubit(ctx.read<AuthRepository>())),
+        BlocProvider(
+          create: (ctx) => CodeLoginCubit(ctx.read<AuthRepository>()),
+        ),
+      ],
       child: const _LoginView(),
     );
   }
@@ -39,6 +48,7 @@ class _LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<_LoginView> {
   final _formKey = GlobalKey<FormState>();
+  final _emailKey = GlobalKey<FormFieldState<String>>();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
@@ -64,6 +74,17 @@ class _LoginViewState extends State<_LoginView> {
     );
   }
 
+  /// Needs only the email, so the empty password is not flagged.
+  void _requestCode() {
+    if (!_emailKey.currentState!.validate()) return;
+    context.dismissKeyboard();
+    context.read<CodeLoginCubit>().requestCode(_email.text);
+  }
+
+  void _showError(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.viewPaddingOf(context);
@@ -71,22 +92,22 @@ class _LoginViewState extends State<_LoginView> {
     final bottomInset = insets.bottom;
     final heroHeight = topInset + _heroBodyHeight;
 
-    return BlocListener<LoginCubit, LoginState>(
-      listener: (context, state) {
-        switch (state) {
-          case LoginSuccess():
-            // Nothing to do: the router sees the new session and moves the
-            // user to the role list, teacher or parent module.
-            break;
-          case LoginFailure(:final message):
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(message)));
-          case LoginInitial():
-          case LoginLoading():
-            break;
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        // Success needs no handling: the router sees the new session and
+        // moves the user to the role list, teacher or parent module.
+        BlocListener<LoginCubit, LoginState>(
+          listener: (_, state) {
+            if (state case LoginFailure(:final message)) _showError(message);
+          },
+        ),
+        BlocListener<CodeLoginCubit, CodeLoginState>(
+          listenWhen: (a, b) => a.error != b.error,
+          listener: (_, state) {
+            if (state.error case final message?) _showError(message);
+          },
+        ),
+      ],
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppSystemUi.onDark,
         child: Scaffold(
@@ -158,6 +179,9 @@ class _LoginViewState extends State<_LoginView> {
   }
 
   Widget _buildCard() {
+    final onCodeStep = context.select(
+      (CodeLoginCubit c) => c.state.email != null,
+    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
@@ -167,75 +191,92 @@ class _LoginViewState extends State<_LoginView> {
         // The only shadow in the design system.
         boxShadow: AppShadows.elevated,
       ),
-      child: Form(
-        key: _formKey,
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AccentTitle(
-                'Welcome ',
-                'back.',
-                style: AppTextStyles.displayLarge,
+      // System back leaves the code step instead of the app.
+      child: PopScope(
+        canPop: !onCodeStep,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.read<CodeLoginCubit>().back();
+        },
+        child: onCodeStep ? const CodeLoginForm() : _buildPasswordForm(),
+      ),
+    );
+  }
+
+  Widget _buildPasswordForm() {
+    final loggingIn = context.select(
+      (LoginCubit c) => c.state is LoginLoading,
+    );
+    final requestingCode = context.select((CodeLoginCubit c) => c.state.isBusy);
+    return Form(
+      key: _formKey,
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AccentTitle(
+              'Welcome ',
+              'back.',
+              style: AppTextStyles.displayLarge,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Sign in to your ${context.appName} account.',
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Sign in to your ${context.appName} account.',
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            AppFormField(
+              label: 'Email',
+              child: _field(
+                key: _emailKey,
+                controller: _email,
+                hint: 'you@school.com',
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                textInputAction: TextInputAction.next,
+                validator: Validators.email,
               ),
-              const SizedBox(height: AppSpacing.xxl),
-              AppFormField(
-                label: 'Email',
-                child: _field(
-                  controller: _email,
-                  hint: 'you@school.com',
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  textInputAction: TextInputAction.next,
-                  validator: (v) {
-                    final t = v?.trim() ?? '';
-                    if (t.isEmpty) return 'Enter your email';
-                    if (!t.contains('@')) return 'Enter a valid email';
-                    return null;
-                  },
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppFormField(
-                label: 'Password',
-                child: _field(
-                  controller: _password,
-                  hint: 'Your password',
-                  obscure: _obscure,
-                  autofillHints: const [AutofillHints.password],
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _submit(),
-                  validator: (v) =>
-                      (v == null || v.isEmpty) ? 'Enter your password' : null,
-                  suffix: IconButton(
-                    tooltip: _obscure ? 'Show password' : 'Hide password',
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AppColors.iconSubtle,
-                    ),
-                    onPressed: () => setState(() => _obscure = !_obscure),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AppFormField(
+              label: 'Password',
+              child: _field(
+                controller: _password,
+                hint: 'Your password',
+                obscure: _obscure,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? 'Enter your password' : null,
+                suffix: IconButton(
+                  tooltip: _obscure ? 'Show password' : 'Hide password',
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    color: AppColors.iconSubtle,
                   ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxl),
-              BlocBuilder<LoginCubit, LoginState>(
-                builder: (context, state) => PrimaryButton(
-                  label: 'Sign in',
-                  isLoading: state is LoginLoading,
-                  onPressed: _submit,
-                ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            PrimaryButton(
+              label: 'Sign in',
+              isLoading: loggingIn,
+              onPressed: requestingCode ? null : _submit,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(
+              onPressed: loggingIn || requestingCode ? null : _requestCode,
+              child: Text(
+                requestingCode ? 'Sending code…' : 'Email me a sign-in code',
+                textAlign: TextAlign.center,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -244,6 +285,7 @@ class _LoginViewState extends State<_LoginView> {
   /// `AppTextField` has no validator/autofill support, so the login form uses
   /// a `TextFormField`, styled by the app's input theme.
   Widget _field({
+    Key? key,
     required TextEditingController controller,
     required String hint,
     required FormFieldValidator<String> validator,
@@ -255,6 +297,7 @@ class _LoginViewState extends State<_LoginView> {
     Widget? suffix,
   }) {
     return TextFormField(
+      key: key,
       controller: controller,
       obscureText: obscure,
       keyboardType: keyboardType,

@@ -38,6 +38,9 @@ class AppRoutes {
   static const String notifications = 'notifications';
   static const String notificationsPath = '/notifications';
 
+  static const String missingFeedback = 'missingFeedback';
+  static const String missingFeedbackPath = '/missing-feedback';
+
   // Role selection (post-login and Profile → Switch role).
   static const String selectRole = 'selectRole';
   static const String selectRolePath = '/select-role';

@@ -37,11 +37,22 @@ class ApiChatRepository extends ChatRepository {
   final Map<String, ChatThread> _threads = {};
   final Map<String, List<FeedbackTopic>> _topics = {};
 
+  /// Feedback sent since sign-in. The server returns it per student but
+  /// can leave it out of the full history, see [_withSentTopics].
+  final Set<String> _sentTopicIds = {};
+
   @override
   Stream<ChatEvent> get events => _events.stream;
 
   @override
   ValueListenable<bool> get isLive => _realtime.isLive;
+
+  /// Forgets everything cached for the previous account or role.
+  void clearCache() {
+    _threads.clear();
+    _topics.clear();
+    _sentTopicIds.clear();
+  }
 
   void dispose() {
     unawaited(_sub.cancel());
@@ -86,8 +97,15 @@ class ApiChatRepository extends ChatRepository {
 
   Future<List<ChatThread>> _loadFeedbackThreads({int? studentId}) async {
     final rows = await _fetchFeedbackRows(studentId: studentId);
-    final fresh = feedbackThreadsFromRows(rows, asParent: asParent);
+    final sent = {
+      for (final e in _topics.entries)
+        e.key: e.value.where((t) => _sentTopicIds.contains(t.id)).toList(),
+    };
     _indexTopics(rows, replaceAll: studentId == null);
+    final fresh = _withSentTopics(
+      feedbackThreadsFromRows(rows, asParent: asParent),
+      sent,
+    );
     if (studentId == null) {
       _threads.removeWhere((_, t) => t.category == ChatCategory.feedback);
     }
@@ -95,6 +113,35 @@ class ApiChatRepository extends ChatRepository {
       _threads[t.id] = t;
     }
     return fresh;
+  }
+
+  /// Adds just-sent feedback missing from the server's full history back to
+  /// its thread, so the inbox shows it as the latest message.
+  List<ChatThread> _withSentTopics(
+    List<ChatThread> threads,
+    Map<String, List<FeedbackTopic>> sent,
+  ) {
+    return [
+      for (final thread in threads) _withSent(thread, sent[thread.id] ?? []),
+    ]..sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
+  }
+
+  ChatThread _withSent(ChatThread thread, List<FeedbackTopic> sent) {
+    final topics = _topics.putIfAbsent(thread.id, () => []);
+    final known = {for (final t in topics) t.id};
+    final missing = sent.where((t) => !known.contains(t.id)).toList();
+    if (missing.isEmpty) return thread;
+    topics
+      ..addAll(missing)
+      ..sort((a, b) => b.lastActivityAt.compareTo(a.lastActivityAt));
+    final latest = topics.first;
+    if (!latest.lastActivityAt.isAfter(thread.lastMessageAt)) return thread;
+    final last = latest.messages.last;
+    return thread.copyWith(
+      lastMessage: last.content,
+      lastMessageAt: latest.lastActivityAt,
+      outgoingLast: asParent ? !last.fromTeacher : last.fromTeacher,
+    );
   }
 
   Future<List<Json>> _fetchFeedbackRows({int? studentId}) async {
@@ -214,14 +261,14 @@ class ApiChatRepository extends ChatRepository {
       throw const ValidationException('Select a student to send feedback to.');
     }
     final body = message.trim();
-    final picked = subject?.trim();
+    final picked = subject?.trim() ?? '';
     final json = await _api.post(
       ApiEndpoints.sendFeedback,
       body: {
         'studentId': parsed.studentId,
         'content': body,
         'isPositive': tone == FeedbackTone.positive,
-        if (picked != null && picked.isNotEmpty) 'subject': picked,
+        if (picked.isNotEmpty) 'subject': picked,
         'tone': toneToServer(tone),
       },
     );
@@ -234,9 +281,7 @@ class ApiChatRepository extends ChatRepository {
     final topic = FeedbackTopic(
       id: id,
       threadId: threadId,
-      subject: picked != null && picked.isNotEmpty
-          ? picked
-          : defaultFeedbackSubject(positive: tone == FeedbackTone.positive),
+      subject: picked.isNotEmpty ? picked : generalFeedbackSubject,
       tone: tone == FeedbackTone.positive
           ? FeedbackTone.positive
           : FeedbackTone.needsAttention,
@@ -252,6 +297,7 @@ class ApiChatRepository extends ChatRepository {
       ],
     );
     _topics.putIfAbsent(threadId, () => []).insert(0, topic);
+    _sentTopicIds.add(id);
     return topic;
   }
 

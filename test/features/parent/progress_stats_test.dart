@@ -202,6 +202,16 @@ void main() {
       expect(r, const RatioStat(100, 100));
     });
 
+    test('work marked before its deadline counts already', () {
+      final early = [_hw(deadlineInDays: 3, marks: 35, max: 75)];
+      expect(ProgressStats.score(early, now: _now), const RatioStat(35, 75));
+      // Never in an earlier period, which would count it twice.
+      expect(
+        ProgressStats.score(early, now: _now, includeToday: false),
+        RatioStat.empty,
+      );
+    });
+
     test('no graded work gives no data', () {
       expect(ProgressStats.score([_hw()], now: _now), RatioStat.empty);
     });

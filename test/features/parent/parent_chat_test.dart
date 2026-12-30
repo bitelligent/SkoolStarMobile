@@ -11,6 +11,7 @@ import 'package:skoolzstar/data/repositories/mock_chat_repository.dart';
 import 'package:skoolzstar/features/chat/chat_perspective.dart';
 import 'package:skoolzstar/features/chat/view/direct_chat_screen.dart';
 import 'package:skoolzstar/features/chat/view/feedback_chat_screen.dart';
+import 'package:skoolzstar/features/chat/widgets/feedback_composer.dart';
 
 import '../../helpers/test_fonts.dart';
 
@@ -112,6 +113,53 @@ void main() {
   });
 
   group('teacher perspective is unchanged', () {
+    testWidgets('reply box stays above the keyboard after sending', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      tester.view.physicalSize = const Size(1206, 2622);
+      tester.view.devicePixelRatio = 3;
+      await tester.pumpWidget(
+        _app(
+          ChatPerspective.teacher,
+          const FeedbackChatScreen(threadId: 'fb_01'),
+        ),
+      );
+      await _settle(tester);
+      final composer = find.byType(FeedbackComposer);
+      if (composer.evaluate().isEmpty) {
+        await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded).first);
+        await _settle(tester);
+      }
+      final field = find.descendant(
+        of: composer.first,
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(field);
+      await tester.tap(field);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 1000);
+      await _settle(tester);
+      final keyboardTop =
+          (tester.view.physicalSize.height - 1000) /
+          tester.view.devicePixelRatio;
+      for (var i = 0; i < 3; i++) {
+        await tester.enterText(field, 'Line one\nline two\nline three $i');
+        await _settle(tester);
+        await tester.tap(
+          find.descendant(
+            of: composer.first,
+            matching: find.byIcon(Icons.send_rounded),
+          ),
+        );
+        await _settle(tester);
+        await _settle(tester);
+        expect(
+          tester.getRect(composer.first).bottom,
+          lessThanOrEqualTo(keyboardTop + 0.5),
+        );
+      }
+    });
+
     testWidgets('feedback thread still offers New feedback', (tester) async {
       await tester.pumpWidget(
         _app(
@@ -123,6 +171,25 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('New feedback'), findsOneWidget);
       expect(find.byIcon(Icons.more_vert_rounded), findsWidgets);
+    });
+
+    testWidgets('New feedback hides while typing: it covered Send', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          ChatPerspective.teacher,
+          const FeedbackChatScreen(threadId: 'fb_01'),
+        ),
+      );
+      await _settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await _settle(tester);
+      expect(find.text('New feedback'), findsNothing);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await _settle(tester);
+      expect(find.text('New feedback'), findsOneWidget);
     });
   });
 

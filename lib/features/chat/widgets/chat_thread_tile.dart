@@ -147,16 +147,19 @@ class _MessagePreview extends StatelessWidget {
     return Row(
       children: [
         if (thread.outgoingLast) ...[
-          Icon(
-            Icons.done_all_rounded,
+          // "Sent by you". The list does not know if it was read, so no
+          // double tick here.
+          const Icon(
+            Icons.done_rounded,
             size: 14,
-            color: context.brand.primary,
+            color: AppColors.textTertiary,
           ),
           const SizedBox(width: 4),
         ],
         Expanded(
           child: Text(
-            thread.lastMessage,
+            // One line: a line break would hide everything after it.
+            thread.lastMessage.replaceAll(RegExp(r'\s+'), ' ').trim(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodyMedium.copyWith(

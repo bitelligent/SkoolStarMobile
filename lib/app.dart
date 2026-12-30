@@ -17,6 +17,7 @@ import 'package:skoolzstar/core/storage/key_value_store.dart';
 import 'package:skoolzstar/core/theme/app_theme.dart';
 import 'package:skoolzstar/core/utils/attachment_picker.dart';
 import 'package:skoolzstar/core/utils/stream_merge.dart';
+import 'package:skoolzstar/core/widgets/keyboard_dismisser.dart';
 import 'package:skoolzstar/data/models/branding.dart';
 import 'package:skoolzstar/data/realtime/chat_realtime.dart';
 import 'package:skoolzstar/data/repositories/api_chat_repository.dart';
@@ -31,6 +32,7 @@ import 'package:skoolzstar/data/repositories/feedback_repository.dart';
 import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolzstar/data/repositories/homework_repository.dart';
 import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/missing_feedback_repository.dart';
 import 'package:skoolzstar/data/repositories/notifications_repository.dart';
 import 'package:skoolzstar/data/repositories/parent/assignment_submission_repository.dart';
 import 'package:skoolzstar/data/repositories/parent/child_assignments_repository.dart';
@@ -109,6 +111,12 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     authRepository: _authRepository,
   );
 
+  // Shared with push navigation, which runs above the widget tree.
+  late final SessionRepository _sessionRepository = SessionRepositoryImpl(
+    apiClient: _apiClient,
+    authRepository: _authRepository,
+  );
+
   // Parent module data.
   late final ChildrenRepository _childrenRepository = ChildrenRepositoryImpl(
     apiClient: _apiClient,
@@ -175,6 +183,7 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     parentChat: _parentChatRepository,
     notifications: _notificationsCubit,
     schools: _schools,
+    sessions: _sessionRepository,
   );
 
   // Parent's selected child; above the router (see build).
@@ -238,6 +247,8 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     final key = session.role != null ? session.contextKey : null;
     if (key == _realtimeKey) return;
     _realtimeKey = key;
+    _teacherChatRepository.clearCache();
+    _parentChatRepository.clearCache();
     _realtimeChain = _realtimeChain.then((_) async {
       await _realtime.stop();
       if (mounted && _realtimeKey == key && key != null) _realtime.start();
@@ -295,11 +306,8 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
             authRepository: _authRepository,
           ),
         ),
-        RepositoryProvider<SessionRepository>(
-          create: (_) => SessionRepositoryImpl(
-            apiClient: _apiClient,
-            authRepository: _authRepository,
-          ),
+        RepositoryProvider<SessionRepository>.value(
+          value: _sessionRepository,
         ),
         RepositoryProvider<ClassRepository>(
           create: (_) => ClassRepositoryImpl(_catalog),
@@ -315,6 +323,12 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
         ),
         RepositoryProvider<FeedbackRepository>(
           create: (_) => FeedbackRepositoryImpl(_apiClient),
+        ),
+        RepositoryProvider<MissingFeedbackRepository>(
+          create: (_) => MissingFeedbackRepositoryImpl(
+            apiClient: _apiClient,
+            authRepository: _authRepository,
+          ),
         ),
         RepositoryProvider<FeedbackSubjectsRepository>(
           create: (_) => FeedbackSubjectsRepositoryImpl(_apiClient),
@@ -416,7 +430,9 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
                     maxScaleFactor: 1.1,
                   ),
                 ),
-                child: DictationScope(engine: _dictation, child: child!),
+                child: KeyboardDismisser(
+                  child: DictationScope(engine: _dictation, child: child!),
+                ),
               );
             },
           ),

@@ -9,12 +9,14 @@ import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart
 import 'package:skoolzstar/data/repositories/feedback_subjects_repository.dart';
 import 'package:skoolzstar/data/repositories/homework_repository.dart';
 import 'package:skoolzstar/data/repositories/institute_repository.dart';
+import 'package:skoolzstar/data/repositories/missing_feedback_repository.dart';
 import 'package:skoolzstar/data/repositories/notifications_repository.dart';
 import 'package:skoolzstar/data/repositories/session_repository.dart';
 import 'package:skoolzstar/data/repositories/subject_repository.dart';
 import 'package:skoolzstar/data/repositories/user_repository.dart';
 import 'package:skoolzstar/features/auth/view/login_screen.dart';
 import 'package:skoolzstar/features/dashboard/view/dashboard_screen.dart';
+import 'package:skoolzstar/features/missing_feedback/view/missing_feedback_screen.dart';
 import 'package:skoolzstar/features/profile/view/profile_screen.dart';
 import 'package:skoolzstar/features/schedule/view/schedule_screen.dart';
 import 'package:skoolzstar/features/session_detail/view/session_detail_screen.dart';
@@ -67,6 +69,16 @@ Future<void> _pump(WidgetTester tester, Size size, Widget screen) async {
         ),
         RepositoryProvider<HomeworkRepository>.value(value: FakeHomeworkRepo()),
         RepositoryProvider<FeedbackRepository>.value(value: FakeFeedbackRepo()),
+        RepositoryProvider<MissingFeedbackRepository>.value(
+          value: FakeMissingFeedbackRepo([
+            for (var i = 0; i < 6; i++)
+              missingRow(
+                i,
+                occurrenceId: i ~/ 3,
+                name: 'Muhammad Abdul-Rahman Al-Farsi Bin Abdullah $i',
+              ),
+          ]),
+        ),
         RepositoryProvider<FeedbackSubjectsRepository>.value(
           value: FakeFeedbackSubjects(),
         ),
@@ -163,6 +175,14 @@ void main() {
         _expectNoLayoutErrors(tester, 'dashboard month @ $label');
         await _scrollToBottom(tester);
         _expectNoLayoutErrors(tester, 'dashboard month (scrolled) @ $label');
+      });
+
+      testWidgets('missing feedback', (tester) async {
+        await _pump(tester, size, const MissingFeedbackScreen());
+        _expectNoLayoutErrors(tester, 'missing feedback @ $label');
+        await _tapIfPresent(tester, find.textContaining('Bin Abdullah 0'));
+        expect(find.text('Send to Parent'), findsOneWidget);
+        _expectNoLayoutErrors(tester, 'missing feedback sheet @ $label');
       });
 
       testWidgets('schedule', (tester) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skoolzstar/core/utils/keyboard.dart';
+import 'package:skoolzstar/core/utils/validators.dart';
 import 'package:skoolzstar/core/router/app_routes.dart';
 import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
@@ -11,6 +12,7 @@ import 'package:skoolzstar/core/widgets/app_action_row.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
 import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
+import 'package:skoolzstar/core/widgets/app_version_label.dart';
 import 'package:skoolzstar/core/widgets/loading_view.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/core/widgets/accent_title.dart';
@@ -137,10 +139,14 @@ class _LoadedState extends State<_Loaded> {
   Future<void> _save() async {
     final cubit = context.read<ProfileCubit>();
     context.dismissKeyboard();
+    final withPassword = widget.state.changePasswordEnabled;
     final ok = await cubit.save();
     if (!mounted) return;
     if (ok) {
-      _snack(context, 'Profile updated');
+      _snack(
+        context,
+        withPassword ? 'Profile and password updated' : 'Profile updated',
+      );
       _currentPassword.clear();
       _newPassword.clear();
       _confirmPassword.clear();
@@ -158,7 +164,7 @@ class _LoadedState extends State<_Loaded> {
     final cubit = context.read<ProfileCubit>();
     final s = widget.state;
 
-    return ListView(
+    final content = ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
       children: [
         Padding(
@@ -253,69 +259,49 @@ class _LoadedState extends State<_Loaded> {
                   onSave: _save,
                   onCancel: _cancelEdit,
                 )
-              : _ViewSection(onNotice: (msg) => _snack(context, msg)),
+              : const _ViewSection(),
         ),
+      ],
+    );
+    return Column(
+      children: [
+        Expanded(child: content),
+        // Out of the way of the form and the keyboard while editing.
+        if (!_isEditing) const AppVersionLabel(),
       ],
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// View-mode section (preferences list + log out)
+// View-mode section (switch role + log out)
 // ─────────────────────────────────────────────────────────────────────────
 class _ViewSection extends StatelessWidget {
-  const _ViewSection({required this.onNotice});
-
-  final ValueChanged<String> onNotice;
+  const _ViewSection();
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: AppCard(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
-            ),
-            child: Column(
-              children: [
-                if (context
-                    .read<AuthRepository>()
-                    .session
-                    .value
-                    .canSwitchRole) ...[
-                  AppActionRow(
-                    icon: Icons.swap_horiz_rounded,
-                    iconColor: context.brand.primary,
-                    label: 'Switch role',
-                    subtitle:
-                        'Use ${context.appName} as a parent or another role',
-                    onTap: () => context.push(AppRoutes.selectRolePath),
-                  ),
-                  const Divider(height: 1),
-                ],
-                AppActionRow(
-                  icon: Icons.help_outline_rounded,
-                  iconColor: AppColors.accentTeal,
-                  label: 'Help centre',
-                  subtitle: 'Guides and support',
-                  onTap: () => onNotice('Help centre'),
-                ),
-                const Divider(height: 1),
-                AppActionRow(
-                  icon: Icons.info_outline_rounded,
-                  iconColor: AppColors.accentIndigo,
-                  label: 'About',
-                  subtitle: 'App version & legal',
-                  onTap: () => onNotice('About'),
-                ),
-              ],
+        if (context.read<AuthRepository>().session.value.canSwitchRole) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: AppCard(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: AppActionRow(
+                icon: Icons.swap_horiz_rounded,
+                iconColor: context.brand.primary,
+                label: 'Switch role',
+                subtitle: 'Use ${context.appName} as a parent or another role',
+                onTap: () => context.push(AppRoutes.selectRolePath),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+        ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: SizedBox(
@@ -428,11 +414,13 @@ class _EditSection extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: AppFormField(
                         label: 'First name',
                         required: true,
+                        error: state.errorOf(ProfileField.firstName),
                         child: AppTextField(
                           controller: firstName,
                           onChanged: cubit.setFirstName,
@@ -444,6 +432,7 @@ class _EditSection extends StatelessWidget {
                       child: AppFormField(
                         label: 'Last name',
                         required: true,
+                        error: state.errorOf(ProfileField.lastName),
                         child: AppTextField(
                           controller: lastName,
                           onChanged: cubit.setLastName,
@@ -524,6 +513,8 @@ class _EditSection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   AppFormField(
                     label: 'Current password',
+                    required: true,
+                    error: state.errorOf(ProfileField.currentPassword),
                     child: AppTextField(
                       controller: currentPassword,
                       obscure: !showCurrent,
@@ -543,6 +534,10 @@ class _EditSection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   AppFormField(
                     label: 'New password',
+                    required: true,
+                    hint:
+                        'At least ${Validators.minPasswordLength} characters.',
+                    error: state.errorOf(ProfileField.newPassword),
                     child: AppTextField(
                       controller: newPassword,
                       obscure: !showNew,
@@ -562,6 +557,8 @@ class _EditSection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   AppFormField(
                     label: 'Confirm new password',
+                    required: true,
+                    error: state.errorOf(ProfileField.confirmPassword),
                     child: AppTextField(
                       controller: confirmPassword,
                       obscure: !showConfirm,
@@ -579,31 +576,38 @@ class _EditSection extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (state.errorMessage != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.error_outline_rounded,
-                        color: AppColors.danger,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          state.errorMessage!,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.danger,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
         ),
+
+        if (state.errorMessage case final message?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              0,
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: AppColors.danger,
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.danger,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
 
         const SizedBox(height: AppSpacing.md),
 
@@ -642,7 +646,7 @@ class _EditSection extends StatelessWidget {
                   label: 'Save',
                   icon: Icons.check_rounded,
                   isLoading: state.isSaving,
-                  onPressed: state.canSave ? onSave : null,
+                  onPressed: state.isSaving ? null : onSave,
                 ),
               ),
             ],

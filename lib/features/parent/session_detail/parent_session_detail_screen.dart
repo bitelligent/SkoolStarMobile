@@ -128,7 +128,8 @@ class _Loaded extends StatelessWidget {
                             style: AppTextStyles.bodyMedium,
                           ),
                         ),
-                        Flexible(
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
                           child: Text(
                             [
                               for (final sub in s.subjects)
@@ -136,6 +137,7 @@ class _Loaded extends StatelessWidget {
                             ].join(', '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
                             style: AppTextStyles.labelMedium.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -164,27 +166,35 @@ class _Loaded extends StatelessWidget {
                 )
               else
                 for (final a in s.assignments)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      a.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      a.isGraded
-                          ? '${a.marks}/${a.maxMarks}'
-                          : 'Out of ${a.maxMarks}',
-                    ),
-                    trailing: AppChip(
-                      label: assignmentStyle(a.statusAt(DateTime.now())).label,
-                      color: assignmentStyle(a.statusAt(DateTime.now())).color,
-                      dense: true,
-                    ),
-                    onTap: () => showAssignmentDetail(
-                      context,
-                      assignment: a,
-                      now: DateTime.now(),
+                  // Ink needs a Material above the card's own background.
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        a.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        a.isGraded
+                            ? '${a.marks}/${a.maxMarks}'
+                            : 'Out of ${a.maxMarks}',
+                      ),
+                      trailing: AppChip(
+                        label: assignmentStyle(
+                          a.statusAt(DateTime.now()),
+                        ).label,
+                        color: assignmentStyle(
+                          a.statusAt(DateTime.now()),
+                        ).color,
+                        dense: true,
+                      ),
+                      onTap: () => showAssignmentDetail(
+                        context,
+                        assignment: a,
+                        now: DateTime.now(),
+                      ),
                     ),
                   ),
             ],

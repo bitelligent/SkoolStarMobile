@@ -9,6 +9,8 @@ class ApiEndpoints {
 
   // Auth / account
   static const String enhancedLogin = '$_users/enhanced-login';
+  static const String requestLoginCode = '/api/Auth/request-login-code';
+  static const String loginWithCode = '/api/Auth/login-with-code';
   static const String myContexts = '$_users/my-contexts';
   static const String selectContext = '$_users/select-context';
   static const String myProfile = '$_users/me/profile';
@@ -95,6 +97,17 @@ class ApiEndpoints {
   static const String feedbackConversations =
       '$_teacher/feedback/conversations';
   static const String sendFeedback = '$_teacher/feedback/send';
+
+  /// Students of ended sessions without feedback from the signed-in teacher.
+  /// The other `TeacherSessionLogs` routes are for client admins (web-only).
+  static const String missingFeedback =
+      '/api/TeacherSessionLogs/missing-feedback';
+
+  /// The API may name a student photo by its file name alone.
+  static String studentPhoto(String reference) =>
+      reference.isEmpty || reference.contains('/')
+      ? reference
+      : '/uploads/students/$reference';
 
   /// Subjects the teacher teaches a student's class (picker for feedback).
   static const String feedbackSubjects =

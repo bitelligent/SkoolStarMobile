@@ -81,7 +81,15 @@ class DeviceAttachmentPicker implements AttachmentPicker {
         imageQuality: _quality,
         limit: max,
       );
-      return [for (final p in photos) await _fromXFile(p)];
+      // The picker names photos "image_picker_<long id>"; the teacher sees it.
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      return [
+        for (final (i, p) in photos.indexed)
+          await _fromXFile(
+            p,
+            name: 'photo-${stamp + i}.${SubmissionRules.extensionOf(p.name)}',
+          ),
+      ];
     } on PlatformException catch (e) {
       throw _explain(e, 'photos');
     }
@@ -98,7 +106,7 @@ class DeviceAttachmentPicker implements AttachmentPicker {
       );
       if (photo == null) return null;
       final stamp = DateTime.now().millisecondsSinceEpoch;
-      return _fromXFile(photo, name: 'photo-$stamp.jpg');
+      return await _fromXFile(photo, name: 'photo-$stamp.jpg');
     } on PlatformException catch (e) {
       throw _explain(e, 'camera');
     }

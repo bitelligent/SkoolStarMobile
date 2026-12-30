@@ -127,6 +127,7 @@ class ChatCubit extends SafeCubit<ChatState> {
       if (t.category != s.activeTab) return false;
       if (q.isEmpty) return true;
       return t.name.toLowerCase().contains(q) ||
+          t.role.toLowerCase().contains(q) || // holds the student's name
           t.lastMessage.toLowerCase().contains(q);
     }).toList();
   }

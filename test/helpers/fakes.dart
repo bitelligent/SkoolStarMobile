@@ -96,4 +96,30 @@ class FakeAuthRepository implements AuthRepository {
     required String password,
     String? contextKey,
   }) => throw UnimplementedError();
+
+  /// Emails passed to [requestLoginCode], in order.
+  final List<String> codeRequests = [];
+
+  /// `email:code` pairs passed to [loginWithCode], in order.
+  final List<String> codeLogins = [];
+
+  /// Thrown by the next code request / code login while set.
+  Object? codeError;
+
+  @override
+  Future<void> requestLoginCode(String email) async {
+    codeRequests.add(email);
+    if (codeError case final e?) throw e;
+  }
+
+  @override
+  Future<LoginResponse> loginWithCode({
+    required String email,
+    required String code,
+  }) async {
+    codeLogins.add('$email:$code');
+    if (codeError case final e?) throw e;
+    signInAs(AuthContext.fromJson(fx.teacherContext));
+    return LoginResponse.fromJson(fx.loginResponse);
+  }
 }

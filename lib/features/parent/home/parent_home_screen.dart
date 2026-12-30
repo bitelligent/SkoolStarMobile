@@ -586,7 +586,7 @@ class _UpNext extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSectionTitle(
-          title: 'Up Coming',
+          title: 'Upcoming',
           trailing: Text(
             sessions.length == 1
                 ? 'Next class'

@@ -64,16 +64,20 @@ class _HandInFormState extends State<_HandInForm> {
     super.dispose();
   }
 
-  void _addLink() {
+  /// Adds the typed link; `false` when it was refused.
+  bool _addLink() {
     final error = context.read<HandInCubit>().addLink(_link.text);
     setState(() => _linkError = error);
     if (error == null) _link.clear();
+    return error == null;
   }
 
-  Future<void> _confirmAndSubmit(HandInState state) async {
+  Future<void> _confirmAndSubmit() async {
     context.dismissKeyboard();
     final cubit = context.read<HandInCubit>();
-    final what = state.isBlank
+    // A link typed but not added with "+" must not be lost.
+    if (_link.text.trim().isNotEmpty && !_addLink()) return;
+    final what = cubit.state.isBlank
         ? 'You are handing it in without a note, links or files.'
         : 'Your teacher will see what you added.';
     final ok = await showConfirmDialog(
@@ -165,13 +169,17 @@ class _HandInFormState extends State<_HandInForm> {
                   label: 'Hand in',
                   icon: Icons.upload_file_rounded,
                   isLoading: state.busy,
-                  onPressed: state.busy ? null : () => _confirmAndSubmit(state),
+                  onPressed: state.busy || state.picking
+                      ? null
+                      : _confirmAndSubmit,
                 ),
                 const SizedBox(height: 4),
                 Center(
                   child: Text(
                     state.busy
                         ? state.progressLabel
+                        : state.picking
+                        ? 'Adding your files…'
                         : "You can't change it after handing in.",
                     style: AppTextStyles.labelSmall.copyWith(
                       color: AppColors.textTertiary,
@@ -235,6 +243,10 @@ class _LinksField extends StatelessWidget {
               IconButton.filled(
                 tooltip: 'Add link',
                 onPressed: enabled && !full ? onAdd : null,
+                // The app's global icon colour would hide it on the fill.
+                style: IconButton.styleFrom(
+                  foregroundColor: context.brand.onPrimary,
+                ),
                 icon: const Icon(Icons.add_rounded),
               ),
             ],
@@ -263,7 +275,7 @@ class _FilesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = !state.busy && state.canAddFile;
+    final enabled = !state.busy && !state.picking && state.canAddFile;
     return AppFormField(
       label: 'Files (optional)',
       hint: 'PDF, Word, Excel, PowerPoint, TXT, JPG, PNG or ZIP · up to 15 MB',
@@ -305,6 +317,15 @@ class _FilesField extends StatelessWidget {
               file: file,
               busy: state.busy,
               onRemove: () => cubit.removeFile(file.id),
+            ),
+          if (state.picking)
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.md),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
             ),
         ],
       ),

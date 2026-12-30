@@ -68,11 +68,16 @@ class AppStatTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.labelMedium.copyWith(color: labelColor),
+              // Three tiles share a row, so a long label shrinks to fit
+              // instead of being cut off.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: AppTextStyles.labelMedium.copyWith(color: labelColor),
+                ),
               ),
               if (caption != null)
                 Text(

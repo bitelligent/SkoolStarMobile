@@ -80,9 +80,10 @@ class _Loaded extends StatefulWidget {
   State<_Loaded> createState() => _LoadedState();
 }
 
-class _LoadedState extends State<_Loaded> {
+class _LoadedState extends State<_Loaded> with WidgetsBindingObserver {
   final _scroll = ScrollController();
   int _lastKnownMessageCount = 0;
+  double _keyboardInset = 0;
 
   /// Distance from the bottom within which new messages keep the list
   /// pinned to the end (so reading older history is not interrupted).
@@ -91,9 +92,22 @@ class _LoadedState extends State<_Loaded> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _lastKnownMessageCount = widget.state.messages.length;
     _scroll.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToEnd());
+  }
+
+  /// The opening keyboard shrinks the list from below: keep the newest message
+  /// in view if it was.
+  @override
+  void didChangeMetrics() {
+    final inset = View.of(context).viewInsets.bottom;
+    final opening = inset > _keyboardInset;
+    _keyboardInset = inset;
+    if (opening && _nearBottom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToEnd());
+    }
   }
 
   void _onScroll() {
@@ -143,6 +157,7 @@ class _LoadedState extends State<_Loaded> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
     super.dispose();
   }
@@ -180,6 +195,8 @@ class _LoadedState extends State<_Loaded> {
                 )
               : ListView.builder(
                   controller: _scroll,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.md,
                     AppSpacing.sm,
@@ -201,7 +218,8 @@ class _LoadedState extends State<_Loaded> {
             left: AppSpacing.md,
             right: AppSpacing.md,
             top: 6,
-            bottom: 6 + MediaQuery.of(context).viewInsets.bottom,
+            // Clear of the home indicator (zero while the keyboard is up).
+            bottom: 6 + MediaQuery.paddingOf(context).bottom,
           ),
           child: FeedbackComposer(
             hint: 'Message ${state.thread.name.split(' ').first}…',

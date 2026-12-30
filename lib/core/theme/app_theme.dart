@@ -94,7 +94,7 @@ class AppTheme {
         ),
         border: _field(AppColors.border),
         enabledBorder: _field(AppColors.border),
-        focusedBorder: _field(brand.secondary, width: 1.5),
+        focusedBorder: _field(brand.primary, width: 1.5),
         errorBorder: _field(AppColors.danger),
         focusedErrorBorder: _field(AppColors.danger, width: 1.5),
       ),

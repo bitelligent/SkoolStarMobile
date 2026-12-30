@@ -111,7 +111,7 @@ class MockChatRepository extends ChatRepository {
       threadId: threadId,
       subject: subject?.trim().isNotEmpty ?? false
           ? subject!.trim()
-          : defaultFeedbackSubject(positive: tone == FeedbackTone.positive),
+          : generalFeedbackSubject,
       tone: tone,
       createdAt: now,
       messages: [

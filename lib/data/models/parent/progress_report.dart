@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+import 'package:skoolzstar/data/models/parent/report_period.dart';
 import 'package:skoolzstar/data/models/parent/student_subject.dart';
 
 /// A saved subject progress report for one period: the card header and the
@@ -37,6 +39,22 @@ class ProgressReport {
 
   /// "Priorities ahead"; empty for short periods.
   final List<String> priorities;
+
+  static final RegExp _labelDate = RegExp(r'\d{1,2} [A-Za-z]{3} \d{4}');
+
+  /// The dates this report covers, read from [periodLabel]: the server sends
+  /// them nowhere else. `null` when the label does not hold two dates.
+  ///
+  /// The list answers with the latest saved report, often from an earlier
+  /// week or month than today's, and the PDF is only found by these dates.
+  ReportRange? get range {
+    final dates = [
+      for (final m in _labelDate.allMatches(periodLabel))
+        DateFormat('d MMM yyyy', 'en_US').tryParse(m[0]!),
+    ];
+    if (dates case [final start?, final end?]) return ReportRange(start, end);
+    return null;
+  }
 
   bool get hasNotes =>
       whatWentWell.isNotEmpty ||

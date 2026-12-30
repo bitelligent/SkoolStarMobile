@@ -169,37 +169,36 @@ class SubjectBars extends StatelessWidget {
                   '${s.subject}, ${s.score.percent} percent, '
                   '${s.score.part} of ${s.score.whole} marks',
               excludeSemantics: true,
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 88,
-                    child: Text(
-                      s.subject,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.labelLarge,
-                    ),
-                  ),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      child: LinearProgressIndicator(
-                        value: (s.score.percent ?? 0) / 100,
-                        minHeight: 10,
-                        backgroundColor: AppColors.surfaceMuted,
-                        color: bandColor(s.score.percent),
+                  // Own line: subjects often share a long start ("Functional
+                  // Skills English / Mathematics").
+                  Text(s.subject, style: AppTextStyles.labelLarge),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          child: LinearProgressIndicator(
+                            value: (s.score.percent ?? 0) / 100,
+                            minHeight: 10,
+                            backgroundColor: AppColors.surfaceMuted,
+                            color: bandColor(s.score.percent),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 48,
-                    child: Text(
-                      '${s.score.percent}%',
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.labelLarge.copyWith(
-                        fontWeight: FontWeight.w800,
+                      SizedBox(
+                        width: 48,
+                        child: Text(
+                          '${s.score.percent}%',
+                          textAlign: TextAlign.right,
+                          style: AppTextStyles.labelLarge.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),

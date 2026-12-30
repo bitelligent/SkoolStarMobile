@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skoolzstar/core/speech/dictation_controller.dart';
+import 'package:skoolzstar/core/speech/dictation_scope.dart';
 import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
@@ -12,8 +16,10 @@ import 'package:skoolzstar/core/widgets/app_empty_state.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
 import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_sheet.dart';
+import 'package:skoolzstar/core/widgets/dictation_button.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/data/models/feedback_model.dart';
+import 'package:skoolzstar/data/models/student_model.dart';
 import 'package:skoolzstar/features/chat/widgets/feedback_guidelines.dart';
 import 'package:skoolzstar/features/chat/widgets/feedback_subject_picker.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
@@ -23,15 +29,23 @@ import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.da
 /// positive-tone toggle) and "Assignment Review and Marks" (grade a
 /// student for a specific homework).
 class FeedbackTab extends StatefulWidget {
-  const FeedbackTab({required this.state, super.key});
+  const FeedbackTab({required this.state, this.tabs, super.key});
 
   final SessionDetailLoaded state;
+
+  /// The screen's tabs: leaving this one stops voice input.
+  final TabController? tabs;
 
   @override
   State<FeedbackTab> createState() => _FeedbackTabState();
 }
 
-class _FeedbackTabState extends State<FeedbackTab> {
+class _FeedbackTabState extends State<FeedbackTab>
+    with AutomaticKeepAliveClientMixin {
+  /// A half-written form survives a look at another tab.
+  @override
+  bool get wantKeepAlive => true;
+
   final _message = TextEditingController();
   final _review = TextEditingController();
   final _marks = TextEditingController(text: '0');
@@ -42,15 +56,51 @@ class _FeedbackTabState extends State<FeedbackTab> {
   String? _taskId;
   String? _studentId;
 
+  DictationController? _messageDictation;
+  DictationController? _reviewDictation;
+
+  /// Waiting for the last spoken words; ignores a second tap meanwhile.
+  bool _settling = false;
+
+  /// A request is on its way: a second tap must not send it twice.
+  bool _sending = false;
+  bool _savingReview = false;
+
   @override
   void initState() {
     super.initState();
     _taskId = widget.state.homeworks.firstOrNull?.id;
-    // A guideline added from the chips changes the text without typing.
+    // Guideline chips and dictation change the text without typing.
     _message.addListener(_refresh);
+    _review.addListener(_refresh);
+    _tabIndex = widget.tabs?.index;
+    widget.tabs?.addListener(_onTabChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final engine = DictationScope.maybeOf(context);
+    if (_messageDictation == null && engine != null) {
+      _messageDictation = DictationController(engine: engine, text: _message)
+        ..addListener(_refresh);
+      _reviewDictation = DictationController(engine: engine, text: _review)
+        ..addListener(_refresh);
+    }
   }
 
   void _refresh() => setState(() {});
+
+  int? _tabIndex;
+
+  void _onTabChanged() {
+    // Also called when the slide ends: only a real change counts.
+    if (widget.tabs?.index == _tabIndex) return;
+    _tabIndex = widget.tabs?.index;
+    for (final dictation in [_messageDictation, _reviewDictation]) {
+      if (dictation?.isBusy ?? false) unawaited(dictation!.stopAndSettle());
+    }
+  }
 
   @override
   void didUpdateWidget(covariant FeedbackTab old) {
@@ -59,20 +109,55 @@ class _FeedbackTabState extends State<FeedbackTab> {
     final ids = widget.state.homeworks.map((h) => h.id);
     if (_taskId != null && !ids.contains(_taskId)) {
       _taskId = widget.state.homeworks.firstOrNull?.id;
+      if (!_reviewStudents.any((s) => s.id == _studentId)) _studentId = null;
     }
   }
 
   @override
   void dispose() {
+    widget.tabs?.removeListener(_onTabChanged);
+    for (final dictation in [_messageDictation, _reviewDictation]) {
+      dictation
+        ?..removeListener(_refresh)
+        ..dispose();
+    }
     _message.removeListener(_refresh);
+    _review.removeListener(_refresh);
     _message.dispose();
     _review.dispose();
     _marks.dispose();
     super.dispose();
   }
 
+  /// Mic for one field. Both fields share one recogniser, so the mic is
+  /// disabled while the [other] field is using it.
+  Widget? _mic(DictationController? own, DictationController? other) {
+    if (own == null) return null;
+    final blocked = other?.isBusy ?? false;
+    return IgnorePointer(
+      ignoring: blocked,
+      child: Opacity(
+        opacity: blocked ? 0.4 : 1,
+        child: DictationButton(controller: own),
+      ),
+    );
+  }
+
+  /// Submitting while still listening: take what was heard so far. Returns
+  /// `false` when the submit should not go ahead.
+  Future<bool> _settle(DictationController? dictation) async {
+    if (_settling) return false;
+    if (dictation == null || !dictation.isBusy) return true;
+    _settling = true;
+    await dictation.stopAndSettle();
+    _settling = false;
+    return mounted;
+  }
+
   Future<void> _send() async {
+    if (_sending) return;
     context.dismissKeyboard();
+    if (!await _settle(_messageDictation) || !mounted) return;
     final draft = FeedbackMessage(
       id: '',
       sessionId: widget.state.session.id,
@@ -82,8 +167,10 @@ class _FeedbackTabState extends State<FeedbackTab> {
       subject: _subject,
     );
     final cubit = context.read<SessionDetailCubit>();
+    setState(() => _sending = true);
     final ok = await cubit.sendFeedback(draft);
     if (!mounted) return;
+    setState(() => _sending = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(ok ? 'Feedback sent to parent' : cubit.lastActionError),
@@ -107,6 +194,23 @@ class _FeedbackTabState extends State<FeedbackTab> {
     }
   }
 
+  /// Who the selected task was assigned to (everyone when not known).
+  List<Student> get _reviewStudents {
+    final all = widget.state.students;
+    final assigned = widget.state.homeworks
+        .where((h) => h.id == _taskId)
+        .firstOrNull
+        ?.assignedStudentIds;
+    if (assigned == null || assigned.isEmpty) return all;
+    final list = all.where((s) => assigned.contains(s.id)).toList();
+    return list.isEmpty ? all : list;
+  }
+
+  void _pickTask(String? id) => setState(() {
+    _taskId = id;
+    if (!_reviewStudents.any((s) => s.id == _studentId)) _studentId = null;
+  });
+
   /// Highest mark the selected task allows.
   int get _maxMarks =>
       widget.state.homeworks
@@ -124,14 +228,27 @@ class _FeedbackTabState extends State<FeedbackTab> {
     return null;
   }
 
-  bool get _canSaveReview =>
-      _taskId != null &&
-      _studentId != null &&
-      _marksError == null &&
-      _review.text.trim().isNotEmpty;
+  /// What the message still needs before it can be sent.
+  String? get _sendProblem => _recipientIds.isEmpty
+      ? 'Pick at least one student.'
+      : feedbackProblem(_message.text);
+
+  /// What the review still needs; bad marks are flagged at their own field.
+  String? get _reviewProblem {
+    if (_taskId == null) return 'Pick a task to review.';
+    if (_studentId == null) return 'Pick a student.';
+    if (_marksError == null && _review.text.trim().isEmpty) {
+      return 'Write a review to save.';
+    }
+    return null;
+  }
+
+  bool get _canSaveReview => _reviewProblem == null && _marksError == null;
 
   Future<void> _saveReview() async {
+    if (_savingReview) return;
     context.dismissKeyboard();
+    if (!await _settle(_reviewDictation) || !mounted) return;
     final marks = _marksValue ?? 0;
     final draft = AssignmentReview(
       id: '',
@@ -142,8 +259,10 @@ class _FeedbackTabState extends State<FeedbackTab> {
       reviewText: _review.text.trim(),
     );
     final cubit = context.read<SessionDetailCubit>();
+    setState(() => _savingReview = true);
     final ok = await cubit.saveReview(draft);
     if (!mounted) return;
+    setState(() => _savingReview = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(ok ? 'Review saved' : cubit.lastActionError)),
     );
@@ -157,6 +276,7 @@ class _FeedbackTabState extends State<FeedbackTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final state = widget.state;
     final homeworks = state.homeworks;
     final students = state.students;
@@ -219,6 +339,7 @@ class _FeedbackTabState extends State<FeedbackTab> {
                   hint: 'Write your message to the parent...',
                   maxLines: 4,
                   onChanged: (_) => setState(() {}),
+                  suffix: _mic(_messageDictation, _reviewDictation),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -285,10 +406,10 @@ class _FeedbackTabState extends State<FeedbackTab> {
               PrimaryButton(
                 label: 'Send to Parent',
                 icon: Icons.send_rounded,
-                onPressed: _recipientIds.isEmpty || _message.text.trim().isEmpty
-                    ? null
-                    : _send,
+                isLoading: _sending,
+                onPressed: _sendProblem == null ? _send : null,
               ),
+              AppFormHint(_sendProblem),
             ],
           ),
         ),
@@ -329,7 +450,7 @@ class _FeedbackTabState extends State<FeedbackTab> {
                           ),
                         )
                         .toList(),
-                    onChanged: (v) => setState(() => _taskId = v),
+                    onChanged: _pickTask,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -339,7 +460,7 @@ class _FeedbackTabState extends State<FeedbackTab> {
                   child: AppDropdown<String>(
                     sheetTitle: 'Pick a student',
                     value: _studentId,
-                    options: students
+                    options: _reviewStudents
                         .map(
                           (s) => AppOption<String>(
                             id: s.id,
@@ -376,14 +497,17 @@ class _FeedbackTabState extends State<FeedbackTab> {
                     hint: 'Write your review...',
                     maxLines: 4,
                     onChanged: (_) => setState(() {}),
+                    suffix: _mic(_reviewDictation, _messageDictation),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(
                   label: 'Save Review',
                   icon: Icons.save_rounded,
+                  isLoading: _savingReview,
                   onPressed: _canSaveReview ? _saveReview : null,
                 ),
+                AppFormHint(_reviewProblem),
               ],
             ],
           ),

@@ -9,6 +9,7 @@ import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/core/widgets/app_action_row.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
+import 'package:skoolzstar/core/widgets/app_version_label.dart';
 import 'package:skoolzstar/core/widgets/accent_title.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/features/branding/brand_context.dart';
@@ -31,7 +32,7 @@ class ParentProfileScreen extends StatelessWidget {
             ? profile!.name
             : (profile?.email ?? 'Parent');
 
-        return ListView(
+        final content = ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
@@ -142,6 +143,12 @@ class ParentProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
+          ],
+        );
+        return Column(
+          children: [
+            Expanded(child: content),
+            const AppVersionLabel(),
           ],
         );
       },

@@ -136,7 +136,9 @@ class ProgressStats {
     for (final a in assignments) {
       final marks = a.marks;
       if (marks == null || a.maxMarks <= 0) continue;
-      if (!_inWindow(a.deadline, now, window, includeToday)) continue;
+      // Marked before its deadline: it counts now, not once it is due.
+      final date = includeToday && a.deadline.isAfter(now) ? now : a.deadline;
+      if (!_inWindow(date, now, window, includeToday)) continue;
       earned += marks.clamp(0, a.maxMarks);
       available += a.maxMarks;
     }

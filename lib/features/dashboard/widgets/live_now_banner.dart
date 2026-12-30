@@ -30,6 +30,7 @@ class LiveNowBanner extends StatelessWidget {
     final subjectNames = subjects
         .where((s) => session.subjectIds.contains(s.id))
         .map((s) => s.name)
+        .toSet()
         .join(', ');
     final classNames = classes
         .where((c) => session.classIds.contains(c.id))

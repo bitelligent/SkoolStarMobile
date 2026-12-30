@@ -485,9 +485,9 @@ void main() {
       expect(find.text('No data yet'), findsNothing);
     });
 
-    testWidgets('"Up Coming" replaces "Up next"', (tester) async {
+    testWidgets('"Upcoming" replaces "Up next"', (tester) async {
       await pumpHome(tester);
-      expect(find.text('Up Coming'), findsOneWidget);
+      expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('Up next'), findsNothing);
     });
 
@@ -503,7 +503,7 @@ void main() {
       expect(find.textContaining('PM'), findsNothing);
     });
 
-    testWidgets('Up Coming says how many classes it lists', (tester) async {
+    testWidgets('Upcoming says how many classes it lists', (tester) async {
       await pumpHome(tester);
       expect(
         find.textContaining(RegExp(r'^Next (class|\d+ classes)$')),

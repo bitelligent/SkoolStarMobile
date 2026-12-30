@@ -85,6 +85,7 @@ class _FeedbackChatView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -108,6 +109,8 @@ class _FeedbackChatView extends StatelessWidget {
       ),
       floatingActionButton: BlocBuilder<FeedbackChatCubit, FeedbackChatState>(
         builder: (context, state) {
+          // Above the keyboard it would cover the reply box's Send button.
+          if (keyboardOpen) return const SizedBox.shrink();
           if (state is! FeedbackChatLoaded ||
               state.topics.isEmpty ||
               !ChatPerspectiveScope.of(context).canStartFeedback) {

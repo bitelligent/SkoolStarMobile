@@ -76,6 +76,33 @@ class AppFormField extends StatelessWidget {
   }
 }
 
+/// Says under a disabled submit button what the form still needs. Takes no
+/// room when [text] is `null`.
+class AppFormHint extends StatelessWidget {
+  const AppFormHint(this.text, {super.key});
+
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = this.text;
+    if (text == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: SizedBox(
+        width: double.infinity,
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.labelMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Modern filled text field. Default is a single-line input; set [maxLines]
 /// for multiline. Keyboard, formatters and change callbacks all pass through.
 class AppTextField extends StatelessWidget {
@@ -135,7 +162,7 @@ class AppTextField extends StatelessWidget {
         prefixIcon: prefix,
         suffixIcon: suffix,
         enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(context.brand.secondary, width: 1.5),
+        focusedBorder: _border(context.brand.primary, width: 1.5),
         disabledBorder: _border(AppColors.border),
       ),
     );
@@ -212,6 +239,9 @@ class _AppSearchFieldState extends State<AppSearchField> {
               autofocus: widget.autofocus,
               onChanged: widget.onChanged,
               textInputAction: TextInputAction.search,
+              // Scrolls far enough to keep the first results above the
+              // keyboard, not just the field itself.
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
               style: AppTextStyles.bodyMedium,
               decoration: InputDecoration(
                 isDense: true,

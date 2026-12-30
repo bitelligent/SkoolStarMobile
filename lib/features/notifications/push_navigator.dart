@@ -10,6 +10,8 @@ import 'package:skoolzstar/data/models/auth/app_role.dart';
 import 'package:skoolzstar/data/models/auth/auth_session.dart';
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
 import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
+import 'package:skoolzstar/data/repositories/session_repository.dart';
+import 'package:skoolzstar/features/notifications/reminder_session.dart';
 import 'package:skoolzstar/features/notifications/school_context_resolver.dart';
 
 /// Turns a tapped push into navigation.
@@ -23,6 +25,7 @@ import 'package:skoolzstar/features/notifications/school_context_resolver.dart';
 /// | `chat`     | the 1-to-1 chat thread                           |
 /// | `feedback` | the feedback thread of the teacher observation   |
 /// | `leave`    | the parent's leave requests (list shows status)  |
+/// | `feedback-reminder` | the ended session, on its Feedback tab  |
 /// | other      | the notifications list                           |
 ///
 /// The tapped notification is marked read.
@@ -35,7 +38,9 @@ class PushNavigator {
     required ChatRepository parentChat,
     required NotificationsCubit notifications,
     required SchoolContextResolver schools,
+    required SessionRepository sessions,
   }) : _schools = schools,
+       _sessions = sessions,
        _router = router,
        _session = session,
        _teacherChat = teacherChat,
@@ -49,6 +54,7 @@ class PushNavigator {
   final ChatRepository _parentChat;
   final NotificationsCubit _notifications;
   final SchoolContextResolver _schools;
+  final SessionRepository _sessions;
   final Stream<PushData> _taps;
   StreamSubscription<PushData>? _sub;
 
@@ -151,14 +157,29 @@ class PushNavigator {
         if (!parent || ref == null) return _openList(parent);
         await _schools.prepareLeave(ref);
         _push(AppRoutes.parentLeave);
+      case NotificationType.feedbackReminder:
+        // Sent to teachers only.
+        if (parent) return _openList(parent);
+        final session = await findReminderSession(
+          _sessions,
+          ref,
+          around: DateTime.now(),
+        );
+        if (session == null) return _openList(parent);
+        _push(AppRoutes.sessionDetail, {'id': session.id}, feedbackTabQuery);
       case NotificationType.other:
         _openList(parent);
     }
   }
 
   /// Not awaited: a push future only completes when the screen is popped.
-  void _push(String name, [Map<String, String> params = const {}]) =>
-      unawaited(_router.pushNamed(name, pathParameters: params));
+  void _push(
+    String name, [
+    Map<String, String> params = const {},
+    Map<String, String> query = const {},
+  ]) => unawaited(
+    _router.pushNamed(name, pathParameters: params, queryParameters: query),
+  );
 
   void _openList(bool parent) {
     final name = parent

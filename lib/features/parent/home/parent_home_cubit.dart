@@ -367,7 +367,7 @@ class ParentHomeCubit extends ChildScopedCubit<ParentHomeState> {
 
   /// The next classes that have not finished yet, soonest first.
   ///
-  /// How many classes "Up Coming" shows.
+  /// How many classes "Upcoming" shows.
   static const upcomingLimit = 3;
 
   /// The next [limit] classes that have not started, soonest first, whatever

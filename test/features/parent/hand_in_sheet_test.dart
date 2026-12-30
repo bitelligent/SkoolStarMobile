@@ -125,6 +125,49 @@ void main() {
     expect(find.text('Hand in homework'), findsOneWidget);
   });
 
+  testWidgets('cannot be handed in while a photo is still being prepared', (
+    tester,
+  ) async {
+    await open(tester);
+    picker
+      ..photos = [file('p.jpg')]
+      ..photoGate = Completer<void>();
+    await tester.tap(find.text('Photos'));
+    await tester.pump();
+    expect(find.text('Adding your files…'), findsOneWidget);
+    await tester.tap(find.text('Hand in'), warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Hand in this homework?'), findsNothing);
+
+    picker.photoGate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('p.jpg'), findsOneWidget);
+    await tester.tap(find.text('Hand in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Hand in'));
+    await tester.pumpAndSettle();
+    expect(repo.submits.single.fileUrls, ['/uploads/p.jpg']);
+  });
+
+  testWidgets('a link typed but not added is handed in too', (tester) async {
+    await open(tester);
+    final field = find.byType(TextField).at(1);
+    await tester.enterText(field, 'not a link');
+    await tester.tap(find.text('Hand in'));
+    await tester.pumpAndSettle();
+    // A bad one stops the hand-in and says why.
+    expect(find.text('Enter a valid web address.'), findsOneWidget);
+    expect(find.text('Hand in this homework?'), findsNothing);
+
+    await tester.enterText(field, 'example.com');
+    await tester.tap(find.text('Hand in'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('see what you added'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Hand in'));
+    await tester.pumpAndSettle();
+    expect(repo.submits.single.links, ['https://example.com']);
+  });
+
   testWidgets('a bare hand-in is possible', (tester) async {
     await open(tester);
     await tester.tap(find.text('Hand in'));

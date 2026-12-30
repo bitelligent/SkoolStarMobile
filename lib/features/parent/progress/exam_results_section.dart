@@ -52,7 +52,7 @@ class OverallStrip extends StatelessWidget {
                   value: summary.hasResults
                       ? formatScore(summary.averageScore)
                       : '—',
-                  label: 'Avg. exam score',
+                  label: 'Exam average',
                 ),
               ),
             ],
