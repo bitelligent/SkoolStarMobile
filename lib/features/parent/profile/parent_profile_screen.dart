@@ -11,8 +11,10 @@ import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_gradient_hero.dart';
 import 'package:skoolzstar/core/widgets/app_version_label.dart';
 import 'package:skoolzstar/core/widgets/accent_title.dart';
+import 'package:skoolzstar/data/models/auth/app_role.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/features/branding/brand_context.dart';
+import 'package:skoolzstar/features/parent/common/children_cubit.dart';
 import 'package:skoolzstar/features/parent/profile/parent_profile_cubit.dart';
 import 'package:skoolzstar/features/profile/view/profile_screen.dart'
     show confirmLogout;
@@ -23,14 +25,20 @@ class ParentProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.read<AuthRepository>();
+    final isStudent = auth.session.value.role == AppRole.student;
     final institute = auth.currentContext?.instituteName ?? '';
 
     return BlocBuilder<ParentProfileCubit, ParentProfileState>(
       builder: (context, state) {
         final profile = state is ParentProfileLoaded ? state.profile : null;
-        final name = (profile?.name.isNotEmpty ?? false)
-            ? profile!.name
-            : (profile?.email ?? 'Parent');
+        final studentName = isStudent
+            ? context.watch<ChildrenCubit>().state.selectedChild?.name
+            : null;
+        final name =
+            studentName ??
+            ((profile?.name.isNotEmpty ?? false)
+                ? profile!.name
+                : (profile?.email ?? 'Parent'));
 
         final content = ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -73,7 +81,7 @@ class ParentProfileScreen extends StatelessWidget {
                             if (profile?.relationship.isNotEmpty ?? false)
                               profile!.relationship
                             else
-                              'Parent',
+                              isStudent ? 'Student' : 'Parent',
                             if (institute.isNotEmpty) institute,
                           ].join(' · '),
                         ),

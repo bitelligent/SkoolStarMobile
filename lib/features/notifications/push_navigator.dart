@@ -6,7 +6,6 @@ import 'package:skoolzstar/core/push/push_data.dart';
 import 'package:skoolzstar/core/router/app_routes.dart';
 import 'package:skoolzstar/data/mappers/chat_mapper.dart';
 import 'package:skoolzstar/data/models/app_notification.dart';
-import 'package:skoolzstar/data/models/auth/app_role.dart';
 import 'package:skoolzstar/data/models/auth/auth_session.dart';
 import 'package:skoolzstar/data/repositories/chat_repository.dart';
 import 'package:skoolzstar/features/notifications/cubit/notifications_cubit.dart';
@@ -130,7 +129,7 @@ class PushNavigator {
   /// Opens the item, switching a parent to its school first where the
   /// backend requires it (see [SchoolContextResolver]).
   Future<void> _open(PushData data) async {
-    final parent = _session.value.role == AppRole.parent;
+    final parent = _session.value.role?.usesParentModule ?? false;
     final ref = data.referenceId;
 
     switch (data.kind) {

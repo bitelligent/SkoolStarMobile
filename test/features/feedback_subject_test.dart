@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skoolzstar/core/network/api_exception.dart';
 import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_expandable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/data/models/feedback_topic.dart';
@@ -351,6 +352,8 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.tap(find.byType(AppExpandableTile));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(AppSelectableTile).first);
       await tester.pumpAndSettle();
       expect(repo.calls.last, [student.id]);

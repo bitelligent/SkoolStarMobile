@@ -4,7 +4,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:skoolzstar/core/bloc/safe_cubit.dart';
 import 'package:skoolzstar/core/network/error_message.dart';
 import 'package:skoolzstar/core/storage/key_value_store.dart';
-import 'package:skoolzstar/data/models/auth/app_role.dart';
 import 'package:skoolzstar/data/models/parent/child.dart';
 import 'package:skoolzstar/data/repositories/auth_repository.dart';
 import 'package:skoolzstar/data/repositories/parent/children_repository.dart';
@@ -56,10 +55,10 @@ class ChildrenCubit extends SafeCubit<ChildrenState> {
   String? _lastKey;
   int _generation = 0;
 
-  /// Non-null only while acting as a parent.
+  /// Non-null only while acting as a parent or student.
   String? _parentKey() {
     final s = _auth.session.value;
-    return s.role == AppRole.parent ? s.contextKey : null;
+    return (s.role?.usesParentModule ?? false) ? s.contextKey : null;
   }
 
   String _prefKey(String contextKey) => 'parent.selected_child.$contextKey';

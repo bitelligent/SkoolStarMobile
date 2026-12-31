@@ -26,6 +26,9 @@ class ApiEndpoints {
   static String submitAssignment(String taskId) =>
       '$_teacher/children/assignments/$taskId/submit';
 
+  /// One pupil's own record. `GET`.
+  static String student(String studentId) => '/api/Students/$studentId';
+
   /// Subjects a pupil studies. `GET`, optional `classId` query.
   static String studentSubjects(String studentId) =>
       '/api/Students/$studentId/subjects';

@@ -2,9 +2,18 @@ import 'package:skoolzstar/data/models/auth/auth_context.dart';
 
 /// How the mobile app treats an account role.
 ///
-/// Teachers and parents have a native module. Every other role (client admin,
+/// Teachers and parents have a native module; students use the parent one,
+/// limited to their own record. Every other role (client admin,
 /// institute admin, …) is [unsupported] on mobile and is sent to the web app.
-enum AppRole { teacher, parent, unsupported }
+enum AppRole {
+  teacher,
+  parent,
+  student,
+  unsupported;
+
+  /// Runs in the parent module (`/parent/...`).
+  bool get usesParentModule => this == parent || this == student;
+}
 
 extension AuthContextRole on AuthContext {
   AppRole get appRole {
@@ -14,6 +23,9 @@ extension AuthContextRole on AuthContext {
         return staffId != null ? AppRole.teacher : AppRole.unsupported;
       case 'parent':
         return AppRole.parent;
+      case 'student':
+        // Every request of the module is made for this student id.
+        return studentId != null ? AppRole.student : AppRole.unsupported;
       default:
         return AppRole.unsupported;
     }

@@ -139,9 +139,14 @@ class RecordingHomeworkRepo implements HomeworkRepository {
   @override
   Future<Map<String, String>> attachmentHeaders() async => {};
 
+  final List<String> uploads = [];
+
   @override
   Future<HomeworkAttachment> uploadAttachment({
     required String fileName,
     required List<int> bytes,
-  }) => throw UnimplementedError();
+  }) async {
+    uploads.add(fileName);
+    return HomeworkAttachment(fileName: fileName, sizeKb: 1, type: 'file');
+  }
 }

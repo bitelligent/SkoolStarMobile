@@ -100,15 +100,29 @@ class DemoData {
 
   final DateTime _today;
 
-  _Json get context => const {
-    'contextKey': 'Parent:501',
-    'role': 'Parent',
-    'clientId': 4,
-    'clientName': _instituteName,
-    'instituteId': _instituteId,
-    'instituteName': _instituteName,
-    'guardianId': 501,
-  };
+  /// `--dart-define=DEMO_ROLE=student` signs in as Emily instead.
+  static const bool _asStudent =
+      String.fromEnvironment('DEMO_ROLE') == 'student';
+
+  _Json get context => _asStudent
+      ? const {
+          'contextKey': 'Student:101',
+          'role': 'Student',
+          'clientId': 4,
+          'clientName': _instituteName,
+          'instituteId': _instituteId,
+          'instituteName': _instituteName,
+          'studentId': 101,
+        }
+      : const {
+          'contextKey': 'Parent:501',
+          'role': 'Parent',
+          'clientId': 4,
+          'clientName': _instituteName,
+          'instituteId': _instituteId,
+          'instituteName': _instituteName,
+          'guardianId': 501,
+        };
 
   // ── Helpers ────────────────────────────────────────────────────────────
 
@@ -172,10 +186,11 @@ class DemoData {
 
     return switch (path) {
       '/api/Users/my-children' => _children,
+      '/api/Students/101' => _children.first,
       '/api/Users/my-contexts' => [context],
       '/api/Users/manage/info' => const {
-        'email': _parentEmail,
-        'fullName': _parentName,
+        'email': _asStudent ? 'emily.carter@example.com' : _parentEmail,
+        'fullName': _asStudent ? 'Emily Carter' : _parentName,
       },
       '/api/TeacherModule/children/attendance' => _attendance(q['studentId']),
       '/api/TeacherModule/children/assignments' => _assignments(

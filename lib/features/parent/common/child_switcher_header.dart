@@ -73,7 +73,7 @@ class ChildSwitcherHeader extends StatelessWidget {
                     ),
                     ChildrenError() => _InfoPill(
                       icon: Icons.error_outline_rounded,
-                      text: 'Could not load children',
+                      text: 'Could not load details',
                       actionLabel: 'Retry',
                       onAction: () => context.read<ChildrenCubit>().load(),
                     ),
@@ -106,7 +106,7 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: onTap != null,
-      label: 'Child: ${child.name}. ${onTap != null ? 'Tap to switch' : ''}',
+      label: onTap != null ? 'Child: ${child.name}. Tap to switch' : child.name,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -132,27 +132,11 @@ class _Pill extends StatelessWidget {
               // The name takes all the free width, so the chevron sits at the
               // right edge on any screen size.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      child.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleMedium,
-                    ),
-                    if (child.classShort.isNotEmpty)
-                      Text(
-                        child.classShort,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                  ],
+                child: Text(
+                  child.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium,
                 ),
               ),
               if (onTap != null) ...[

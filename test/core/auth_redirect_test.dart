@@ -109,6 +109,23 @@ void main() {
     });
   });
 
+  test('student uses the parent module only', () {
+    const student = AuthSession(
+      signedIn: true,
+      context: AuthContext(
+        contextKey: 'Student:8',
+        role: 'Student',
+        studentId: 2,
+      ),
+    );
+    expect(
+      authRedirect(student, AppRoutes.loginPath),
+      AppRoutes.parentHomePath,
+    );
+    expect(authRedirect(student, '/dashboard'), AppRoutes.parentHomePath);
+    expect(authRedirect(student, '/parent/leave'), isNull);
+  });
+
   test('splash is never redirected (it decides after its animation)', () {
     expect(authRedirect(parent, AppRoutes.splashPath), isNull);
     expect(authRedirect(AuthSession.signedOut, AppRoutes.splashPath), isNull);

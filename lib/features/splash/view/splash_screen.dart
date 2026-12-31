@@ -74,7 +74,7 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Teachers & Parents',
+                    'Teachers, Parents & Students',
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: Colors.white.withOpacity(0.85),
                       letterSpacing: 0.4,

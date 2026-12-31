@@ -1,25 +1,26 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:skoolzstar/core/network/error_message.dart';
 import 'package:skoolzstar/core/theme/app_colors.dart';
 import 'package:skoolzstar/core/theme/app_spacing.dart';
 import 'package:skoolzstar/core/theme/app_text_styles.dart';
 import 'package:skoolzstar/core/theme/brand_colors.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_chip.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
 import 'package:skoolzstar/core/utils/keyboard.dart';
 import 'package:skoolzstar/core/widgets/app_dropdown.dart';
 import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_expandable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
 import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_sheet.dart';
 import 'package:skoolzstar/core/widgets/app_upload_box.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/data/models/homework_model.dart';
-import 'package:skoolzstar/data/repositories/homework_repository.dart'
-    show maxAttachmentBytes;
+import 'package:skoolzstar/data/models/parent/assignment_submission.dart';
 import 'package:skoolzstar/data/models/student_model.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_cubit.dart';
 import 'package:skoolzstar/features/session_detail/cubit/session_detail_state.dart';
@@ -28,7 +29,7 @@ import 'package:skoolzstar/features/session_detail/widgets/homework_detail_sheet
 
 /// Third tab — Create Homework form plus a list of previously assigned
 /// homework. Uses the shared [AppFormField], [AppTextField], [AppDropdown]
-/// and [AppUploadBox] widgets so there's no inline boilerplate.
+/// and [AppUploadSources] widgets so there's no inline boilerplate.
 class HomeworkTab extends StatefulWidget {
   const HomeworkTab({required this.state, super.key});
 
@@ -53,6 +54,7 @@ class _HomeworkTabState extends State<HomeworkTab>
   DateTime? _deadlineDate;
   TimeOfDay? _deadlineTime;
   final Set<String> _selectedStudents = {};
+  bool _studentsOpen = false;
   final List<HomeworkAttachment> _attachments = [];
   bool _uploading = false;
   bool _creating = false;
@@ -88,6 +90,15 @@ class _HomeworkTabState extends State<HomeworkTab>
   List<Student> get _studentsForClass => widget.state.students
       .where((s) => _classId == null || s.classGroupId == _classId)
       .toList();
+
+  /// Who is picked, so the closed tile still tells.
+  String get _studentsTitle => _selectedStudents.isEmpty
+      ? 'Select students'
+      : [
+          for (final s in _studentsForClass)
+            if (_selectedStudents.contains(s.id))
+              '${s.firstName} ${s.lastName}'.trim(),
+        ].join(', ');
 
   /// What the form still needs; marks and deadline are flagged at their own
   /// fields.
@@ -166,58 +177,63 @@ class _HomeworkTabState extends State<HomeworkTab>
     }
   }
 
-  static const _allowedExtensions = [
-    'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', //
-    'jpg', 'jpeg', 'png', 'zip',
-  ];
-  static const _maxFiles = 5;
+  static const _maxFiles = SubmissionRules.maxFiles;
 
   void _toast(String message) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 
-  Future<void> _pickFiles() async {
-    if (_uploading) return;
-    final room = _maxFiles - _attachments.length;
-    if (room <= 0) {
-      _toast('You can attach up to $_maxFiles files.');
-      return;
-    }
-    final cubit = context.read<SessionDetailCubit>();
-    final picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: _allowedExtensions,
-    );
-    if (!mounted || picked.isEmpty) return;
+  int get _room => _maxFiles - _attachments.length;
 
+  Future<void> _takePhoto() =>
+      _attach((picker) async => [?await picker.takePhoto()]);
+
+  Future<void> _pickPhotos() => _attach((p) => p.pickPhotos(max: _room));
+
+  Future<void> _pickFiles() => _attach((p) => p.pickFiles());
+
+  Future<void> _attach(
+    Future<List<PickedAttachment>> Function(AttachmentPicker) choose,
+  ) async {
+    if (_uploading || _creating || _room <= 0) return;
+    context.dismissKeyboard();
+    final picker = context.read<AttachmentPicker>();
+    final cubit = context.read<SessionDetailCubit>();
+    final room = _room;
+
+    // Busy from here on: a phone can take a while to hand over photos.
     setState(() => _uploading = true);
-    var failed = 0;
-    for (final file in picked.take(room)) {
-      final size = await file.length() ?? 0;
-      if (size > maxAttachmentBytes) {
-        failed++;
-        continue;
+    final problems = <String>[];
+    try {
+      final picked = await choose(picker);
+      for (final file in picked.take(room)) {
+        final problem = SubmissionRules.fileError(file.name, file.size);
+        if (problem != null) {
+          problems.add(problem);
+          continue;
+        }
+        final uploaded = await cubit.uploadAttachment(
+          fileName: file.name,
+          bytes: await file.read(),
+        );
+        if (!mounted) return;
+        if (uploaded == null) {
+          problems.add('${file.name}: ${cubit.lastActionError}');
+        } else {
+          setState(() => _attachments.add(uploaded));
+        }
       }
-      final uploaded = await cubit.uploadAttachment(
-        fileName: file.name,
-        bytes: await file.readAsBytes(),
-      );
-      if (!mounted) return;
-      if (uploaded == null) {
-        failed++;
-      } else {
-        setState(() => _attachments.add(uploaded));
+      if (picked.length > room) {
+        problems.add('Only $_maxFiles files can be attached.');
       }
+    } on AttachmentPickException catch (e) {
+      problems.add(e.message);
+    } on Object catch (e, st) {
+      problems.add(errorMessage(e, st));
     }
     if (!mounted) return;
     setState(() => _uploading = false);
-    if (failed > 0) {
-      _toast(
-        failed == 1
-            ? '1 file could not be attached (max 15MB).'
-            : '$failed files could not be attached.',
-      );
-    }
+    if (problems.isNotEmpty) _toast(problems.take(3).join('\n'));
   }
 
   @override
@@ -361,11 +377,21 @@ class _HomeworkTabState extends State<HomeworkTab>
                     'PDF, DOC, XLS, PPT, TXT, JPG, PNG, ZIP · max 15MB · up to 5 files',
                 child: Column(
                   children: [
-                    AppUploadBox(
-                      title: _uploading ? 'Uploading…' : 'Tap to upload files',
-                      subtitle: 'From your device',
-                      onTap: _pickFiles,
+                    AppUploadSources(
+                      enabled: !_uploading && !_creating && _room > 0,
+                      onCamera: _takePhoto,
+                      onGallery: _pickPhotos,
+                      onFiles: _pickFiles,
                     ),
+                    if (_uploading)
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.md),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
                     const SizedBox(height: AppSpacing.sm),
                     ..._attachments.map(
                       (a) => Padding(
@@ -416,37 +442,39 @@ class _HomeworkTabState extends State<HomeworkTab>
                     ),
                   ),
                 ),
-                child: Column(
-                  children: [
-                    for (final s in _studentsForClass)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: AppSelectableTile(
-                          title: '${s.firstName} ${s.lastName}',
-                          subtitle: s.rollNo.isEmpty
-                              ? null
-                              : 'Roll ${s.rollNo}',
-                          avatarName: '${s.firstName} ${s.lastName}',
-                          selected: _selectedStudents.contains(s.id),
-                          onToggle: () => setState(() {
-                            if (_selectedStudents.contains(s.id)) {
-                              _selectedStudents.remove(s.id);
-                            } else {
-                              _selectedStudents.add(s.id);
-                            }
-                          }),
-                        ),
-                      ),
-                    if (_studentsForClass.isEmpty)
-                      AppEmptyState(
+                child: _studentsForClass.isEmpty
+                    ? AppEmptyState(
                         icon: Icons.person_off_outlined,
                         title: _classId == null
                             ? 'Pick a class first'
                             : 'No students in this class',
                         compact: true,
+                      )
+                    : AppExpandableTile(
+                        title: _studentsTitle,
+                        count: _selectedStudents.length,
+                        expanded: _studentsOpen,
+                        onToggle: () {
+                          context.dismissKeyboard();
+                          setState(() => _studentsOpen = !_studentsOpen);
+                        },
+                        children: [
+                          for (final s in _studentsForClass)
+                            AppSelectableTile(
+                              title: '${s.firstName} ${s.lastName}',
+                              subtitle: s.rollNo.isEmpty
+                                  ? null
+                                  : 'Roll ${s.rollNo}',
+                              avatarName: '${s.firstName} ${s.lastName}',
+                              selected: _selectedStudents.contains(s.id),
+                              onToggle: () => setState(() {
+                                if (!_selectedStudents.remove(s.id)) {
+                                  _selectedStudents.add(s.id);
+                                }
+                              }),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
               ),
               const SizedBox(height: AppSpacing.md),
               PrimaryButton(

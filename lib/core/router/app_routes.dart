@@ -84,7 +84,7 @@ class AppRoutes {
 
   /// Landing path of each module.
   static String homeFor(AppRole role) =>
-      role == AppRole.parent ? parentHomePath : dashboardPath;
+      role.usesParentModule ? parentHomePath : dashboardPath;
 
   static bool isParentPath(String location) =>
       location == '/parent' || location.startsWith('/parent/');

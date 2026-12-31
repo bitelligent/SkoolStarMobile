@@ -34,7 +34,7 @@ class ProgressReport {
   final String whatWentWell;
   final String nextFocus;
 
-  /// "How you can help at home": one to three tips.
+  /// "Support at home": one to three tips.
   final List<String> parentSupport;
 
   /// "Priorities ahead"; empty for short periods.

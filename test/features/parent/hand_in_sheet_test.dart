@@ -78,7 +78,7 @@ void main() {
     expect(find.text('Note (optional)'), findsOneWidget);
     expect(find.text('Links (optional)'), findsOneWidget);
     expect(find.text('Take photo'), findsOneWidget);
-    expect(find.text('Photos'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
     expect(find.text('Files'), findsOneWidget);
     expect(find.text('0/5'), findsNWidgets(2));
     expect(find.text("You can't change it after handing in."), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
     picker
       ..photos = [file('p.jpg')]
       ..photoGate = Completer<void>();
-    await tester.tap(find.text('Photos'));
+    await tester.tap(find.text('Gallery'));
     await tester.pump();
     expect(find.text('Adding your files…'), findsOneWidget);
     await tester.tap(find.text('Hand in'), warnIfMissed: false);

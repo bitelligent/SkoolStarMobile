@@ -11,6 +11,7 @@ import 'package:skoolzstar/core/utils/keyboard.dart';
 import 'package:skoolzstar/core/widgets/app_confirm_dialog.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
 import 'package:skoolzstar/core/widgets/app_sheet.dart';
+import 'package:skoolzstar/core/widgets/app_upload_box.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/data/models/parent/assignment_submission.dart';
 import 'package:skoolzstar/data/models/parent/child_assignment.dart';
@@ -285,32 +286,11 @@ class _FilesField extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _SourceButton(
-                  icon: Icons.photo_camera_rounded,
-                  label: 'Take photo',
-                  onPressed: enabled ? cubit.takePhoto : null,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _SourceButton(
-                  icon: Icons.photo_library_rounded,
-                  label: 'Photos',
-                  onPressed: enabled ? cubit.pickPhotos : null,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _SourceButton(
-                  icon: Icons.attach_file_rounded,
-                  label: 'Files',
-                  onPressed: enabled ? cubit.pickFiles : null,
-                ),
-              ),
-            ],
+          AppUploadSources(
+            enabled: enabled,
+            onCamera: cubit.takePhoto,
+            onGallery: cubit.pickPhotos,
+            onFiles: cubit.pickFiles,
           ),
           for (final file in state.files)
             _FileTile(
@@ -327,40 +307,6 @@ class _FilesField extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SourceButton extends StatelessWidget {
-  const _SourceButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: context.brand.primary,
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22),
-          const SizedBox(height: 4),
-          Text(label, style: AppTextStyles.labelMedium),
         ],
       ),
     );

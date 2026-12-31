@@ -426,7 +426,7 @@ void main() {
       expect(find.text('What went well'), findsOneWidget);
       expect(find.text('Emma engaged well.'), findsOneWidget);
       expect(find.text('Focus next'), findsOneWidget);
-      expect(find.text('How you can help at home'), findsOneWidget);
+      expect(find.text('Support at home'), findsOneWidget);
       expect(find.text('Read a paragraph aloud.'), findsOneWidget);
       // Empty priorities are not shown (short periods), nor is anything
       // about generating.

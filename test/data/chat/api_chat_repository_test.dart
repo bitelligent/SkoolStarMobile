@@ -60,6 +60,7 @@ void main() {
   ApiChatRepository build(
     FutureOr<http.Response> Function(http.Request) handler, {
     bool asParent = false,
+    int? ownStudentId,
   }) {
     requests = [];
     final api = ApiClient(
@@ -87,6 +88,7 @@ void main() {
       apiClient: api,
       realtime: realtime,
       asParent: asParent,
+      ownStudentId: () => ownStudentId,
     );
   }
 
@@ -141,6 +143,22 @@ void main() {
       // Parent feedback threads are per student + teacher.
       final fb = threads.firstWhere((t) => t.category == ChatCategory.feedback);
       expect(fb.name, 'Tahir Mughal');
+    });
+
+    test('student sees only feedback about themselves', () async {
+      build(
+        (r) => r.url.path == '/api/Chat/threads'
+            ? ok(_threads)
+            : ok([_feedback(1022), _feedback(1021, studentId: 3)]),
+        asParent: true,
+        ownStudentId: 2,
+      );
+      final feedback = await repo.getByCategory(ChatCategory.feedback);
+      expect(feedback.single.id, startsWith('fb_2_'));
+      final request = requests.firstWhere(
+        (r) => r.url.path.endsWith('/feedback/conversations'),
+      );
+      expect(request.url.queryParameters['studentId'], '2');
     });
 
     test('one list failing keeps the other', () async {
@@ -343,18 +361,21 @@ void main() {
       expect(requests.single.url.path, '/api/TeacherModule/feedback/send');
     });
 
-    test('feedback without a subject omits it and is titled General feedback', () async {
-      build((r) => ok({'id': 1031}));
-      final t = await repo.createFeedbackTopic(
-        threadId: 'fb_2',
-        tone: FeedbackTone.positive,
-        message: 'Great',
-      );
-      final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
-      expect(body.containsKey('subject'), isFalse);
-      expect(body['tone'], 'Positive');
-      expect(t.subject, 'General feedback');
-    });
+    test(
+      'feedback without a subject omits it and is titled General feedback',
+      () async {
+        build((r) => ok({'id': 1031}));
+        final t = await repo.createFeedbackTopic(
+          threadId: 'fb_2',
+          tone: FeedbackTone.positive,
+          message: 'Great',
+        );
+        final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+        expect(body.containsKey('subject'), isFalse);
+        expect(body['tone'], 'Positive');
+        expect(t.subject, 'General feedback');
+      },
+    );
 
     test('just-sent feedback the full history omits stays in the inbox '
         'until deleted or the account changes', () async {
@@ -377,7 +398,11 @@ void main() {
       await send();
       expect((await thread()).lastMessage, 'Brand new');
       expect((await thread()).lastMessage, 'Brand new', reason: '2nd refresh');
-      expect((await repo.getThreads()).first.id, 'fb_3', reason: 'newest first');
+      expect(
+        (await repo.getThreads()).first.id,
+        'fb_3',
+        reason: 'newest first',
+      );
       await repo.deleteTopic('99');
       expect((await thread()).lastMessage, 'hello');
       await send();

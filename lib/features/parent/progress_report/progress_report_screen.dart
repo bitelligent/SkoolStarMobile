@@ -118,7 +118,7 @@ class _Content extends StatelessWidget {
               child: AppEmptyState(
                 icon: Icons.menu_book_rounded,
                 title: 'No subjects yet',
-                subtitle: 'This child has no subjects to report on.',
+                subtitle: 'There are no subjects to report on.',
                 compact: true,
               ),
             )
@@ -161,7 +161,7 @@ class _Content extends StatelessWidget {
                   title: 'Waiting for the first tutor notes',
                   subtitle:
                       'Nothing has been shared for ${state.subject!.name} '
-                      'yet. Once your child has had a few lessons, tutor '
+                      'yet. After a few lessons, tutor '
                       'feedback and a progress summary will appear here.',
                   compact: true,
                 ),
@@ -323,7 +323,7 @@ class _ReportCard extends StatelessWidget {
             ),
           if (report.parentSupport.isNotEmpty)
             _Note(
-              title: 'How you can help at home',
+              title: 'Support at home',
               icon: Icons.home_rounded,
               color: AppColors.accentPurple,
               soft: AppColors.accentPurpleSoft,
