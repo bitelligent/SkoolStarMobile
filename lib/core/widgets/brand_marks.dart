@@ -60,6 +60,8 @@ class _StarPainter extends CustomPainter {
 class _CrestPainter extends CustomPainter {
   const _CrestPainter({required this.gold, this.shield});
 
+  static const double _innerShieldMinSize = 40;
+
   final Color gold;
   final Color? shield;
 
@@ -78,7 +80,7 @@ class _CrestPainter extends CustomPainter {
     final stroke = Paint()
       ..color = gold
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (shield == null ? 4 : 3) * k
+      ..strokeWidth = 2.6 * k
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -86,6 +88,24 @@ class _CrestPainter extends CustomPainter {
       canvas.drawPath(outline, Paint()..color = shield!);
     } else {
       canvas.drawPath(outline, stroke);
+    }
+    // Hairline inner shield; at avatar sizes it would only blur the mark.
+    if (size.width >= _innerShieldMinSize) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(50 * k, 10.5 * k)
+          ..quadraticBezierTo(65 * k, 18 * k, 80 * k, 19 * k)
+          ..lineTo(80 * k, 46 * k)
+          ..quadraticBezierTo(80 * k, 72 * k, 50 * k, 88.5 * k)
+          ..quadraticBezierTo(20 * k, 72 * k, 20 * k, 46 * k)
+          ..lineTo(20 * k, 19 * k)
+          ..quadraticBezierTo(35 * k, 18 * k, 50 * k, 10.5 * k)
+          ..close(),
+        Paint()
+          ..color = gold.withValues(alpha: 0.6)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9 * k,
+      );
     }
     // Star: top 17, bottom 67, arms at 34 / 66, waist 42.
     canvas.drawPath(
@@ -104,7 +124,7 @@ class _CrestPainter extends CustomPainter {
         ..moveTo(31 * k, 74 * k)
         ..quadraticBezierTo(40.5 * k, 68.5 * k, 50 * k, 74 * k)
         ..quadraticBezierTo(59.5 * k, 68.5 * k, 69 * k, 74 * k),
-      stroke,
+      stroke..strokeWidth = 2.4 * k,
     );
   }
 
