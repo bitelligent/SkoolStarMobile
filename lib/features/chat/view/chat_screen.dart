@@ -253,7 +253,7 @@ class _EmptyChats extends StatelessWidget {
           : 'No conversations yet',
       subtitle: activeTab == ChatCategory.feedback
           ? (parent
-                ? "Feedback from your child's teachers will appear here."
+                ? 'Feedback from teachers will appear here.'
                 : 'Feedback threads from parents will appear here.')
           : (parent
                 ? 'Messages with teachers will appear here.'

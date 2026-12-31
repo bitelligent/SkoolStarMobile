@@ -80,7 +80,7 @@ String? authRedirect(AuthSession session, String location) {
   if (onLogin) return AppRoutes.homeFor(role);
   if (onSelectRole) return null; // "Switch role" from inside a module
   final inParent = AppRoutes.isParentPath(location);
-  if (role == AppRole.parent && !inParent) return AppRoutes.parentHomePath;
+  if (role.usesParentModule && !inParent) return AppRoutes.parentHomePath;
   if (role == AppRole.teacher && inParent) return AppRoutes.dashboardPath;
   return null;
 }

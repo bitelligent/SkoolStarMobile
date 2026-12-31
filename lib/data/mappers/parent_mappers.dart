@@ -28,6 +28,25 @@ List<Child> childrenFromJson(Object? json) => [
       ),
 ];
 
+/// `GET Students/{id}`: the signed-in student as the only "child".
+Child studentFromJson(Object? json, {required String id}) {
+  final row = json is Json ? json : const <String, dynamic>{};
+  final fullName = [
+    row.str('firstName'),
+    row.str('lastName'),
+  ].where((n) => n.isNotEmpty).join(' ');
+  return Child(
+    id: id,
+    name:
+        row.strOrNull('studentName') ??
+        row.strOrNull('fullName') ??
+        (fullName.isEmpty ? 'Student' : fullName),
+    className: row.str('className'),
+    sectionName: row.str('sectionName'),
+    classId: row.strOrNull('classId'),
+  );
+}
+
 DateTime? _dateOnly(Json j, List<String> keys) {
   for (final k in keys) {
     final d = j.dateOrNull(k);

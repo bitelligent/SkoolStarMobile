@@ -32,11 +32,12 @@ class SchoolContextResolver {
   final AuthRepository _auth;
   final ChildrenCubit _children;
 
-  bool get _isParent => _auth.session.value.role == AppRole.parent;
+  bool get _isParent => _auth.session.value.role?.usesParentModule ?? false;
 
+  /// The account's schools in the active role (parent or student).
   List<AuthContext> get _parentContexts => [
     for (final c in _auth.availableContexts)
-      if (c.appRole == AppRole.parent) c,
+      if (c.appRole == _auth.session.value.role) c,
   ];
 
   /// Switches to the school of leave request [leaveId] (when it is another

@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skoolzstar/core/utils/attachment_picker.dart';
 import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_expandable_tile.dart';
+import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
+import 'package:skoolzstar/core/widgets/app_upload_box.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/data/models/class_group.dart';
 import 'package:skoolzstar/data/models/feedback_model.dart';
@@ -26,6 +30,7 @@ import 'package:skoolzstar/features/session_detail/view/homework_tab.dart';
 
 import '../helpers/detail_harness.dart';
 import '../helpers/repo_fakes.dart';
+import 'parent/hand_in_fakes.dart';
 
 /// Counts saves and holds each one until [gate] completes.
 class _SlowFeedback implements FeedbackRepository {
@@ -82,6 +87,7 @@ Future<void> _pump(
   WidgetTester tester,
   Widget Function(SessionDetailLoaded) body, {
   FeedbackRepository? feedback,
+  AttachmentPicker? picker,
 }) async {
   tester.view.physicalSize = const Size(800, 3000);
   tester.view.devicePixelRatio = 1;
@@ -110,6 +116,9 @@ Future<void> _pump(
         ),
         RepositoryProvider<FeedbackGuidelinesRepository>.value(
           value: FakeFeedbackGuidelines(),
+        ),
+        RepositoryProvider<AttachmentPicker>.value(
+          value: picker ?? FakePicker(),
         ),
       ],
       child: MaterialApp(
@@ -275,5 +284,150 @@ void main() {
     await tester.enterText(find.byType(TextField).at(2), '20');
     await tester.pump();
     expect(find.text(error), findsNothing);
+  });
+
+  group('homework attachments', () {
+    Future<void> choose(WidgetTester tester, String source) async {
+      await tester.tap(find.text(source));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('come from the camera, photos or files', (tester) async {
+      final picker = FakePicker()
+        ..camera = file('shot.jpg')
+        ..photos = [file('page.png')]
+        ..files = [file('sheet.pdf')];
+      await _pump(tester, (s) => HomeworkTab(state: s), picker: picker);
+      await choose(tester, 'Take photo');
+      expect(find.text('shot.jpg'), findsOneWidget);
+      await choose(tester, 'Gallery');
+      expect(find.text('page.png'), findsOneWidget);
+      expect(picker.lastPhotoMax, 4);
+      await choose(tester, 'Files');
+      expect(find.text('sheet.pdf'), findsOneWidget);
+      expect(find.byType(AppFileTile), findsNWidgets(3));
+    });
+
+    testWidgets('a cancelled camera adds nothing', (tester) async {
+      await _pump(tester, (s) => HomeworkTab(state: s));
+      await choose(tester, 'Take photo');
+      expect(find.byType(AppFileTile), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('a denied camera is explained and can be retried', (
+      tester,
+    ) async {
+      const message = 'Allow camera access in Settings to take a photo.';
+      final picker = FakePicker()
+        ..error = const AttachmentPickException(message);
+      await _pump(tester, (s) => HomeworkTab(state: s), picker: picker);
+      await choose(tester, 'Take photo');
+      expect(find.text(message), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('keeps what fits and explains the rest', (tester) async {
+      final picker = FakePicker()
+        ..files = [
+          file('movie.mp4'),
+          for (var i = 0; i < 5; i++) file('f$i.pdf'),
+        ];
+      await _pump(tester, (s) => HomeworkTab(state: s), picker: picker);
+      await choose(tester, 'Files');
+      expect(find.byType(AppFileTile), findsNWidgets(4));
+      expect(
+        find.textContaining('movie.mp4 is not a supported file type.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('a long recipient list stays closed, then scrolls in its tile', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      (s) => FeedbackTab(
+        state: s.copyWith(
+          students: [
+            for (var i = 0; i < 40; i++)
+              s.students.first.copyWith(
+                id: 'r$i',
+                firstName: 'Pupil',
+                lastName: '$i',
+              ),
+          ],
+        ),
+      ),
+    );
+    final tile = find.byType(AppExpandableTile);
+    expect(find.text('Select students'), findsOneWidget);
+    expect(find.byType(AppSelectableTile), findsNothing);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(tile).height, lessThan(400));
+    await tester.tap(find.widgetWithText(AppSelectableTile, 'Pupil 0'));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Pupil 39'),
+      200,
+      scrollable: find
+          .descendant(of: tile, matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.tap(find.text('Pupil 39'));
+    await tester.pump();
+
+    // Closed again, it still says who is picked.
+    await tester.tap(find.text('Pupil 0, Pupil 39'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSelectableTile), findsNothing);
+    expect(find.text('Pupil 0, Pupil 39'), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('2')), findsOneWidget);
+  });
+
+  testWidgets('homework students open in a tile; select all works closed', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      (s) => HomeworkTab(
+        state: s.copyWith(
+          students: [
+            for (var i = 0; i < 40; i++)
+              s.students.first.copyWith(
+                id: 'r$i',
+                classGroupId: '23',
+                firstName: 'Pupil',
+                lastName: '$i',
+              ),
+          ],
+        ),
+      ),
+    );
+    final tile = find.byType(AppExpandableTile);
+    expect(find.byType(AppSelectableTile), findsNothing);
+
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    expect(
+      find.descendant(of: tile, matching: find.text('40')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Clear all'));
+    await tester.pump();
+
+    await tester.tap(find.text('Select students'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(tile).height, lessThan(400));
+    await tester.tap(find.text('Pupil 1'));
+    await tester.pump();
+    await tester.tap(find.text('Pupil 1').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSelectableTile), findsNothing);
+    expect(find.text('Pupil 1'), findsOneWidget);
   });
 }

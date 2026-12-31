@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SkoolzStar midnight navy: launcher icon and launch screen background. -->
+    <color name="brand_navy">#0B1433</color>
+</resources>

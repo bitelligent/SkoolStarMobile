@@ -22,6 +22,7 @@ class ApiChatRepository extends ChatRepository {
     required ApiClient apiClient,
     required rt.ChatRealtime realtime,
     required this.asParent,
+    this.ownStudentId,
   }) : _api = apiClient,
        _realtime = realtime {
     _sub = _realtime.events.listen(_onRealtime);
@@ -30,6 +31,10 @@ class ApiChatRepository extends ChatRepository {
   final ApiClient _api;
   final rt.ChatRealtime _realtime;
   final bool asParent;
+
+  /// The signed-in student's id, or `null` for other roles. A student only
+  /// ever sees feedback about themselves.
+  final int? Function()? ownStudentId;
 
   late final StreamSubscription<rt.RealtimeEvent> _sub;
   final StreamController<ChatEvent> _events = StreamController.broadcast();
@@ -145,13 +150,19 @@ class ApiChatRepository extends ChatRepository {
   }
 
   Future<List<Json>> _fetchFeedbackRows({int? studentId}) async {
+    final own = ownStudentId?.call();
     final json = await _api.get(
       asParent
           ? ApiEndpoints.feedbackConversations
           : ApiEndpoints.feedbackHistory,
-      query: {'studentId': studentId},
+      query: {'studentId': own ?? studentId},
     );
-    return asObjects(json);
+    final rows = asObjects(json);
+    if (own == null) return rows;
+    return [
+      for (final row in rows)
+        if (row.intOrNull('studentId') == own) row,
+    ];
   }
 
   void _indexTopics(List<Json> rows, {required bool replaceAll}) {

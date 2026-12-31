@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skoolzstar/core/network/api_exception.dart';
 import 'package:skoolzstar/core/widgets/app_chip.dart';
+import 'package:skoolzstar/core/widgets/app_expandable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
 import 'package:skoolzstar/data/repositories/feedback_guidelines_repository.dart';
@@ -256,7 +257,9 @@ void main() {
   });
 
   group('Session feedback tab', () {
-    testWidgets('guidelines are offered but need words to send', (tester) async {
+    testWidgets('guidelines are offered but need words to send', (
+      tester,
+    ) async {
       tester.view
         ..physicalSize = const Size(800, 3000)
         ..devicePixelRatio = 1;
@@ -278,6 +281,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Guidelines · tap to add'), findsOneWidget);
 
+      await tester.tap(find.byType(AppExpandableTile));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(AppSelectableTile).first);
       await tester.pump();
       PrimaryButton send() => tester.widget<PrimaryButton>(

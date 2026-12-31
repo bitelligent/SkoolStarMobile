@@ -18,6 +18,7 @@ import 'package:skoolzstar/core/theme/app_theme.dart';
 import 'package:skoolzstar/core/utils/attachment_picker.dart';
 import 'package:skoolzstar/core/utils/stream_merge.dart';
 import 'package:skoolzstar/core/widgets/keyboard_dismisser.dart';
+import 'package:skoolzstar/data/models/auth/app_role.dart';
 import 'package:skoolzstar/data/models/branding.dart';
 import 'package:skoolzstar/data/realtime/chat_realtime.dart';
 import 'package:skoolzstar/data/repositories/api_chat_repository.dart';
@@ -137,6 +138,12 @@ class _SkoolzStarAppState extends State<SkoolzStarApp>
     apiClient: _apiClient,
     realtime: _realtime,
     asParent: true,
+    ownStudentId: () {
+      final session = _authRepository.session.value;
+      return session.role == AppRole.student
+          ? session.context?.studentId
+          : null;
+    },
   );
   late final KeyValueStore _keyValueStore =
       widget.keyValueStore ?? SecureKeyValueStore();

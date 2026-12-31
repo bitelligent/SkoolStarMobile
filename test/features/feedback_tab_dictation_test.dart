@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skoolzstar/core/speech/dictation_scope.dart';
 import 'package:skoolzstar/core/widgets/app_dropdown.dart';
+import 'package:skoolzstar/core/widgets/app_expandable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
 import 'package:skoolzstar/core/widgets/dictation_button.dart';
 import 'package:skoolzstar/core/widgets/primary_button.dart';
@@ -138,6 +139,8 @@ void main() {
   ) async {
     final engine = _SlowStopEngine();
     await pump(tester, engine);
+    await tester.tap(find.byType(AppExpandableTile));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(AppSelectableTile).first);
     await tester.pump();
     expect(enabled(tester, 'Send to Parent'), isFalse);

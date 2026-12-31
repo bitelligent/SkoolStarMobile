@@ -80,6 +80,64 @@ void main() {
     });
   });
 
+  group('student', () {
+    setUp(
+      () => auth.signInAs(
+        const AuthContext(
+          contextKey: 'Student:8',
+          role: 'Student',
+          studentId: 2,
+        ),
+      ),
+    );
+
+    ChildrenRepositoryImpl build(http.Response response) =>
+        ChildrenRepositoryImpl(
+          apiClient: _api(client((_) => response)),
+          authRepository: auth,
+        );
+
+    test('gets only their own record', () async {
+      final rows = await build(
+        jsonResponse({
+          'id': 2,
+          'firstName': 'Emily',
+          'lastName': 'Carter',
+          'className': 'Year 9',
+          'classId': 9,
+        }),
+      ).getChildren();
+      expect(requests.single.url.path, '/api/Students/2');
+      expect(rows.single.id, '2');
+      expect(rows.single.name, 'Emily Carter');
+      expect(rows.single.classId, '9');
+    });
+
+    test('still works when the record is not readable', () async {
+      final rows = await build(http.Response('', 403)).getChildren();
+      expect(rows.single.id, '2');
+      expect(rows.single.name, 'Student');
+    });
+
+    test('other failures are reported', () async {
+      await expectLater(
+        build(http.Response('', 503)).getChildren(),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test("never reads the guardians' details", () async {
+      final repo = GuardianRepositoryImpl(
+        apiClient: _api(client((_) => jsonResponse({'email': 'e@x.com'}))),
+        authRepository: auth,
+      );
+      final profile = await repo.getProfile(childId: '2');
+      expect(profile.email, 'e@x.com');
+      expect(profile.name, isEmpty);
+      expect(requests, hasLength(1));
+    });
+  });
+
   group('attendance / assignments', () {
     test('request the child and keep only that child\'s rows', () async {
       final mixed = [

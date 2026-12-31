@@ -24,8 +24,8 @@ typedef UrlOpener = Future<bool> Function(Uri url);
 Future<bool> _defaultOpener(Uri url) =>
     launchUrl(url, mode: LaunchMode.externalApplication);
 
-/// Lists every role of the signed-in account. Teacher and Parent open their
-/// module; any other role points the user to the web app.
+/// Lists every role of the signed-in account. Teacher, Parent and Student
+/// open their module; any other role points the user to the web app.
 ///
 /// Shown right after login (accounts with several roles, or only a role the
 /// mobile app does not cover) and from Profile → Switch role.
@@ -324,6 +324,7 @@ class _RoleCard extends StatelessWidget {
       context.brand.primary,
     ),
     AppRole.parent => (Icons.family_restroom_rounded, AppColors.accentTeal),
+    AppRole.student => (Icons.school_rounded, AppColors.accentTeal),
     AppRole.unsupported => (
       Icons.admin_panel_settings_rounded,
       AppColors.accentIndigo,

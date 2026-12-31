@@ -24,8 +24,19 @@ void main() {
       expect(c('PARENT').appRole, AppRole.parent);
     });
 
+    test('student needs a student id and runs in the parent module', () {
+      final student = AuthContext.fromJson({
+        'contextKey': 'k',
+        'role': 'Student',
+        'studentId': 2,
+      });
+      expect(student.appRole, AppRole.student);
+      expect(student.appRole.usesParentModule, isTrue);
+      expect(c('Student').appRole, AppRole.unsupported); // no student id
+    });
+
     test('anything else is unsupported on mobile', () {
-      for (final r in ['ClientAdmin', 'InstituteAdmin', 'Student', '', 'x']) {
+      for (final r in ['ClientAdmin', 'InstituteAdmin', '', 'x']) {
         expect(c(r).appRole, AppRole.unsupported, reason: r);
         expect(c(r).isSupported, isFalse);
       }

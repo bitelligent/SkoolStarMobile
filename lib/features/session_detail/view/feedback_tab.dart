@@ -13,6 +13,7 @@ import 'package:skoolzstar/core/utils/keyboard.dart';
 import 'package:skoolzstar/core/widgets/app_card.dart';
 import 'package:skoolzstar/core/widgets/app_dropdown.dart';
 import 'package:skoolzstar/core/widgets/app_empty_state.dart';
+import 'package:skoolzstar/core/widgets/app_expandable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_form_field.dart';
 import 'package:skoolzstar/core/widgets/app_selectable_tile.dart';
 import 'package:skoolzstar/core/widgets/app_sheet.dart';
@@ -51,6 +52,7 @@ class _FeedbackTabState extends State<FeedbackTab>
   final _marks = TextEditingController(text: '0');
 
   final Set<String> _recipientIds = {};
+  bool _recipientsOpen = false;
   bool _isPositive = true;
   String? _subject;
   String? _taskId;
@@ -228,6 +230,17 @@ class _FeedbackTabState extends State<FeedbackTab>
     return null;
   }
 
+  /// Who is picked, so the closed tile still tells.
+  String get _recipientsTitle {
+    final students = widget.state.students;
+    if (students.isEmpty) return 'No students in this session';
+    if (_recipientIds.isEmpty) return 'Select students';
+    return [
+      for (final s in students)
+        if (_recipientIds.contains(s.id)) '${s.firstName} ${s.lastName}'.trim(),
+    ].join(', ');
+  }
+
   /// What the message still needs before it can be sent.
   String? get _sendProblem => _recipientIds.isEmpty
       ? 'Pick at least one student.'
@@ -297,26 +310,26 @@ class _FeedbackTabState extends State<FeedbackTab>
                 label: 'Recipients',
                 required: true,
                 hint: 'Feedback is sent to each selected student\'s parent.',
-                child: Column(
+                child: AppExpandableTile(
+                  title: _recipientsTitle,
+                  count: _recipientIds.length,
+                  expanded: _recipientsOpen,
+                  onToggle: () {
+                    context.dismissKeyboard();
+                    setState(() => _recipientsOpen = !_recipientsOpen);
+                  },
                   children: [
                     for (final s in students)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: AppSelectableTile(
-                          title: '${s.firstName} ${s.lastName}',
-                          subtitle: s.rollNo.isEmpty
-                              ? null
-                              : 'Roll ${s.rollNo}',
-                          avatarName: '${s.firstName} ${s.lastName}',
-                          selected: _recipientIds.contains(s.id),
-                          onToggle: () => setState(() {
-                            if (_recipientIds.contains(s.id)) {
-                              _recipientIds.remove(s.id);
-                            } else {
-                              _recipientIds.add(s.id);
-                            }
-                          }),
-                        ),
+                      AppSelectableTile(
+                        title: '${s.firstName} ${s.lastName}',
+                        subtitle: s.rollNo.isEmpty ? null : 'Roll ${s.rollNo}',
+                        avatarName: '${s.firstName} ${s.lastName}',
+                        selected: _recipientIds.contains(s.id),
+                        onToggle: () => setState(() {
+                          if (!_recipientIds.remove(s.id)) {
+                            _recipientIds.add(s.id);
+                          }
+                        }),
                       ),
                   ],
                 ),
